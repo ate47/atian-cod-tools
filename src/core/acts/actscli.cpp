@@ -570,6 +570,132 @@ namespace {
 
         return tool::OK;
     }
+
+    int addtopath(int argc, const char* argv[]) {
+#ifdef _WIN32
+        std::wstring dir{ platform::GetProgDir().wstring() };
+
+        // check if the directory is in a ';' separated path list
+        std::function<bool(const std::wstring&)> containsDir{ [&dir](const std::wstring& list) -> bool {
+            size_t start{};
+            while (start <= list.size()) {
+                size_t end{ list.find(L';', start) };
+                if (end == std::wstring::npos) {
+                    end = list.size();
+                }
+                std::wstring entry{ list.substr(start, end - start) };
+                while (!entry.empty() && (entry.back() == L'\\' || entry.back() == L'/')) {
+                    entry.pop_back();
+                }
+
+                if (!entry.empty() && _wcsicmp(entry.c_str(), dir.c_str()) == 0) {
+                    return true;
+                }
+                start = end + 1;
+            }
+            return false;
+        } };
+
+        // check the system path (HKLM), it is applied to all the users
+        {
+            HKEY sysKey{};
+            if (RegOpenKeyExW(
+                    HKEY_LOCAL_MACHINE,
+                    L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
+                    0,
+                    KEY_QUERY_VALUE,
+                    &sysKey
+                ) == ERROR_SUCCESS) {
+                std::wstring sysPath{};
+                DWORD sysSize{};
+                if (RegQueryValueExW(sysKey, L"Path", nullptr, nullptr, nullptr, &sysSize) == ERROR_SUCCESS &&
+                    sysSize >= sizeof(wchar_t)) {
+                    sysPath.resize(sysSize / sizeof(wchar_t));
+                    if (RegQueryValueExW(sysKey, L"Path", nullptr, nullptr, (LPBYTE)sysPath.data(), &sysSize) ==
+                        ERROR_SUCCESS) {
+                        sysPath.resize(wcsnlen(sysPath.c_str(), sysPath.size()));
+                    } else {
+                        sysPath.clear();
+                    }
+                }
+                RegCloseKey(sysKey);
+                if (containsDir(sysPath)) {
+                    LOG_INFO("{} is already in the system path", platform::GetProgDir().string());
+                    return tool::OK;
+                }
+            }
+        }
+
+        HKEY key{};
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Environment", 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &key) !=
+            ERROR_SUCCESS) {
+            LOG_ERROR("Can't open the user environment registry key");
+            return tool::BASIC_ERROR;
+        }
+
+        // read the current user path, if any
+        std::wstring path{};
+        DWORD type{ REG_EXPAND_SZ };
+        DWORD size{};
+        if (RegQueryValueExW(key, L"Path", nullptr, &type, nullptr, &size) == ERROR_SUCCESS &&
+            size >= sizeof(wchar_t)) {
+            path.resize(size / sizeof(wchar_t));
+            if (RegQueryValueExW(key, L"Path", nullptr, &type, (LPBYTE)path.data(), &size) != ERROR_SUCCESS) {
+                RegCloseKey(key);
+                LOG_ERROR("Can't read the user path");
+                return tool::BASIC_ERROR;
+            }
+            path.resize(wcsnlen(path.c_str(), path.size()));
+        }
+        if (type != REG_SZ && type != REG_EXPAND_SZ) {
+            type = REG_EXPAND_SZ;
+        }
+
+        // check if the directory is already in the path
+        if (containsDir(path)) {
+            RegCloseKey(key);
+            LOG_INFO("{} is already in the user path", platform::GetProgDir().string());
+            return tool::OK;
+        }
+
+        if (!path.empty() && path.back() != L';') {
+            path += L';';
+        }
+        path += dir;
+
+        LSTATUS status{ RegSetValueExW(
+            key,
+            L"Path",
+            0,
+            type,
+            (const BYTE*)path.c_str(),
+            (DWORD)((path.size() + 1) * sizeof(wchar_t))
+        ) };
+        RegCloseKey(key);
+        if (status != ERROR_SUCCESS) {
+            LOG_ERROR("Can't write the user path: {}", status);
+            return tool::BASIC_ERROR;
+        }
+
+        // notify the other processes
+        DWORD_PTR result{};
+        SendMessageTimeoutW(
+            HWND_BROADCAST,
+            WM_SETTINGCHANGE,
+            0,
+            (LPARAM)L"Environment",
+            SMTO_ABORTIFHUNG,
+            1000,
+            &result
+        );
+
+        LOG_INFO("Added {} to the user path, restart your terminals to apply it", platform::GetProgDir().string());
+        return tool::OK;
+#else
+        LOG_ERROR("Not supported on this platform");
+        return tool::BASIC_ERROR;
+#endif
+    }
 } // namespace
 
 namespace actscli {
@@ -614,3 +740,4 @@ ADD_TOOL(forceupdate, "acts", "", "force update", forceupdate);
 ADD_TOOL(checkupdate, "acts", "", "check update", checkupdate);
 ADD_TOOL(updateinfo, "acts", "", "get update info", updateinfo);
 ADD_TOOL(cleanscans, "acts", "", "clean scan containers", cleanscans);
+ADD_TOOL(addtopath, "acts", "", "add the app directory to the user path", addtopath);
