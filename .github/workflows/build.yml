@@ -19,11 +19,11 @@ on:
         description: "Release after build"
         required: true
         type: boolean
-      run_tests:
-        description: "Run the tests"
+      ignore_tests:
+        description: "Ignore the tests"
         required: false
         type: boolean
-        default: true
+        default: false
       gpl:
         description: "GPL build"
         required: false
@@ -101,20 +101,19 @@ jobs:
         run: cmake -S . -B build --preset ${{ inputs.gpl && 'ci-gpl' || 'ci' }}  --log-level=DEBUG 2>&1
       - name: Validate project format
         run: cmake --build build --target check-format
-      # the tests are compiled inside the dll, they are skipped for the releases
       - name: Enable tests
-        if: ${{ inputs.run_tests }}
+        if: ${{ !inputs.ignore_tests }}
         shell: cmd
         run: cmake -S . -B build -DBUILD_TESTS=ON 2>&1
       - name: Build project (with tests)
-        if: ${{ inputs.run_tests }}
+        if: ${{ !inputs.ignore_tests }}
         shell: pwsh
         run: msbuild build/AtianCodTools.slnx /p:Configuration=Release /p:Platform=x64
       - name: Run tests
-        if: ${{ inputs.run_tests }}
+        if: ${{ !inputs.ignore_tests }}
         run: build/bin/Release/acts.exe --noUpdater --debug-data test
       - name: Disable tests
-        if: ${{ inputs.run_tests }}
+        if: ${{ !inputs.ignore_tests }}
         shell: cmd
         run: cmake -S . -B build -DBUILD_TESTS=OFF 2>&1
       # without the tests, only the library is linked again
