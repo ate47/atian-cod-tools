@@ -20,6 +20,8 @@ namespace tool::gsc::compiler {
         bool defineAsConstExpr{};
         bool noDevCallInline{};
         bool useModToolOpCodes{};
+        // use the AST compiler (gsc_compiler2) instead of the parse tree compiler
+        bool useAstCompiler{};
         std::vector<byte>* dbgoutput{};
         core::preprocessor::PreProcessorOption processorOpt{};
         std::string* preprocOutput{};
@@ -39,6 +41,10 @@ namespace tool::gsc::compiler {
     };
 
     void CompileGsc(const std::vector<std::filesystem::path>& files, std::vector<byte>& data, CompilerConfig& cfg);
+    /*
+     * Compile the files by building an AST (gsc_compiler2.cpp), same behavior as CompileGsc
+     */
+    void CompileGsc2(const std::vector<std::filesystem::path>& files, std::vector<byte>& data, CompilerConfig& cfg);
     inline void CompileGsc(const std::filesystem::path& file, std::vector<byte>& data, CompilerConfig& cfg) {
         std::vector<std::filesystem::path> files{};
         files.emplace_back(file);

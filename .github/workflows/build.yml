@@ -19,6 +19,11 @@ on:
         description: "Release after build"
         required: true
         type: boolean
+      run_tests:
+        description: "Run the tests"
+        required: false
+        type: boolean
+        default: true
       gpl:
         description: "GPL build"
         required: false
@@ -91,21 +96,31 @@ jobs:
       - name: clang format version
         shell: pwsh
         run: . "$env:LLVM_PATH/bin/clang-format.exe" --version
-      - name: Create project (GPL)
-        if: ${{ inputs.gpl }}
+      - name: Create project
         shell: cmd
-        run: cmake -S . -B build --preset ci-gpl --log-level=DEBUG 2>&1
-      - name: Create project (MIT)
-        if: ${{ !inputs.gpl }}
-        shell: cmd
-        run: cmake -S . -B build --preset ci --log-level=DEBUG 2>&1
+        run: cmake -S . -B build --preset ${{ inputs.gpl && 'ci-gpl' || 'ci' }}  --log-level=DEBUG 2>&1
       - name: Validate project format
         run: cmake --build build --target check-format
-      - name: Build project
+      # the tests are compiled inside the dll, they are skipped for the releases
+      - name: Enable tests
+        if: ${{ inputs.run_tests }}
+        shell: cmd
+        run: cmake -S . -B build -DBUILD_TESTS=ON 2>&1
+      - name: Build project (with tests)
+        if: ${{ inputs.run_tests }}
         shell: pwsh
         run: msbuild build/AtianCodTools.slnx /p:Configuration=Release /p:Platform=x64
       - name: Run tests
-        run: build/bin/Release/acts.exe --noUpdater -l p -d -t utest
+        if: ${{ inputs.run_tests }}
+        run: build/bin/Release/acts.exe --noUpdater --debug-data test
+      - name: Disable tests
+        if: ${{ inputs.run_tests }}
+        shell: cmd
+        run: cmake -S . -B build -DBUILD_TESTS=OFF 2>&1
+      # without the tests, only the library is linked again
+      - name: Build project
+        shell: pwsh
+        run: msbuild build/AtianCodTools.slnx /p:Configuration=Release /p:Platform=x64
       - name: Package project
         shell: pwsh
         run: scripts/package.ps1 -deployQt

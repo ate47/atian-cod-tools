@@ -1,18 +1,965 @@
 #pragma once
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <utility>
+#include <vector>
+#include <magic_enum/magic_enum.hpp>
 
+/*
+ * AST of the GSC language.
+ *
+ * The AST is built from the ANTLR parse tree (see gsc_compiler_ast.cpp) and is independent from ANTLR and from the
+ * VM definitions: it only describes the syntax of the script (with the source locations of each node), the
+ * semantic is applied by the consumers (compiler, formatter, language server, ...).
+ */
 namespace tool::gsc::ast {
+    /*
+     * Source location. Lines are 1-based, columns are 0-based (same as ANTLR).
+     */
+    struct Location {
+        uint32_t line{};
+        uint32_t column{};
+        uint32_t endLine{};
+        uint32_t endColumn{};
+    };
+
+    class AstNode;
+    class AstIdentifier;
+    class AstInteger;
+    class AstFloat;
+    class AstBool;
+    class AstUndefined;
+    class AstString;
+    class AstIString;
+    class AstHashString;
+    class AstScrHash;
+    class AstAnimTree;
+    class AstAnimRef;
+    class AstVector;
+    class AstArray;
+    class AstStruct;
+    class AstClassInit;
+    class AstFunctionRef;
+    class AstUnary;
+    class AstIncDec;
+    class AstBinary;
+    class AstTernary;
+    class AstAssign;
+    class AstIs;
+    class AstCall;
+    class AstMember;
+    class AstIndex;
+    class AstBlock;
+    class AstDevBlock;
+    class AstIf;
+    class AstWhile;
+    class AstDoWhile;
+    class AstFor;
+    class AstForeach;
+    class AstSwitch;
+    class AstExprStmt;
+    class AstOperator;
+    class AstNop;
+    class AstDevOp;
+    class AstArrayUnpack;
+    class AstFunction;
+    class AstDevMarker;
+    class AstInclude;
+    class AstUsingAnimtree;
+    class AstPrecache;
+    class AstNamespace;
+    class AstFileNamespace;
+    class AstConstExpr;
+    class AstClassDef;
+    class AstErrorExpr;
+    class AstErrorStatement;
+    class AstProg;
+
+    /*
+     * Visitor of the AST nodes, one Visit function per concrete node class. The functions are empty by default, a
+     * visitor only has to override the node types it needs.
+     */
+    class AbstractAstNodeVisitor {
+      public:
+        virtual ~AbstractAstNodeVisitor() = default;
+        virtual void Visit(AstNode& node) {}
+        virtual void Visit(AstIdentifier& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstInteger& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstFloat& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstBool& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstUndefined& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstString& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstIString& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstHashString& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstScrHash& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstAnimTree& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstAnimRef& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstVector& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstArray& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstStruct& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstClassInit& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstFunctionRef& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstUnary& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstIncDec& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstBinary& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstTernary& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstAssign& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstIs& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstCall& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstMember& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstIndex& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstBlock& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstDevBlock& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstIf& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstWhile& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstDoWhile& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstFor& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstForeach& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstSwitch& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstExprStmt& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstOperator& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstNop& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstDevOp& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstArrayUnpack& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstFunction& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstDevMarker& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstInclude& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstUsingAnimtree& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstPrecache& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstNamespace& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstFileNamespace& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstConstExpr& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstClassDef& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstErrorExpr& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstErrorStatement& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstProg& node) { Visit((AstNode&)node); }
+    };
+
+// declare the visitor functions of a concrete node class
+#define AST_NODE_METHODS                                                                                               \
+    /* Visit the node with a visitor @param visitor visitor */                                                         \
+    void Visit(AbstractAstNodeVisitor& visitor) override { visitor.Visit(*this); }                                     \
+    /* Visit the children nodes with a visitor @param visitor visitor */                                               \
+    void VisitChildren(AbstractAstNodeVisitor& visitor) override;                                                      \
+    /* @return string version of this node*/                                                                           \
+    std::string ToString() const override;
+
     enum AstType {
-        //
+        // top level
+        AST_PROG,
+        AST_DEV_MARKER,
+        AST_INCLUDE,
+        AST_USING_ANIMTREE,
+        AST_PRECACHE,
+        AST_NAMESPACE,
+        AST_FILE_NAMESPACE,
+        AST_CONSTEXPR,
+        AST_CLASS_DEF,
+        AST_FUNCTION,
+        // statements
+        AST_BLOCK,
+        AST_DEV_BLOCK,
+        AST_IF,
+        AST_WHILE,
+        AST_DO_WHILE,
+        AST_FOR,
+        AST_FOREACH,
+        AST_SWITCH,
+        AST_EXPR_STMT,
+        AST_OPERATOR,
+        AST_NOP,
+        AST_DEVOP,
+        AST_ARRAY_UNPACK,
+        // expressions
+        AST_IDENTIFIER,
+        AST_INTEGER,
+        AST_FLOAT,
+        AST_BOOL,
+        AST_UNDEFINED,
+        AST_STRING,
+        AST_ISTRING,
+        AST_HASH_STRING,
+        AST_SCR_HASH,
+        AST_ANIMTREE,
+        AST_ANIM_REF,
+        AST_VECTOR,
+        AST_ARRAY,
+        AST_STRUCT,
+        AST_CLASS_INIT,
+        AST_FUNCTION_REF,
+        AST_UNARY,
+        AST_INC_DEC,
+        AST_BINARY,
+        AST_TERNARY,
+        AST_ASSIGN,
+        AST_IS,
+        AST_CALL,
+        AST_MEMBER,
+        AST_INDEX,
+        // syntax errors
+        AST_ERROR_EXPR,
+        AST_ERROR_STMT,
     };
 
     class AstNode {
         AstType type;
 
       public:
-        AstNode(AstType type) : type(type) {}
+        Location loc{};
+
+        explicit AstNode(AstType type) : type(type) {}
         virtual ~AstNode() = default;
+        AstNode(const AstNode&) = delete;
+        AstNode& operator=(const AstNode&) = delete;
 
         constexpr AstType GetType() const { return type; }
+
+        /*
+         * Call AbstractAstNodeVisitor::Visit for this node
+         */
+        virtual void Visit(AbstractAstNodeVisitor& visitor) = 0;
+
+        /*
+         * Call Visit on each direct child of this node, in the source order
+         */
+        virtual void VisitChildren(AbstractAstNodeVisitor& visitor) = 0;
+
+        /*
+         * Describe the node in one line (type and main values, not the children)
+         */
+        virtual std::string ToString() const = 0;
+
+        template<typename T>
+        bool Is() const {
+            return type == T::TYPE;
+        }
+
+        template<typename T>
+        T* As() {
+            return type == T::TYPE ? static_cast<T*>(this) : nullptr;
+        }
+
+        template<typename T>
+        const T* As() const {
+            return type == T::TYPE ? static_cast<const T*>(this) : nullptr;
+        }
     };
+
+    class AstExpr : public AstNode {
+      public:
+        using AstNode::AstNode;
+    };
+    class AstStatement : public AstNode {
+      public:
+        // label defined before the statement ("label: statement"), empty if none
+        std::string label{};
+        Location labelLoc{};
+        using AstNode::AstNode;
+    };
+
+    using ExprPtr = std::unique_ptr<AstExpr>;
+    using StmtPtr = std::unique_ptr<AstStatement>;
+    using NodePtr = std::unique_ptr<AstNode>;
+
+    /*
+     * Expressions
+     */
+
+    class AstIdentifier : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_IDENTIFIER;
+        AST_NODE_METHODS
+        std::string name;
+        AstIdentifier() : AstExpr(TYPE) {}
+    };
+
+    class AstInteger : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_INTEGER;
+        AST_NODE_METHODS
+        int64_t value{};
+        AstInteger() : AstExpr(TYPE) {}
+    };
+
+    class AstFloat : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_FLOAT;
+        AST_NODE_METHODS
+        float value{};
+        AstFloat() : AstExpr(TYPE) {}
+    };
+
+    class AstBool : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_BOOL;
+        AST_NODE_METHODS
+        bool value{};
+        AstBool() : AstExpr(TYPE) {}
+    };
+
+    class AstUndefined : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_UNDEFINED;
+        AST_NODE_METHODS
+        AstUndefined() : AstExpr(TYPE) {}
+    };
+
+    // "str", the value is unescaped
+    class AstString : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_STRING;
+        AST_NODE_METHODS
+        std::string value;
+        AstString() : AstExpr(TYPE) {}
+    };
+
+    // &"str", the value is unescaped
+    class AstIString : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ISTRING;
+        AST_NODE_METHODS
+        std::string value;
+        AstIString() : AstExpr(TYPE) {}
+    };
+
+    // #"str", #type"str", r"str", ...
+    class AstHashString : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_HASH_STRING;
+        AST_NODE_METHODS
+        // single char type (#, r, s, ...), 0 if the type is a name
+        char typeChar{};
+        // named type (#type"str"), empty if the type is a char
+        std::string typeName;
+        std::string value;
+        AstHashString() : AstExpr(TYPE) {}
+    };
+
+    // #name
+    class AstScrHash : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_SCR_HASH;
+        AST_NODE_METHODS
+        std::string name;
+        AstScrHash() : AstExpr(TYPE) {}
+    };
+
+    // $name
+    class AstAnimTree : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ANIMTREE;
+        AST_NODE_METHODS
+        std::string name;
+        AstAnimTree() : AstExpr(TYPE) {}
+    };
+
+    // %anim or %tree::anim
+    class AstAnimRef : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ANIM_REF;
+        AST_NODE_METHODS
+        std::string tree; // empty if the last #using_animtree is used
+        std::string anim;
+        AstAnimRef() : AstExpr(TYPE) {}
+    };
+
+    // (x, y, z)
+    class AstVector : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_VECTOR;
+        AST_NODE_METHODS
+        ExprPtr x;
+        ExprPtr y;
+        ExprPtr z;
+        AstVector() : AstExpr(TYPE) {}
+    };
+
+    struct AstKeyValue {
+        ExprPtr key; // null for array values without a key
+        ExprPtr value;
+    };
+
+    // [a, b, key: c]
+    class AstArray : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ARRAY;
+        AST_NODE_METHODS
+        std::vector<AstKeyValue> items;
+        AstArray() : AstExpr(TYPE) {}
+    };
+
+    // { key: value, ... }
+    class AstStruct : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_STRUCT;
+        AST_NODE_METHODS
+        std::vector<AstKeyValue> items;
+        AstStruct() : AstExpr(TYPE) {}
+    };
+
+    // new cls(args)
+    class AstClassInit : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_CLASS_INIT;
+        AST_NODE_METHODS
+        std::string name;
+        std::vector<ExprPtr> args;
+        AstClassInit() : AstExpr(TYPE) {}
+    };
+
+    enum AstFunctionRefKind {
+        // &func
+        FUNCREF_LOCAL,
+        // &nsp::func
+        FUNCREF_NAMESPACE,
+        // @nsp<path>::func
+        FUNCREF_LAZY,
+        // &left_value
+        FUNCREF_LVALUE,
+    };
+
+    class AstFunctionRef : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_FUNCTION_REF;
+        AST_NODE_METHODS
+        AstFunctionRefKind kind{ FUNCREF_LOCAL };
+        std::string nsp;
+        std::string path;
+        std::string name;
+        ExprPtr target; // FUNCREF_LVALUE
+        AstFunctionRef() : AstExpr(TYPE) {}
+    };
+
+    // !x, ~x
+    class AstUnary : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_UNARY;
+        AST_NODE_METHODS
+        std::string op;
+        ExprPtr operand;
+        AstUnary() : AstExpr(TYPE) {}
+    };
+
+    // ++x, x++, --x, x--
+    class AstIncDec : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_INC_DEC;
+        AST_NODE_METHODS
+        bool increment{};
+        bool prefix{};
+        ExprPtr target;
+        AstIncDec() : AstExpr(TYPE) {}
+    };
+
+    /*
+     * Binary operators, the name of each value (magic_enum::enum_name) is the operator text and
+     * magic_enum::enum_cast can be used to find an operator from its text.
+     */
+    enum AstBinaryOp {
+        BINOP_OR,          // ||
+        BINOP_AND,         // &&
+        BINOP_COALESCE,    // ??
+        BINOP_BIT_OR,      // |
+        BINOP_BIT_XOR,     // ^
+        BINOP_BIT_AND,     // &
+        BINOP_EQ,          // ==
+        BINOP_NE,          // !=
+        BINOP_SUPER_EQ,    // ===
+        BINOP_SUPER_NE,    // !==
+        BINOP_LT,          // <
+        BINOP_LE,          // <=
+        BINOP_GT,          // >
+        BINOP_GE,          // >=
+        BINOP_LE_SUPER_EQ, // <==
+        BINOP_GE_SUPER_EQ, // >==
+        BINOP_SHL,         // <<
+        BINOP_SHR,         // >>
+        BINOP_ADD,         // +
+        BINOP_SUB,         // -
+        BINOP_MUL,         // *
+        BINOP_DIV,         // /
+        BINOP_MOD,         // %
+    };
+} // namespace tool::gsc::ast
+
+template<>
+constexpr magic_enum::customize::customize_t
+magic_enum::customize::enum_name<tool::gsc::ast::AstBinaryOp>(tool::gsc::ast::AstBinaryOp value) noexcept {
+    using tool::gsc::ast::AstBinaryOp;
+    switch (value) {
+    case AstBinaryOp::BINOP_OR:
+        return "||";
+    case AstBinaryOp::BINOP_AND:
+        return "&&";
+    case AstBinaryOp::BINOP_COALESCE:
+        return "??";
+    case AstBinaryOp::BINOP_BIT_OR:
+        return "|";
+    case AstBinaryOp::BINOP_BIT_XOR:
+        return "^";
+    case AstBinaryOp::BINOP_BIT_AND:
+        return "&";
+    case AstBinaryOp::BINOP_EQ:
+        return "==";
+    case AstBinaryOp::BINOP_NE:
+        return "!=";
+    case AstBinaryOp::BINOP_SUPER_EQ:
+        return "===";
+    case AstBinaryOp::BINOP_SUPER_NE:
+        return "!==";
+    case AstBinaryOp::BINOP_LT:
+        return "<";
+    case AstBinaryOp::BINOP_LE:
+        return "<=";
+    case AstBinaryOp::BINOP_GT:
+        return ">";
+    case AstBinaryOp::BINOP_GE:
+        return ">=";
+    case AstBinaryOp::BINOP_LE_SUPER_EQ:
+        return "<==";
+    case AstBinaryOp::BINOP_GE_SUPER_EQ:
+        return ">==";
+    case AstBinaryOp::BINOP_SHL:
+        return "<<";
+    case AstBinaryOp::BINOP_SHR:
+        return ">>";
+    case AstBinaryOp::BINOP_ADD:
+        return "+";
+    case AstBinaryOp::BINOP_SUB:
+        return "-";
+    case AstBinaryOp::BINOP_MUL:
+        return "*";
+    case AstBinaryOp::BINOP_DIV:
+        return "/";
+    case AstBinaryOp::BINOP_MOD:
+        return "%";
+    default:
+        return default_tag;
+    }
+}
+
+namespace tool::gsc::ast {
+    // a op b
+    class AstBinary : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_BINARY;
+        AST_NODE_METHODS
+        AstBinaryOp op{ BINOP_ADD };
+        Location opLoc{};
+        ExprPtr left;
+        ExprPtr right;
+        AstBinary() : AstExpr(TYPE) {}
+    };
+
+    // c ? a : b
+    class AstTernary : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_TERNARY;
+        AST_NODE_METHODS
+        ExprPtr cond;
+        ExprPtr onTrue;
+        ExprPtr onFalse;
+        AstTernary() : AstExpr(TYPE) {}
+    };
+
+    // target op value, op is the operator text (=, +=, ...)
+    class AstAssign : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ASSIGN;
+        AST_NODE_METHODS
+        std::string op;
+        Location opLoc{};
+        ExprPtr target;
+        ExprPtr value;
+        AstAssign() : AstExpr(TYPE) {}
+    };
+
+    // value is [not] type
+    class AstIs : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_IS;
+        AST_NODE_METHODS
+        ExprPtr value;
+        bool negate{};
+        std::string typeName;
+        Location typeLoc{};
+        AstIs() : AstExpr(TYPE) {}
+    };
+
+    enum AstCallModifier { CALLMOD_NONE, CALLMOD_THREAD, CALLMOD_CHILDTHREAD, CALLMOD_BUILTIN };
+
+    enum AstCallTargetKind {
+        // func(...) or nsp::func(...)
+        CALLTARGET_NAME,
+        // [[ ptr ]](...)
+        CALLTARGET_POINTER,
+        // [[ ptr ]]->func(...)
+        CALLTARGET_CLASS_POINTER,
+    };
+
+    class AstCall : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_CALL;
+        AST_NODE_METHODS
+        ExprPtr self; // null if no caller
+        AstCallModifier modifier{ CALLMOD_NONE };
+        Location modifierLoc{};
+        AstCallTargetKind targetKind{ CALLTARGET_NAME };
+        Location targetLoc{};
+        // CALLTARGET_NAME
+        std::string nsp;  // empty if none
+        bool nspIsPath{}; // nsp is a script path (path::func)
+        std::string name; // function name (also used by CALLTARGET_CLASS_POINTER)
+        // CALLTARGET_POINTER / CALLTARGET_CLASS_POINTER
+        ExprPtr pointer;
+        std::vector<ExprPtr> args;
+        Location argsLoc{};
+        AstCall() : AstExpr(TYPE) {}
+    };
+
+    // object.field, object.(expr), object?.field
+    class AstMember : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_MEMBER;
+        AST_NODE_METHODS
+        ExprPtr object;
+        bool safe{};       // ?.
+        std::string field; // empty if fieldExpr is used
+        Location fieldLoc{};
+        ExprPtr fieldExpr; // object.(expr)
+        AstMember() : AstExpr(TYPE) {}
+    };
+
+    // object[index]
+    class AstIndex : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_INDEX;
+        AST_NODE_METHODS
+        ExprPtr object;
+        ExprPtr index;
+        AstIndex() : AstExpr(TYPE) {}
+    };
+
+    // expression with a syntax error (the error is reported by the parser)
+    class AstErrorExpr : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_ERROR_EXPR;
+        AST_NODE_METHODS
+        std::string message;
+        AstErrorExpr() : AstExpr(TYPE) {}
+    };
+
+    /*
+     * Statements
+     */
+
+    class AstBlock : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_BLOCK;
+        AST_NODE_METHODS
+        std::vector<StmtPtr> stmts;
+        AstBlock() : AstStatement(TYPE) {}
+    };
+
+    // /# ... #/
+    class AstDevBlock : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_DEV_BLOCK;
+        AST_NODE_METHODS
+        std::vector<StmtPtr> stmts;
+        AstDevBlock() : AstStatement(TYPE) {}
+    };
+
+    class AstIf : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_IF;
+        AST_NODE_METHODS
+        ExprPtr cond;
+        StmtPtr onTrue;
+        StmtPtr onFalse; // null if no else
+        AstIf() : AstStatement(TYPE) {}
+    };
+
+    class AstWhile : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_WHILE;
+        AST_NODE_METHODS
+        ExprPtr cond;
+        StmtPtr body;
+        AstWhile() : AstStatement(TYPE) {}
+    };
+
+    class AstDoWhile : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_DO_WHILE;
+        AST_NODE_METHODS
+        StmtPtr body;
+        ExprPtr cond;
+        AstDoWhile() : AstStatement(TYPE) {}
+    };
+
+    class AstFor : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_FOR;
+        AST_NODE_METHODS
+        ExprPtr init; // can be null
+        ExprPtr cond; // can be null
+        ExprPtr step; // can be null
+        StmtPtr body;
+        AstFor() : AstStatement(TYPE) {}
+    };
+
+    class AstForeach : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_FOREACH;
+        AST_NODE_METHODS
+        std::string key; // empty if no key
+        Location keyLoc{};
+        std::string value;
+        Location valueLoc{};
+        ExprPtr iterable;
+        StmtPtr body;
+        AstForeach() : AstStatement(TYPE) {}
+    };
+
+    struct AstSwitchCase {
+        Location loc{};
+        bool isDefault{};
+        ExprPtr value; // null for default
+        std::vector<StmtPtr> stmts;
+    };
+
+    class AstSwitch : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_SWITCH;
+        AST_NODE_METHODS
+        ExprPtr value;
+        std::vector<AstSwitchCase> cases;
+        AstSwitch() : AstStatement(TYPE) {}
+    };
+
+    class AstExprStmt : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_EXPR_STMT;
+        AST_NODE_METHODS
+        ExprPtr expr;
+        AstExprStmt() : AstStatement(TYPE) {}
+    };
+
+    enum AstOperatorType {
+        OPERATOR_BREAK,
+        OPERATOR_CONTINUE,
+        OPERATOR_GOTO,
+        OPERATOR_RETURN,
+        OPERATOR_WAIT,
+        OPERATOR_JUMPDEV,
+    };
+
+    // break, continue, goto label, return [expr], wait expr, jumpdev label
+    class AstOperator : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_OPERATOR;
+        AST_NODE_METHODS
+        AstOperatorType op{ OPERATOR_BREAK };
+        std::string opName;
+        std::string target; // label for goto/jumpdev
+        Location targetLoc{};
+        bool hasTarget{};
+        ExprPtr value; // return/wait value
+        AstOperator() : AstStatement(TYPE) {}
+    };
+
+    class AstNop : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_NOP;
+        AST_NODE_METHODS
+        ExprPtr count; // null for 1
+        AstNop() : AstStatement(TYPE) {}
+    };
+
+    class AstDevOp : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_DEVOP;
+        AST_NODE_METHODS
+        ExprPtr value;
+        AstDevOp() : AstStatement(TYPE) {}
+    };
+
+    struct AstNamedLoc {
+        std::string name;
+        Location loc{};
+    };
+
+    // [a, b, c] = value
+    class AstArrayUnpack : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_ARRAY_UNPACK;
+        AST_NODE_METHODS
+        std::vector<AstNamedLoc> names;
+        ExprPtr value;
+        AstArrayUnpack() : AstStatement(TYPE) {}
+    };
+
+    // statement or top level element with a syntax error (the error is reported by the parser)
+    class AstErrorStatement : public AstStatement {
+      public:
+        static constexpr AstType TYPE = AST_ERROR_STMT;
+        AST_NODE_METHODS
+        std::string message;
+        AstErrorStatement() : AstStatement(TYPE) {}
+    };
+
+    /*
+     * Top level
+     */
+
+    struct AstParam {
+        Location loc{};
+        std::string name; // empty for varargs
+        Location nameLoc{};
+        char modifier{}; // 0, '*' or '&'
+        bool vararg{};   // ...
+        ExprPtr defaultValue;
+    };
+
+    class AstFunction : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_FUNCTION;
+        AST_NODE_METHODS
+        std::string name; // empty for anonymous functions
+        Location nameLoc{};
+        bool isPrivate{};
+        bool isAutoexec{};
+        ExprPtr autoexecOrder; // null if natural order
+        bool isEventHandler{};
+        std::string eventName;
+        Location eventLoc{};
+        bool isDetour{};
+        // detour nsp, script and func, nsp and script are empty for builtin detours
+        std::string detourNsp;
+        std::string detourScript;
+        std::string detourFunc;
+        Location detourLoc{};
+        bool arrow{}; // =>
+        std::vector<AstParam> params;
+        std::unique_ptr<AstBlock> body;
+        AstFunction() : AstExpr(TYPE) {}
+    };
+
+    // /# or #/ at the top level
+    class AstDevMarker : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_DEV_MARKER;
+        AST_NODE_METHODS
+        bool begin{};
+        AstDevMarker() : AstNode(TYPE) {}
+    };
+
+    // #include / #using
+    class AstInclude : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_INCLUDE;
+        AST_NODE_METHODS
+        std::string path;
+        AstInclude() : AstNode(TYPE) {}
+    };
+
+    class AstUsingAnimtree : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_USING_ANIMTREE;
+        AST_NODE_METHODS
+        std::string name;
+        AstUsingAnimtree() : AstNode(TYPE) {}
+    };
+
+    class AstPrecache : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_PRECACHE;
+        AST_NODE_METHODS
+        std::string type;
+        Location typeLoc{};
+        std::string value;
+        Location valueLoc{};
+        AstPrecache() : AstNode(TYPE) {}
+    };
+
+    class AstNamespace : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_NAMESPACE;
+        AST_NODE_METHODS
+        std::string name;
+        AstNamespace() : AstNode(TYPE) {}
+    };
+
+    class AstFileNamespace : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_FILE_NAMESPACE;
+        AST_NODE_METHODS
+        std::string name;
+        AstFileNamespace() : AstNode(TYPE) {}
+    };
+
+    // #constexpr / #define
+    class AstConstExpr : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_CONSTEXPR;
+        AST_NODE_METHODS
+        std::string name;
+        ExprPtr value;
+        AstConstExpr() : AstNode(TYPE) {}
+    };
+
+    struct AstClassVar {
+        Location loc{};
+        std::string name;
+        ExprPtr defaultValue;
+    };
+
+    class AstClassDef : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_CLASS_DEF;
+        AST_NODE_METHODS
+        std::string name;
+        Location nameLoc{};
+        std::vector<std::string> parents;
+        std::vector<AstClassVar> vars;
+        std::vector<std::unique_ptr<AstFunction>> functions;
+        AstClassDef() : AstNode(TYPE) {}
+    };
+
+    class AstProg : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_PROG;
+        AST_NODE_METHODS
+        // top level elements, in the source order, the invalid elements are AstErrorStatement
+        std::vector<NodePtr> items;
+        AstProg() : AstNode(TYPE) {}
+    };
+
+    enum AstDiagnosticLevel { AST_DIAG_ERROR, AST_DIAG_WARNING };
+
+    struct AstDiagnostic {
+        AstDiagnosticLevel level{ AST_DIAG_ERROR };
+        Location loc{};
+        std::string message;
+    };
+
+    struct AstParseResult {
+        std::unique_ptr<AstProg> prog;
+        std::vector<AstDiagnostic> diagnostics;
+        size_t syntaxErrors{};
+
+        bool HasErrors() const;
+    };
+
+    /*
+     * Parse a GSC source (already preprocessed) into an AST.
+     * The syntax errors are reported in the diagnostics and the invalid parts of the AST are replaced by error nodes
+     * (AstErrorExpr/AstErrorStatement), so the AST can always be used.
+     * @param source preprocessed source
+     * @return result
+     */
+    AstParseResult ParseGscAst(const std::string& source);
 
 } // namespace tool::gsc::ast

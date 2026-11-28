@@ -8,6 +8,9 @@ namespace tool::gsc::compiler {
     struct FunctionJumpLoc {
         AscmNode* node{};
         ParseTree* def{};
+        // location of the first usage (AST compiler)
+        size_t defLine{};
+        size_t defColumn{};
         bool defined{};
     };
 
@@ -77,6 +80,10 @@ namespace tool::gsc::compiler {
         FunctionVar* VarEnd();
 
         void AddNode(ParseTree* tree, AscmNode* node);
+
+        void AddNode(size_t line, AscmNode* node);
+
+        void AddNode(decltype(m_nodes)::iterator it, size_t line, AscmNode* node);
 
         void AddNode(decltype(m_nodes)::iterator it, ParseTree* tree, AscmNode* node);
 

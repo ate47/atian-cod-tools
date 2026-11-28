@@ -9,8 +9,10 @@
             "binaryDir": "${sourceDir}/build",
             "cacheVariables": {
                 "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+                "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/vcpkg-triplets",
                 "VCPKG_TARGET_TRIPLET": "x64-windows",
                 "CI_BUILD": "OFF",
+                "BUILD_TESTS": "ON",
                 "GPL_BUILD": "OFF",
                 "STATIC_ACTS": "OFF",
                 "ALL_PLATFORM_ACTS": "OFF",
@@ -21,7 +23,8 @@
             "name": "ci",
             "inherits": "default",
             "cacheVariables": {
-                "CI_BUILD": "ON"
+                "CI_BUILD": "ON",
+                "BUILD_TESTS": "OFF"
             }
         },
         {
@@ -36,7 +39,8 @@
             "inherits": "default",
             "cacheVariables": {
                 "CI_BUILD": "ON",
-                "GPL_BUILD": "ON"
+                "GPL_BUILD": "ON",
+                "BUILD_TESTS": "OFF"
             }
         }
     ]

@@ -21,6 +21,16 @@ namespace tool::gsc::compiler {
         m_nodes.push_back(node);
     }
 
+    void FunctionObject::AddNode(size_t line, AscmNode* node) {
+        node->line = line;
+        m_nodes.push_back(node);
+    }
+
+    void FunctionObject::AddNode(decltype(m_nodes)::iterator it, size_t line, AscmNode* node) {
+        node->line = line;
+        m_nodes.insert(it, node);
+    }
+
     AscmNode* FunctionObject::CreateFieldHashRaw(uint64_t v) const {
         return m_vmInfo->HasFlag(VmFlags::VMF_HASH64) ? (AscmNode*)new AscmNodeRawData<uint64_t>(v)
                                                       : new AscmNodeRawData<uint32_t>((uint32_t)v);

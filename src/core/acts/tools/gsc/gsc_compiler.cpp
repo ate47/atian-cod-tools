@@ -130,6 +130,8 @@ namespace tool::gsc::compiler {
                     config.processorOpt.noDefineExpr = true;
                 } else if (!_strcmpi("--no-devcall-inline", arg)) {
                     config.noDevCallInline = true;
+                } else if (!_strcmpi("--ast", arg)) {
+                    config.useAstCompiler = true;
                 } else if (!_strcmpi("--mod-tool", arg)) {
                     config.useModToolOpCodes = true;
                 } else if (!_strcmpi("--detour", arg)) {
@@ -214,6 +216,7 @@ namespace tool::gsc::compiler {
             LOG_INFO("--no-devcall-inline    : Do not automatically inline dev calls in /# #/ blocks");
             LOG_INFO("-O --obfuscate         : Obfuscate some parts of the code");
             LOG_INFO("--mod-tool             : use mod tool opcodes (if available)");
+            LOG_INFO("--ast                  : use the AST compiler");
             LOG_DEBUG("--preproc [f]         : Export preproc result into f");
         }
     };
@@ -432,6 +435,10 @@ namespace tool::gsc::compiler {
     };
 
     void CompileGsc(const std::vector<std::filesystem::path>& files, std::vector<byte>& data, CompilerConfig& config) {
+        if (config.useAstCompiler) {
+            CompileGsc2(files, data, config);
+            return;
+        }
         VmInfo* vmInfo{ config.GetVm() };
         InputInfo info{};
         for (const std::filesystem::path& file : files) {

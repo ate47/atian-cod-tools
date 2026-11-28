@@ -7,6 +7,7 @@ option(GPL_BUILD "GPL build define" OFF)
 option(PRERELEASE_BUILD "Prerelease build define" OFF)
 option(STATIC_ACTS "acts-common is compiled as a static library" OFF)
 option(ALL_PLATFORM_ACTS "Compile cross platform modules only" OFF)
+option(BUILD_TESTS "Build tests" OFF)
 
 
 set(ALL_PLATFORM_SAFE_SCRIPTS

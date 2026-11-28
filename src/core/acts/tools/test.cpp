@@ -191,7 +191,7 @@ namespace {
     }
 } // namespace
 
-ADD_TOOL(test, "dev", "", "Tests", nullptr, test);
+ADD_TOOL(atest, "dev", "", "Tests", nullptr, test);
 ADD_TOOL(gettime, "dev", "", "time Test", gettime);
 ADD_TOOL(strtouint64, "common", " (str)*", "Convert string to number", strtouint64);
 ADD_TOOL(uint64tostr, "common", " (number)*", "Convert number to string", uint64tostr);

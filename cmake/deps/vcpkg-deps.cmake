@@ -58,6 +58,10 @@ if(NOT TARGET lz4)
 	add_library(lz4 ALIAS lz4::lz4)
 endif()
 
+if (BUILD_TESTS)
+    find_package(Catch2 3 CONFIG REQUIRED)
+endif()
+
 find_package(magic_enum CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(RapidJSON CONFIG REQUIRED)

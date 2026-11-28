@@ -5,6 +5,10 @@ file(GLOB_RECURSE ACTS_SOURCES
     "${CMAKE_SOURCE_DIR}/src/core/acts/*.h"
     "${CMAKE_SOURCE_DIR}/src/core/acts/*.hpp"
 )
+if (NOT BUILD_TESTS)
+    # the tests are only compiled with BUILD_TESTS
+    list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tests/.*")
+endif()
 file(GLOB_RECURSE ACTS_INCLUDE_SOURCES
     "${CMAKE_SOURCE_DIR}/include/*.h"
     "${CMAKE_SOURCE_DIR}/include/*.hpp"
@@ -149,6 +153,11 @@ target_compile_definitions(AtianCodTools PRIVATE
     ACTS_COMMON_DLL
     LTM_DESC
 )
+
+if (BUILD_TESTS)
+    # catch2 without main, the tests are run with the 'test' tool
+    target_link_libraries(AtianCodTools PRIVATE Catch2::Catch2)
+endif()
 
 if (GPL_BUILD)
     target_link_libraries(AtianCodTools PRIVATE
