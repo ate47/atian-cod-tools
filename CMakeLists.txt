@@ -66,22 +66,32 @@ set(ACTS_VERSION_STRING
 
 message(STATUS "Building data for acts ${ACTS_VERSION_STRING} (0x${VERSION_ID}) gpl:${GPL_BUILD} ci:${CI_BUILD}")
 
+macro(configure_acts_file in out)
+    message(STATUS "Configure file ${in} -> ${out}")
+    configure_file(${in} ${out})
+endmacro()
+
+
 # Generate version information
-configure_file(
+configure_acts_file(
     "${CMAKE_SOURCE_DIR}/cmake/updater_endpoint.hpp.in"
     "${CMAKE_SOURCE_DIR}/src/core/shared/core/updater_endpoint.hpp"
 )
-configure_file(
+configure_acts_file(
     "${CMAKE_SOURCE_DIR}/cmake/actsinfo.hpp.in"
     "${CMAKE_SOURCE_DIR}/src/core/shared/core/actsinfo.hpp"
 )
-configure_file(
+configure_acts_file(
     "${CMAKE_SOURCE_DIR}/cmake/version_info.h.in"
     "${CMAKE_SOURCE_DIR}/include/acts_api/version_info.h"
 )
-configure_file(
+configure_acts_file(
     "${CMAKE_SOURCE_DIR}/cmake/xsk_version.hpp.in"
     "${CMAKE_SOURCE_DIR}/deps/gsc-tool/include/xsk/version.hpp"
+)
+configure_acts_file(
+    "${CMAKE_SOURCE_DIR}/cmake/AtianCodTools.runsettings.in"
+    "${CMAKE_BINARY_DIR}/AtianCodTools.runsettings"
 )
 
 set(EXCLUDED_FORMAT_FILE

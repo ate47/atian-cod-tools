@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <Catch2Adapter>
+    <!-- The tests are compiled inside the common DLL and run through the test-acts.exe bootstrap -->
+    <FilenameFilter>^test-acts$</FilenameFilter>
+    <!-- No DLL discovery: there is no DLL runner -->
+    <DllFilenameFilter></DllFilenameFilter>
+    <DiscoverCommandLine>--verbosity high --list-tests *</DiscoverCommandLine>
+    <DiscoverTimeout>30000</DiscoverTimeout>
+    <WorkingDirectoryRoot>Executable</WorkingDirectoryRoot>
+    <Logging>debug</Logging>
+    <MessageFormat>AdditionalInfo</MessageFormat>
+  </Catch2Adapter>
+</RunSettings>
