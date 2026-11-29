@@ -446,11 +446,12 @@ namespace platform {
     }
 
     void* GetRelativeMemorySafe(void* location) {
-        DWORD rloc{};
+        // the relative offset is signed, it is relative to the end of the offset
+        int32_t rloc{};
         if (!ReadProcessMemory(GetCurrentProcess(), location, &rloc, sizeof(rloc), NULL)) {
             return nullptr;
         }
-        return (byte*)location + rloc + sizeof(rloc);
+        return (byte*)location + sizeof(rloc) + rloc;
     }
 
     void* AllocateNearPage(void* location) {

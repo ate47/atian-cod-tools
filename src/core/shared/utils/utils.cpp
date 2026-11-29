@@ -1,5 +1,6 @@
 #include <includes_shared.hpp>
 #include <utils/utils.hpp>
+#include <core/strings.hpp>
 
 namespace utils {
     Timestamp GetTimestamp() {
@@ -28,10 +29,9 @@ namespace utils {
     }
 
     char* vap(const char* fmt, va_list ap) {
-        static char buffer[0x10][0x500];
-        static size_t bufferIndex = 0;
-        bufferIndex = (bufferIndex + 1) % ACTS_ARRAYSIZE(buffer);
-        auto& buff = buffer[bufferIndex];
+        using SC = core::strings::StringsContainer<0x500, 0x10>;
+        static SC container{};
+        SC::String& buff{ container.Get() };
 
         vsprintf_s(buff, fmt, ap);
 
