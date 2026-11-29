@@ -265,8 +265,7 @@ TEST_CASE("config: scan strings", "[lib][config]") {
     CHECK_FALSE(doc.ScanString("bad", "%d %d %d", &a, &b, &c));
 }
 
-// the ConfigGeneric version of the operator is inverted compared to the ConfigGenericRefs one
-TEST_CASE("config: bool operator", "[lib][config][!mayfail]") {
+TEST_CASE("config: bool operator", "[lib][config]") {
     JDoc empty{};
     CHECK_FALSE(static_cast<bool>(empty));
 

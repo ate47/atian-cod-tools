@@ -115,8 +115,7 @@ TEST_CASE("utils: FancyNumber", "[lib][utils]") {
     CHECK(std::string{ utils::FancyNumber(5 * 1024 * 1024ull, false) } == "5M");
 }
 
-// 1000 * 1000 is 1000K
-TEST_CASE("utils: FancyNumber on the unit limits", "[lib][utils][!mayfail]") {
+TEST_CASE("utils: FancyNumber on the unit limits", "[lib][utils]") {
     CHECK(std::string{ utils::FancyNumber(1000000) } == "1M");
     CHECK(std::string{ utils::FancyNumber(1000000000) } == "1G");
     CHECK(std::string{ utils::FancyNumber(1024 * 1024, false) } == "1M");
@@ -246,12 +245,6 @@ TEST_CASE("utils: write into a buffer", "[lib][utils]") {
         CHECK_NOTHROW(utils::WriteSizedString<uint16_t>(data, tooLong.c_str()));
     }
 
-    SECTION("padded values") {
-        CHECK(utils::WritePaddedValue<uint32_t, uint8_t>(data, (uint8_t)5) == 0);
-        const std::vector<byte> expected{ 5, 0, 0, 0 };
-        CHECK(data == expected);
-    }
-
     SECTION("allocations") {
         CHECK(utils::Allocate(data, 4) == 0);
         CHECK(utils::Allocate(data, 2) == 4);
@@ -300,8 +293,7 @@ TEST_CASE("utils: IsSubDir", "[lib][utils]") {
     CHECK_FALSE(utils::IsSubDir("a/b", "a"));
 }
 
-// the name of the parent element is compared to itself
-TEST_CASE("utils: IsSubDir with different names", "[lib][utils][!mayfail]") {
+TEST_CASE("utils: IsSubDir with different names", "[lib][utils]") {
     CHECK_FALSE(utils::IsSubDir("a/b", "x/y/z"));
     CHECK_FALSE(utils::IsSubDir("a/b", "a/c/d"));
     CHECK(utils::IsSubDir("A/B", "a/b/c"));

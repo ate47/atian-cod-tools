@@ -304,8 +304,7 @@ TEST_CASE("byte buffer: search", "[lib][bytebuffer]") {
     }
 }
 
-// Find and FindAll use Ptr(curr) with a location already relative to the buffer, and Ptr adds the current position
-TEST_CASE("byte buffer: search from the current position", "[lib][bytebuffer][!mayfail]") {
+TEST_CASE("byte buffer: search from the current position", "[lib][bytebuffer]") {
     std::vector<byte> data{ 1, 2, 3, 4, 2, 3, 9 };
     ByteBuffer bb{ data };
     byte pattern[]{ 2, 3 };

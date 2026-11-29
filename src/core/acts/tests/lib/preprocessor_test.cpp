@@ -140,8 +140,7 @@ TEST_CASE("preprocessor: define configs", "[lib][preprocessor]") {
     CHECK(opt.defines["D"] == "4");
 }
 
-// the keys of the list are created with the comma before the name
-TEST_CASE("preprocessor: define list configs", "[lib][preprocessor][!mayfail]") {
+TEST_CASE("preprocessor: define list configs", "[lib][preprocessor]") {
     PreProcessorOption opt{};
     opt.AddDefineListConfig("A=1,B,C=3");
 
@@ -174,8 +173,7 @@ TEST_CASE("preprocessor: nested #ifdef without #else", "[lib][preprocessor]") {
     CHECK(ApplyProcessor(source) == "end");
 }
 
-// the #else of a nested condition doesn't use the right state
-TEST_CASE("preprocessor: nested #ifdef with #else", "[lib][preprocessor][!mayfail]") {
+TEST_CASE("preprocessor: nested #ifdef with #else", "[lib][preprocessor]") {
     const std::string source{ "#ifdef A\n#ifdef B\nab\n#else\na_only\n#endif\n#else\nnone\n#endif" };
     CHECK(ApplyProcessor(source, { "A", "B" }) == "ab");
     CHECK(ApplyProcessor(source, { "A" }) == "a_only");

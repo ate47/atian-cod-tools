@@ -117,8 +117,7 @@ TEST_CASE("cli options: options without a short name", "[lib][cli]") {
     CHECK(flag);
 }
 
-// the floating point types are signed types, they are read as integers
-TEST_CASE("cli options: floating point values", "[lib][cli][!mayfail]") {
+TEST_CASE("cli options: floating point values", "[lib][cli]") {
     double ratio{};
     cli::options::CliOptions options{};
     options.addOption(&ratio, "a ratio", "--ratio");

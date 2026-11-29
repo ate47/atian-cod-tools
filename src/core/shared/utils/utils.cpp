@@ -370,7 +370,7 @@ namespace utils {
         do {
             number = number / base;
             lg++;
-        } while (number > base && lg < suffixesSize);
+        } while (number >= base && lg < suffixesSize);
 
         return utils::va("%lld%c", number, suffixes[lg - 1]);
     }
@@ -448,7 +448,7 @@ namespace utils {
                 return false; // too small
             }
             std::string prpath{ prit->string() };
-            std::string chpath{ prit->string() };
+            std::string chpath{ chit->string() };
             if (_strcmpi(prpath.data(), chpath.data())) {
                 return false; // not same
             }

@@ -11,14 +11,20 @@ namespace core::memory_allocator {
 
     template<size_t Len, typename DataRefType = uint32_t>
     class MemoryAllocatorStatic {
-        byte data[Len + sizeof(MemoryAllocatorStaticHeader<DataRefType>)]{};
+        using Header = MemoryAllocatorStaticHeader<DataRefType>;
+
+        // the first block is after a reserved space, so the reference 0 isn't the reference of a block and can be used
+        // as the null reference
+        static constexpr size_t FIRST_BLOCK = sizeof(Header);
+
+        byte data[FIRST_BLOCK + sizeof(Header) + Len]{};
         static_assert(
             sizeof(data) <= (1ull << (sizeof(DataRefType) << 3)) && "DataRefType max size smaller than Len with header"
         );
 
       public:
         MemoryAllocatorStatic() {
-            MemoryAllocatorStaticHeader<DataRefType>& header{ *(MemoryAllocatorStaticHeader<DataRefType>*)&data[0] };
+            Header& header{ *(Header*)&data[FIRST_BLOCK] };
             header.prev = 0;
             header.next = 0;
             header.len = Len;
@@ -27,14 +33,12 @@ namespace core::memory_allocator {
         void* DataByRef(DataRefType ref) { return &data[ref]; }
 
       private:
-        MemoryAllocatorStaticHeader<DataRefType>* HeaderByRef(DataRefType ref) {
-            return (MemoryAllocatorStaticHeader<DataRefType>*)DataByRef(ref);
-        }
+        Header* HeaderByRef(DataRefType ref) { return (Header*)DataByRef(ref); }
 
       public:
         DataRefType RefByData(void* ptr) { return (DataRefType)((byte*)ptr - (byte*)&data[0]); }
         DataRefType AllocRef(size_t len) {
-            MemoryAllocatorStaticHeader<DataRefType>* header{ HeaderByRef(0) };
+            Header* header{ HeaderByRef((DataRefType)FIRST_BLOCK) };
 
             while (header->allocated || header->len < len) {
                 if (!header->next)
@@ -45,14 +49,18 @@ namespace core::memory_allocator {
             header->allocated = true;
             void* ptr = header + 1;
 
-            if (len + sizeof(MemoryAllocatorStaticHeader<DataRefType>) < header->len) {
+            if (len + sizeof(Header) < header->len) {
                 // we can create a block after this block
-                MemoryAllocatorStaticHeader<DataRefType>* next =
-                    (MemoryAllocatorStaticHeader<DataRefType>*)((byte*)ptr + len);
+                Header* next = (Header*)((byte*)ptr + len);
 
                 next->prev = RefByData(header);
                 next->next = header->next;
-                next->len = (DataRefType)(header->len - len - sizeof(MemoryAllocatorStaticHeader<DataRefType>));
+                next->len = (DataRefType)(header->len - len - sizeof(Header));
+                next->allocated = false;
+                if (header->next) {
+                    // the block after the new block now follows it
+                    HeaderByRef(header->next)->prev = RefByData(next);
+                }
                 header->next = RefByData(next);
                 header->len = (DataRefType)len;
             }
@@ -67,33 +75,37 @@ namespace core::memory_allocator {
         }
 
         void FreeRef(DataRefType ref) {
-            MemoryAllocatorStaticHeader<DataRefType>& header{ *((HeaderByRef(ref)) - 1) };
+            Header& header{ *((HeaderByRef(ref)) - 1) };
             header.allocated = false;
             if (header.next) {
-                MemoryAllocatorStaticHeader<DataRefType>* nh{ HeaderByRef(header.next) };
+                Header* nh{ HeaderByRef(header.next) };
                 // the next isn't allocated, we can merge the 2 blocks
                 if (!nh->allocated) {
                     if (nh->next) {
                         HeaderByRef(nh->next)->prev = RefByData(&header);
                     }
-                    header.len += nh->len;
+                    // the header of the next block is now part of the block
+                    header.len = (DataRefType)(header.len + nh->len + sizeof(Header));
                     header.next = nh->next;
                 }
             }
             if (header.prev) {
-                MemoryAllocatorStaticHeader<DataRefType>* ph{ HeaderByRef(header.prev) };
+                Header* ph{ HeaderByRef(header.prev) };
                 if (!ph->allocated) {
                     // we can remove this block
+                    if (header.next) {
+                        HeaderByRef(header.next)->prev = header.prev;
+                    }
                     ph->next = header.next;
-                    ph->len += header.len;
+                    ph->len = (DataRefType)(ph->len + header.len + sizeof(Header));
                 }
             }
         }
         void Free(void* ptr) { FreeRef(RefByData(ptr)); }
 
         const char* Alloc(const std::string& str) {
-            const char* cstr = Alloc<const char>(str.length() + 1);
-            std::memcpy(cstr, str.data(), str.length());
+            char* cstr = Alloc<char>(str.length() + 1);
+            std::memcpy(cstr, str.c_str(), str.length() + 1);
             return cstr;
         }
     };

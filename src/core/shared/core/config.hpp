@@ -182,7 +182,7 @@ namespace core::config {
 
         operator bool() const {
 #ifdef __ACTS_COMPRESS_HAS_RAPIDJSON
-            return base.IsNull();
+            return !base.IsNull();
 #else
             return false;
 #endif

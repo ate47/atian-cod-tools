@@ -91,7 +91,7 @@ namespace core::bytebuffer {
         size_t Find(byte* ptr, size_t ptrSize, size_t offset = 0) {
             size_t curr{ pointer + offset };
             while (curr + ptrSize <= len) {
-                if (memcmp(ptr, Ptr(curr), ptrSize) == 0) {
+                if (memcmp(ptr, &buffer[curr], ptrSize) == 0) {
                     return curr;
                 }
                 curr++;
@@ -105,7 +105,7 @@ namespace core::bytebuffer {
 
             size_t curr{ pointer };
             while (curr + ptrSize <= len) {
-                if (memcmp(ptr, Ptr(curr), ptrSize) == 0) {
+                if (memcmp(ptr, &buffer[curr], ptrSize) == 0) {
                     r.push_back(curr);
                 }
                 curr++;

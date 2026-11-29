@@ -80,12 +80,13 @@ namespace cli::options {
 
             const char* param{ argv[offset++] };
 
-            if constexpr (std::is_unsigned<Type>()) {
+            // the floating point types are signed types, they have to be tested first
+            if constexpr (std::is_floating_point<Type>()) {
+                *valPtr = (Type)std::strtod(param, nullptr);
+            } else if constexpr (std::is_unsigned<Type>()) {
                 *valPtr = (Type)std::strtoull(param, nullptr, 10);
             } else if constexpr (std::is_signed<Type>()) {
                 *valPtr = (Type)std::strtoll(param, nullptr, 10);
-            } else if constexpr (std::is_floating_point<Type>()) {
-                *valPtr = (Type)std::strtod(param, nullptr);
             } else if constexpr (std::is_convertible<const char*, Type>()) {
                 *valPtr = param;
             } else {

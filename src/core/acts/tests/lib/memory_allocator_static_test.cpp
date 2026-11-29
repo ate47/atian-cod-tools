@@ -171,9 +171,7 @@ TEST_CASE("static memory allocator: free and reuse", "[lib][memory]") {
     }
 }
 
-// the reference of the first block is 0, it is used as the null reference, so the block after it can't find its
-// previous block
-TEST_CASE("static memory allocator: merge with the previous block", "[lib][memory][!mayfail]") {
+TEST_CASE("static memory allocator: merge with the previous block", "[lib][memory]") {
     core::memory_allocator::MemoryAllocatorStatic<256> alloc{};
 
     void* first{ alloc.Alloc(32) };

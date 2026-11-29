@@ -165,9 +165,7 @@ TEST_CASE("compress: decompress everything", "[lib][compress]") {
     }
 }
 
-// the zlib decompression with a growing vector: inflate returns Z_OK when the output is full, this is considered
-// as a success even if the data isn't fully decompressed
-TEST_CASE("compress: decompress compressible zlib data into a growing vector", "[lib][compress][!mayfail]") {
+TEST_CASE("compress: decompress compressible zlib data into a growing vector", "[lib][compress]") {
     const std::vector<byte> data{ RepeatedData(20000) };
 
     std::vector<byte> compressed{};
@@ -177,9 +175,7 @@ TEST_CASE("compress: decompress compressible zlib data into a growing vector", "
     CHECK(comp::Decompress(comp::COMP_ZLIB, out, compressed.data(), compressed.size()) == (int)data.size());
 }
 
-// the zstd errors are compared with the zstd error codes, but the result of ZSTD_decompress is the negative value of
-// the error code: the result is always an unknown error
-TEST_CASE("compress: zstd destination too small", "[lib][compress][!mayfail]") {
+TEST_CASE("compress: zstd destination too small", "[lib][compress]") {
     const std::vector<byte> data{ RandomData(1000) };
     std::vector<byte> compressed{};
     REQUIRE(comp::CompressBuffer(comp::COMP_ZSTD, data, compressed));
