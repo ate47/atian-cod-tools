@@ -464,7 +464,7 @@ class Process {
     uintptr_t m_modAddress{};
     int32_t m_modSize{};
     HANDLE m_handle{};
-    bool ignoreProtection;
+    bool ignoreProtection{};
 };
 
 std::ostream& operator<<(std::ostream& os, const Process& obj);
