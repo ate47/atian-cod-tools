@@ -231,7 +231,8 @@ HANDLE Process::Exec(uintptr_t location, uintptr_t arg) const {
 
 void Process::FreeMemory(uintptr_t ptr, size_t size) const {
     if (m_handle && ptr) {
-        VirtualFreeEx(m_handle, reinterpret_cast<void*>(ptr), size, MEM_FREE);
+        // MEM_RELEASE can only be used with the base address of the allocation and a size of 0
+        VirtualFreeEx(m_handle, reinterpret_cast<void*>(ptr), 0, MEM_RELEASE);
     }
 }
 
@@ -311,13 +312,14 @@ int64_t Process::ReadWString(wchar_t* dest, uintptr_t src, size_t size) const {
     wchar_t c = -1;
     // TODO: use buffer
     while (c) {
-        if (!ReadMemory(&c, src++, 2)) {
+        if (!ReadMemory(&c, src, sizeof(c))) {
             return -1; // can't read memory
         }
         if (len == size) {
             return -2; // not enought space
         }
         dest[len++] = c;
+        src += sizeof(c);
     }
 
     return len;
@@ -423,7 +425,7 @@ std::ostream& Process::WriteLocation(std::ostream& out, uintptr_t location) cons
         return out << "NULL";
     }
     const auto& mod = GetLocationModule(location);
-    if (mod.handle == INVALID_HANDLE_VALUE) {
+    if (!mod) {
         // not in a module
         out << std::hex << location;
     } else {
@@ -437,7 +439,7 @@ std::wostream& Process::WriteLocation(std::wostream& out, uintptr_t location) co
         return out << L"NULL";
     }
     const auto& mod = GetLocationModule(location);
-    if (mod.handle == INVALID_HANDLE_VALUE) {
+    if (!mod) {
         // not in a module
         out << std::hex << location;
     } else {
@@ -467,12 +469,15 @@ bool Process::LoadDll(const char* dll) {
         return false;
     }
     WaitForSingleObject(thr, INFINITE);
+    // the exit code of the thread is the (32 bits truncated) result of LoadLibraryA, 0 if the dll can't be loaded
+    DWORD loadResult{};
+    bool loaded{ GetExitCodeThread(thr, &loadResult) && loadResult };
     CloseHandle(thr);
     FreeMemory(argptr, dllsize);
     // we need to recompute the modules because a new one was injected
     ComputeModules();
 
-    return true;
+    return loaded;
 }
 
 ProcessModule& Process::operator[](const char* module) {
@@ -518,8 +523,6 @@ const ProcessModule& Process::GetLocationModule(uintptr_t ptr) const {
 }
 
 uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
-    std::vector<uint8_t*> find{};
-
     std::vector<uint8_t> mask{};
     std::vector<uint8_t> searched{};
 
@@ -538,6 +541,12 @@ uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
         if (c == '?') {
             if (mid) {
                 throw std::runtime_error(utils::va("Wildcard pattern in half byte! %s", pattern));
+            }
+            if (str[0] == '?') {
+                // test if we are in a packed context
+                if (!str[1] || isspace(str[1])) {
+                    str++; // consume both ??
+                }
             }
             // consume both
             mid = !mid;
@@ -565,6 +574,9 @@ uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
     auto it1 = mask.begin();
     auto it2 = searched.begin();
 
+    // the location returned is the start of the pattern, including the wildcards
+    size_t delta{};
+
     // clear start
     while (it1 != mask.end()) {
         if (*it1) {
@@ -572,6 +584,7 @@ uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
         }
         it1 = mask.erase(it1);
         it2 = searched.erase(it2);
+        delta++;
     }
 
     if (!mask.size()) {
@@ -595,27 +608,29 @@ uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
 
     constexpr size_t lazySize = 0x10000000;
 
-    uintptr_t start{ this->start };
-    uintptr_t end{ this->start + lazySize - mask.size() };
+    // the module size is unknown if the modules weren't computed
+    uintptr_t moduleEnd{ this->start + (size ? size : lazySize) };
+    uintptr_t current{ this->start + start_ptr };
 
     byte buffer[0x1000];
 
-    LOG_TRACE("search for {} from {:x} to {:x}", pattern, start, end);
+    LOG_TRACE("search for {} from {:x} to {:x}", pattern, current, moduleEnd);
 
     if (sizeof(buffer) < mask.size()) {
         throw std::runtime_error(utils::va("Pattern too big! %s", pattern)); // wtf?
     }
 
-    size_t delta = sizeof(buffer) - mask.size();
-    uintptr_t current = start;
+    while (current + mask.size() <= moduleEnd) {
+        size_t toRead{ std::min<size_t>(sizeof(buffer), moduleEnd - current) };
+        // number of locations for the pattern in the buffer
+        size_t locations{ toRead - mask.size() + 1 };
 
-    while (current < end) {
-        if (!m_parent.ReadMemory(buffer, current, sizeof(buffer))) {
+        if (!m_parent.ReadMemory(buffer, current, toRead)) {
             LOG_TRACE("can't read memory {:x}", current);
-            current += delta;
+            current += locations;
             continue;
         }
-        for (size_t off = 0; off < delta; off++) {
+        for (size_t off = 0; off < locations; off++) {
             size_t i;
             for (i = 0; i < mask.size(); i++) {
                 if ((buffer[off + i] & mask[i]) != searched[i]) {
@@ -623,11 +638,11 @@ uintptr_t ProcessModule::Scan(const char* pattern, DWORD start_ptr) {
                 }
             }
             if (i == mask.size()) {
-                return current + off;
+                return current + off - delta;
             }
         }
 
-        current += delta;
+        current += locations;
     }
 
     LOG_TRACE("no find");
@@ -749,10 +764,10 @@ std::ostream& operator<<(std::ostream& os, const ProcessModuleExport& obj) {
         return os << "[BAD_EXPORT]";
     }
     if (obj.m_location >= obj.m_module.start) {
-        return os << "[" << obj.m_name << "@" << obj.m_module.name << "+" << std::hex
+        return os << "[" << obj.m_name.get() << "@" << obj.m_module.name << "+" << std::hex
                   << (obj.m_location - obj.m_module.start) << "]";
     }
-    return os << "[" << obj.m_name << "@" << std::hex << obj.m_location << "]";
+    return os << "[" << obj.m_name.get() << "@" << std::hex << obj.m_location << "]";
 }
 
 std::ostream& operator<<(std::ostream& os, const ProcessLocation& obj) { return obj.proc.WriteLocation(os, obj.loc); }
@@ -778,10 +793,10 @@ std::wostream& operator<<(std::wostream& os, const ProcessModuleExport& obj) {
         return os << "[BAD_EXPORT]";
     }
     if (obj.m_location >= obj.m_module.start) {
-        return os << "[" << obj.m_name << "@" << obj.m_module.name << "+" << std::hex
+        return os << "[" << obj.m_name.get() << "@" << obj.m_module.name << "+" << std::hex
                   << (obj.m_location - obj.m_module.start) << "]";
     }
-    return os << "[" << obj.m_name << "@" << std::hex << obj.m_location << "]";
+    return os << "[" << obj.m_name.get() << "@" << std::hex << obj.m_location << "]";
 }
 
 #ifdef DEBUG

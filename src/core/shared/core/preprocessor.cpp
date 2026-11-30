@@ -149,15 +149,21 @@ namespace core::preprocessor {
         size_t idx{ cpy.size() };
 
         while (idx) {
-            size_t start{ cpy.find_last_of(',', idx - 1) };
-            if (start == std::string::npos) {
-                start = 0;
+            // the separator before the last element
+            size_t sep{ cpy.find_last_of(',', idx - 1) };
+            size_t start{ sep == std::string::npos ? 0 : sep + 1 };
+
+            // ignore the empty elements
+            if (start < idx) {
+                AddDefineConfig(&cpy[start]);
             }
 
-            AddDefineConfig(&cpy[start]);
+            if (sep == std::string::npos) {
+                break;
+            }
 
-            cpy[start] = '\0';
-            idx = start;
+            cpy[sep] = '\0';
+            idx = sep;
         }
     }
 
@@ -365,16 +371,9 @@ namespace core::preprocessor {
                     bool curr = eraseCtx.top();
                     eraseCtx.pop();
 
-                    if (!eraseCtx.empty()) {
-                        // at least 2, we need to check the parent ctx
-                        if (!eraseCtx.top()) {
-                            eraseCtx.push(false);
-                        } else {
-                            eraseCtx.push(!curr);
-                        }
-                    } else {
-                        eraseCtx.push(!curr);
-                    }
+                    // the else block is removed if the parent block is removed or if the if block was kept
+                    bool parentErased{ !eraseCtx.empty() && eraseCtx.top() };
+                    eraseCtx.push(parentErased || !curr);
                 }
             } else if (line.starts_with("#endif")) {
                 if (!HasOnlySpaceAfter(line, 6)) {

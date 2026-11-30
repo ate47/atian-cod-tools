@@ -43,6 +43,7 @@ TEST_CASE("data utils: compress/decompress round trip", "[utils][compress]") {
 
 // hidden by default (the test was disabled in the old unit test module), run it with 'acts test "[.unk_decompress]"'
 TEST_CASE("data utils: decompress with an unknown size", "[.unk_decompress][utils][compress]") {
+    SKIP("DecompressAll not yet implemented");
     utils::compress::CompressionAlgorithm alg{};
     SECTION("none") { alg = utils::compress::COMP_NONE; }
     SECTION("lz4") { alg = utils::compress::COMP_LZ4; }

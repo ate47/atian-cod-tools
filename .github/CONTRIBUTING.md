@@ -22,5 +22,6 @@ Please try to create bug reports that are:
 - Create a new branch from the branch you want to fix the issue with the name.
 - Make your update to the code with commits with meaningful messages.
 - Pull requests should be formatted using `cmake --build build --target format`, `clang-format` is required to format
+- When a feature is added and doesn't require external data to work, it is suggested to write tests in `src/acts/tests`. Tests can be run using `acts test`
 - Squash your commits if necessary
 - Create a pull request to the original branch you created the branch

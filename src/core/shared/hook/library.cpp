@@ -4,6 +4,7 @@
 #include <utils/utils.hpp>
 #include <utils/crc.hpp>
 #include <hook/scan_loader.hpp>
+#include <core/strings.hpp>
 
 namespace hook::library {
     void* GetLibraryInfo(const void* address) { return platform::GetModuleOfAddress(address); }
@@ -15,11 +16,14 @@ namespace hook::library {
     const char* LocatePDB(void* hmod) { return platform::GetDebugPath(hmod); }
 
     const char* CreateScanPattern(const void* data, size_t len) {
-        std::string patStr{};
-        patStr.resize((len + 1) * 3 + 1);
+        using SC = core::strings::StringsContainer<256, 8>;
+        static thread_local SC container;
+        if (3 * len + 1 > container.StringSize()) {
+            throw std::runtime_error(std::format("pattern too long {} > {}", len, container.StringSize()));
+        }
         const byte* bd{ (byte*)data };
 
-        char* patStrPtr{ patStr.data() };
+        SC::String& patStrPtr{ container.Get() };
 
         for (size_t i = 0; i < len; i++) {
             std::snprintf(&patStrPtr[3 * i], 4, "%02x ", (uint32_t)bd[i]);

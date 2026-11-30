@@ -47,9 +47,11 @@ try {
     # Clear test dlls/exes
     Remove-Item -Force -ErrorAction Ignore "$base/bin/test-*.dll" > $null
     Remove-Item -Force -ErrorAction Ignore "$base/bin/test-*.exe" > $null
+    Remove-Item -Force -ErrorAction Ignore "$base/bin/test-*.pdb" > $null
 
     # Clear builder
     Remove-Item -Force -ErrorAction Ignore "$base/bin/abp_*.exe" > $null
+    Remove-Item -Force -ErrorAction Ignore "$base/bin/abp_*.pdb" > $null
 
     # Build exec data
 

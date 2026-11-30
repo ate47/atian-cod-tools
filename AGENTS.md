@@ -167,6 +167,30 @@ To open a file, a widget needs to have a method with this signature:
 void LoadFile(const QString& path);
 ```
 
+## Tests
+
+The unit tests use Catch2 and are compiled inside the common DLL, they are only built when the `BUILD_TESTS`
+CMake option is on (the default presets use it, the `ci` presets don't). The sources are in
+`src/core/acts/tests/` (the directory is removed from the sources when the option is off, so the test files
+don't need any `#ifdef`), they are registered with `TEST_CASE` and run with the `test` tool, the parameters
+after the tool name are the Catch2 ones:
+
+```text
+acts test                 # all the tests
+acts test "[lib]"         # tests by tag ([lib], [gsc], [ast], [hook], [memapi], ...)
+acts test --list-tests    # list the tests
+```
+
+- Name the test files `*_test.cpp`, the object files of a target can't share the same name as another source.
+- Tag the test cases with the area (`[lib]`, `[gsc]`, ...) and the module (`[hook]`, `[ast]`, ...). Use
+  `[!mayfail]` for a test of a known bug, and remove the tag when the bug is fixed.
+- The asserts of Catch2 aren't thread safe, don't use them in callbacks called by other threads.
+- Don't put a raw string literal containing quotes or backslashes inside a Catch2 macro (MSVC fails to
+  stringify it), use a variable.
+- The tests which need a process or a library use dedicated helpers built only with `BUILD_TESTS`:
+  `src/dll/test-hook-dll` (hook tests) and `src/exe/test-memapi-exe` (memapi tests). The package script removes
+  the `test-*` binaries, so keep this prefix for new helpers.
+
 ## Repository Rules
 
 - Make source changes under `src/`, `include/`, `cmake/`, or `deps/` as appropriate.
@@ -181,3 +205,4 @@ After making C++ changes:
 
 1. Build the affected configuration.
 2. Run the `check-format` target.
+3. Run the tests related to the change (see the Tests section) with a `BUILD_TESTS` build.

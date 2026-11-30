@@ -124,12 +124,28 @@ namespace utils::compress {
 
             lastoutput = inflate(&zs, Z_FULL_FLUSH);
 
+            int written{ (int)(destSize - zs.avail_out) };
+
+            if (lastoutput == Z_OK && !zs.avail_out) {
+                // the output is full, but inflate returns Z_OK if the stream isn't finished: we need to check if
+                // the stream has more data to know if the destination is too small
+                byte extra{};
+                zs.next_out = &extra;
+                zs.avail_out = 1;
+                lastoutput = inflate(&zs, Z_FULL_FLUSH);
+
+                if (!zs.avail_out) {
+                    inflateEnd(&zs);
+                    return DecompressResult::DCOMP_DEST_TOO_SMALL;
+                }
+            }
+
             inflateEnd(&zs);
 
             switch (lastoutput) {
             case Z_OK:
             case Z_STREAM_END:
-                return (int)(destSize - zs.avail_out);
+                return written;
             case Z_BUF_ERROR:
                 return DecompressResult::DCOMP_DEST_TOO_SMALL;
             default:
@@ -142,7 +158,8 @@ namespace utils::compress {
         case COMP_ZSTD: {
             size_t ret{ ZSTD_decompress(dest, destSize, src, srcSize) };
             if (ZSTD_isError(ret)) {
-                switch (ret) {
+                // the result of the function is the negative error code, not the error code
+                switch (ZSTD_getErrorCode(ret)) {
                 case ZSTD_ErrorCode::ZSTD_error_dstSize_tooSmall:
                     return DecompressResult::DCOMP_DEST_TOO_SMALL;
                 default:
@@ -202,6 +219,31 @@ namespace utils::compress {
         throw std::runtime_error(std::format("Error when decompressing {}", r));
     }
 
+#ifdef __ACTS_COMPRESS_HAS_ZLIB
+    namespace {
+        constexpr int ZLIB_MEM_LEVEL = 8;
+
+        // init a deflate stream with the parameters of the algorithm
+        int InitDeflate(z_stream& strm, CompressionAlgorithm alg) {
+            int level{ (alg & COMP_STORED)             ? Z_NO_COMPRESSION
+                       : (alg & COMP_HIGH_COMPRESSION) ? Z_BEST_COMPRESSION
+                                                       : Z_BEST_SPEED };
+            return deflateInit2(&strm, level, Z_DEFLATED, GetZlibWindow(alg), ZLIB_MEM_LEVEL, Z_DEFAULT_STRATEGY);
+        }
+
+        // upper bound of the compressed data (including the wrapper of the algorithm)
+        size_t GetZlibBound(CompressionAlgorithm alg, size_t srcSize) {
+            z_stream strm{};
+            if (InitDeflate(strm, alg) != Z_OK) {
+                throw std::runtime_error(std::format("Can't init the deflate stream for alg {}", alg));
+            }
+            size_t bound{ deflateBound(&strm, (uLong)srcSize) };
+            deflateEnd(&strm);
+            return bound;
+        }
+    } // namespace
+#endif
+
     bool Compress(CompressionAlgorithm alg, void* dest, size_t* destSize, const void* src, size_t srcSize) {
         switch (GetCompressionType(alg)) {
         case COMP_NONE:
@@ -235,12 +277,7 @@ namespace utils::compress {
             strm.next_out = (Bytef*)dest;
             strm.avail_out = (uInt)*destSize;
 
-            int level{ (alg & COMP_STORED)             ? Z_NO_COMPRESSION
-                       : (alg & COMP_HIGH_COMPRESSION) ? Z_BEST_COMPRESSION
-                                                       : Z_BEST_SPEED };
-            int windowBits{ GetZlibWindow(alg) };
-
-            if (deflateInit2(&strm, level, Z_DEFLATED, windowBits, 8, Z_DEFAULT_STRATEGY) != Z_OK) {
+            if (InitDeflate(strm, alg) != Z_OK) {
                 return false;
             }
             int ret{ deflate(&strm, Z_FINISH) };
@@ -320,9 +357,9 @@ namespace utils::compress {
 #ifdef __ACTS_COMPRESS_HAS_ZLIB
         case COMP_ZLIB:
         case COMP_ZLIB_DEFLATE:
-        case COMP_ZLIB_GZIP: {
-            return compressBound((uLong)srcSize);
-        }
+        case COMP_ZLIB_GZIP:
+            // compressBound only uses the size of the zlib wrapper, the bound depends on the window and the level
+            return GetZlibBound(alg, srcSize);
 #endif
 #ifdef __ACTS_COMPRESS_HAS_ZSTD
         case COMP_ZSTD: {

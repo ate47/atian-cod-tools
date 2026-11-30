@@ -296,27 +296,6 @@ namespace utils {
         return begin;
     }
     /*
-     * Write a value into a vector buffer
-     * @param Type value type
-     * @param data buffer
-     * @param val value to write
-     * @return data location before write
-     */
-    template<typename SizeType, typename Type>
-    inline size_t WritePaddedValue(std::vector<byte>& data, Type val) {
-        size_t begin = data.size();
-        const byte* valLoc = reinterpret_cast<const byte*>(&val);
-        data.insert(data.end(), valLoc, valLoc + sizeof(val));
-        static_assert(sizeof(SizeType) >= sizeof(Type), "Trying to write bigger elements possible");
-        constexpr auto delta = sizeof(SizeType) - sizeof(Type);
-        if (delta) {
-            Type t{};
-            // fill with 0
-            data.insert(data.end(), reinterpret_cast<byte*>(&t), reinterpret_cast<byte*>(&t) + delta);
-        }
-        return begin;
-    }
-    /*
      * Allocate a pointer inside a vector
      * @param data buffer
      * @param len pointer size
