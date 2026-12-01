@@ -1393,6 +1393,9 @@ namespace tool::gsc::ast {
 
         AstBuilder builder{ result.diagnostics };
         result.prog = builder.BuildProg(progCtx);
+        if (result.prog) {
+            ComputeAstTypes(*result.prog, result.diagnostics);
+        }
         return result;
     }
 

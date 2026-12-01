@@ -7,55 +7,54 @@
 #include <rapidjson/writer.h>
 #include <fcntl.h>
 #include <io.h>
-// compiler
-#include <tools/gsc/compiler/gsc_compiler_grammar.hpp>
+#include <core/preprocessor.hpp>
 
 namespace tool::vscode {
     // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification
-    using namespace antlr4;
-    using namespace tool::gsc::compiler;
+    using namespace tool::gsc::ast;
     using namespace hash::literals;
 
     constexpr const char* JSON_RPC_VERSION = "2.0";
 
-    class ACTSErrorListener : public ConsoleErrorListener {
-        ErrorMsgHandler& errorHandler;
-
-      public:
-        ACTSErrorListener(ErrorMsgHandler& errorHandler) : errorHandler(errorHandler) {}
-
-        void syntaxError(
-            Recognizer* recognizer, Token* offendingSymbol, size_t line, size_t charPositionInLine,
-            const std::string& msg, std::exception_ptr e
-        ) override {
-            if (!offendingSymbol) {
-                // no token, use single char
-                errorHandler(core::logs::LVL_ERROR, line, charPositionInLine, line, charPositionInLine + 1, msg);
-                return;
+    namespace {
+        // check if a location contains a position (line 1-based, column 0-based, the end is excluded)
+        bool Contains(const Location& loc, size_t line, size_t column) {
+            if (!loc.line) {
+                return false; // no location
             }
-
-            std::string tokenText{ offendingSymbol->getText() };
-            size_t first{ 0 };
-            size_t endLine{ line };
-            while (first < tokenText.length()) {
-                size_t nl{ tokenText.find_first_of('\n', first) };
-                if (nl == std::string::npos) {
-                    break;
-                }
-                endLine++;
-                first = nl + 1;
+            if (line < loc.line || (line == loc.line && column < loc.column)) {
+                return false;
             }
-
-            size_t endChar;
-            if (endLine != line) {
-                endChar = tokenText.length() - first;
-            } else {
-                endChar = charPositionInLine + tokenText.length();
-            }
-
-            errorHandler(core::logs::LVL_ERROR, line, charPositionInLine, endLine, endChar, msg);
+            return line < loc.endLine || (line == loc.endLine && column < loc.endColumn);
         }
-    };
+
+        // check if a location is inside (or equal to) another one
+        bool IsInside(const Location& inner, const Location& outer) {
+            return std::tie(outer.line, outer.column) <= std::tie(inner.line, inner.column) &&
+                   std::tie(inner.endLine, inner.endColumn) <= std::tie(outer.endLine, outer.endColumn);
+        }
+
+        // find the smallest node containing a position, the children are visited after their parents so the
+        // children win if they have the same location
+        class NodeFinder : public AbstractAstNodeVisitor {
+            size_t line;
+            size_t column;
+
+          public:
+            AstNode* found{};
+
+            NodeFinder(size_t line, size_t column) : line(line), column(column) {}
+
+            using AbstractAstNodeVisitor::Visit;
+
+            void Visit(AstNode& node) override {
+                if (Contains(node.loc, line, column) && (!found || IsInside(node.loc, found->loc))) {
+                    found = &node;
+                }
+                node.VisitChildren(*this);
+            }
+        };
+    } // namespace
 
     void TextDocument::SetText(std::string_view view, ErrorMsgHandler& errorHandler) {
         text = view;
@@ -69,21 +68,34 @@ namespace tool::vscode {
             }
         );
 
-        std::unique_ptr<ACTSErrorListener> errList{ std::make_unique<ACTSErrorListener>(errorHandler) };
+        ast = ParseGscAst(str);
 
-        ANTLRInputStream is{ str };
-        gscLexer lexer{ &is };
-        lexer.addErrorListener(&*errList);
-        CommonTokenStream tokens{ &lexer };
+        for (const AstDiagnostic& diag : ast.diagnostics) {
+            // the lines of the AST are 1-based, the diagnostics without location are put on the first character
+            size_t line{ std::max<size_t>(diag.loc.line, 1) };
+            size_t endLine{ std::max<size_t>(diag.loc.endLine, line) };
+            size_t endColumn{ diag.loc.endColumn };
+            if (endLine == line && endColumn <= diag.loc.column) {
+                endColumn = diag.loc.column + 1; // at least one char
+            }
+            errorHandler(
+                diag.level == AST_DIAG_ERROR ? core::logs::LVL_ERROR : core::logs::LVL_WARNING,
+                line,
+                diag.loc.column,
+                endLine,
+                endColumn,
+                diag.message
+            );
+        }
+    }
 
-        tokens.fill();
-        parser = std::make_unique<gscParser>(&tokens);
-
-        parser->removeErrorListeners();
-
-        parser->addErrorListener(&*errList);
-
-        parser->prog();
+    AstNode* TextDocument::FindNodeAt(size_t line, size_t character) {
+        if (!ast.prog) {
+            return nullptr;
+        }
+        NodeFinder finder{ line + 1, character };
+        ast.prog->VisitChildren(finder);
+        return finder.found;
     }
 
     void LanguageServer::OpenFile(JDocSub ev, ErrorMsgHandler& errorHandler) {
@@ -388,23 +400,31 @@ namespace tool::vscode {
                 break;
             }
             case "textDocument/hover"_x: {
-                JDoc result{};
                 TextDocument* doc{ GetTextDocument(params.GetSubVal("textDocument")) };
+                AstNode* node{};
                 if (doc) {
-                    result.SetString(
-                        "contents.value",
-                        std::format(
-                            "{}:{}:{}",
-                            doc->uri,
-                            params.GetInteger("position.line"),
-                            params.GetInteger("position.character")
-                        )
+                    node = doc->FindNodeAt(
+                        (size_t)params.GetInteger("position.line"),
+                        (size_t)params.GetInteger("position.character")
                     );
-                } else {
-                    result.SetString("contents.value", "Invalid hover parameters");
                 }
 
+                if (!node) {
+                    // nothing to show
+                    SendResponse(id, core::config::RapidJsonGeneric{ rapidjson::kNullType });
+                    break;
+                }
+
+                JDoc result{};
+                result.SetString(
+                    "contents.value",
+                    std::format("```\n{}\n```\ntype: `{}`", node->ToString(), tool::gsc::ast::TypeName(node->dataType))
+                );
                 result.SetString("contents.kind", "markdown");
+                result.SetInteger("range.start.line", node->loc.line - 1);
+                result.SetInteger("range.start.character", node->loc.column);
+                result.SetInteger("range.end.line", node->loc.endLine - 1);
+                result.SetInteger("range.end.character", node->loc.endColumn);
                 SendResponse(id, std::move(result.main));
                 break;
             }
