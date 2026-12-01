@@ -1,5 +1,6 @@
 #include <includes.hpp>
 #include <tools/gsc/compiler/gsc_compiler_ast.hpp>
+#include <tools/gsc/gsc_opcodes.hpp>
 #include <tools/gsc/compiler/gsc_compiler_grammar.hpp>
 #include <algorithm>
 
@@ -266,23 +267,31 @@ namespace tool::gsc::ast {
                         Error(term, "Empty hash string");
                         return nullptr;
                     }
+                    std::string typeName;
                     if (text[0] != '#' || (text.size() > 1 && text[1] == '"')) {
                         // basic hash
-                        node->typeChar = text[0];
+                        typeName = text.substr(0, 1);
                         node->value = UnescapeString(text, 1);
                     } else {
                         size_t start{ 2 };
                         while (start < text.size() && text[start] != '"') {
                             start++;
                         }
-                        node->typeName = text.substr(1, start - 1);
+                        typeName = text.substr(1, start - 1);
                         node->value = UnescapeString(text, start);
+                    }
+                    node->typeChar = tool::gsc::opcode::MapVMHashTypeToChar(typeName.c_str());
+                    if (!node->typeChar) {
+                        Error(term, std::format("Unknown hash type: {}", typeName));
+                        return nullptr;
                     }
                     return node;
                 }
                 case gscParser::SCR_HASH: {
-                    std::unique_ptr<AstScrHash> node{ Make<AstScrHash>(term) };
-                    node->name = text.substr(1);
+                    // #name is the same as s"name"
+                    std::unique_ptr<AstHashString> node{ Make<AstHashString>(term) };
+                    node->typeChar = tool::gsc::opcode::MapVMHashTypeToChar("s");
+                    node->value = text.substr(1);
                     return node;
                 }
                 case gscParser::ANIMTREE_IDENTIFIER: {
@@ -1370,7 +1379,7 @@ namespace tool::gsc::ast {
         };
     } // namespace
 
-    AstParseResult ParseGscAst(const std::string& source) {
+    AstParseResult ParseGscAst(const std::string& source, const AstResolveContext* context) {
         AstParseResult result{};
 
         antlr4::ANTLRInputStream is{ source };
@@ -1394,6 +1403,7 @@ namespace tool::gsc::ast {
         AstBuilder builder{ result.diagnostics };
         result.prog = builder.BuildProg(progCtx);
         if (result.prog) {
+            ResolveAstNames(*result.prog, context, result.diagnostics);
             ComputeAstTypes(*result.prog, result.diagnostics);
         }
         return result;

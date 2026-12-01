@@ -270,7 +270,7 @@ TEST_CASE("typing: increment and decrement keep the type of the operand", "[gsc]
     AstParseResult res{};
 
     SECTION("any") {
-        const AstExpr& expr{ ParseFirstStatementExpr(res, "function test() {\n    a++;\n}\n") };
+        const AstExpr& expr{ ParseFirstStatementExpr(res, "function test(a) {\n    a++;\n}\n") };
         CHECK(expr.dataType == ADT_ANY);
         CHECK(CountWarnings(res) == 0);
     }
@@ -298,7 +298,7 @@ TEST_CASE("typing: compound assignments use the operator type", "[gsc][ast][typi
     AstParseResult res{};
 
     SECTION("any target") {
-        const AstExpr& expr{ ParseFirstStatementExpr(res, "function test() {\n    a += 1;\n}\n") };
+        const AstExpr& expr{ ParseFirstStatementExpr(res, "function test(a) {\n    a += 1;\n}\n") };
         CHECK(expr.dataType == ADT_ANY);
         CHECK(CountWarnings(res) == 0);
     }

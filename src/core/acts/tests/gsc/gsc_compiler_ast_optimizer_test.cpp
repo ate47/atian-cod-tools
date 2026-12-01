@@ -2,6 +2,7 @@
 
 #include <tests/gsc/gsc_ast_test_utils.hpp>
 #include <tools/gsc/compiler/gsc_compiler_ast_optimizer.hpp>
+#include <tools/gsc/gsc_opcodes.hpp>
 
 using namespace gsc_ast_test;
 
@@ -321,4 +322,179 @@ TEST_CASE("optimizer: the warning is located on the operator", "[gsc][ast][optim
     REQUIRE(diagnostics.size() == 1);
     CHECK(diagnostics[0].loc.line == 2);
     CHECK(diagnostics[0].loc.column == 6);
+}
+
+/*
+ * Hashes
+ */
+
+namespace {
+    using tool::gsc::opcode::VmInfo;
+
+    // VM with a hash supporting the addition of data (#, FNV), a hash without it (s) and a hash failing (o)
+    VmInfo& HashTestVm() {
+        static VmInfo vm{};
+        static bool initialized{ [] {
+            vm.name = "test";
+            vm.RegisterVMHashOPCode('#', tool::gsc::opcode::OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64A(str, start) : hash::Hash64A(str);
+            });
+            vm.RegisterVMHashOPCode('s', tool::gsc::opcode::OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT89Scr(str);
+            });
+            vm.RegisterVMHashOPCode('o', tool::gsc::opcode::OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return 0;
+            });
+            return true;
+        }() };
+        (void)initialized;
+        return vm;
+    }
+
+    // optimize "value = <expr>;" with the VM, the value is returned
+    const AstExpr& OptimizedHashValue(AstParseResult& res, const std::string& expr, std::vector<AstDiagnostic>& diags) {
+        ParseExpression(res, expr);
+        OptimizeGscAst(*res.prog, diags, &HashTestVm());
+        const AstFunction& func{ As<AstFunction>(res.prog->items[0]) };
+        const AstAssign& set{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
+        REQUIRE(set.value != nullptr);
+        return *set.value;
+    }
+
+    size_t CountDiagnostics(const std::vector<AstDiagnostic>& diags, AstDiagnosticLevel level) {
+        size_t count{};
+        for (const AstDiagnostic& diag : diags) {
+            if (diag.level == level) {
+                count++;
+            }
+        }
+        return count;
+    }
+} // namespace
+
+TEST_CASE("optimizer: the hashes are computed with the vm", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstHashString& hs{ As<AstHashString>(OptimizedHashValue(res, R"(#"abc")", diags)) };
+    CHECK(hs.hash == hash::Hash64A("abc"));
+    CHECK(diags.empty());
+}
+
+TEST_CASE("optimizer: the hash patterns use the value of the pattern", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstHashString& hs{ As<AstHashString>(OptimizedHashValue(res, R"(#"hash_123abc")", diags)) };
+    uint64_t pattern{};
+    REQUIRE(hash::TryHashPattern("hash_123abc", pattern));
+    CHECK(hs.hash == pattern);
+    CHECK(diags.empty());
+}
+
+TEST_CASE("optimizer: a string that can't be hashed is an error", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    OptimizedHashValue(res, R"(o"abc")", diags);
+    CHECK(CountDiagnostics(diags, AST_DIAG_ERROR) == 1);
+
+    // nothing for an empty string
+    AstParseResult emptyRes{};
+    std::vector<AstDiagnostic> emptyDiags{};
+    OptimizedHashValue(emptyRes, R"(o"")", emptyDiags);
+    CHECK(emptyDiags.empty());
+}
+
+TEST_CASE("optimizer: hash + string adds the string to the hash", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstHashString& hs{ As<AstHashString>(OptimizedHashValue(res, R"(#"abc" + "def")", diags)) };
+    CHECK(hs.typeChar == 'x');
+    CHECK(hs.value == "abcdef");
+    // hash(a + b) = hash(b, hash(a))
+    CHECK(hs.hash == hash::Hash64A("abcdef"));
+    CHECK(hs.dataType == ADT_XHASH);
+    CHECK(diags.empty());
+
+    AstParseResult chain{};
+    const AstHashString& chained{ As<AstHashString>(OptimizedHashValue(chain, R"(#"ab" + "c" + "d" + "ef")", diags)) };
+    CHECK(chained.value == "abcdef");
+    CHECK(chained.hash == hash::Hash64A("abcdef"));
+}
+
+TEST_CASE("optimizer: the string added to a hash pattern uses the hash of the pattern", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstHashString& hs{ As<AstHashString>(OptimizedHashValue(res, R"(#"hash_123abc" + "x")", diags)) };
+    uint64_t pattern{};
+    REQUIRE(hash::TryHashPattern("hash_123abc", pattern));
+    CHECK(hs.hash == hash::Hash64A("x", pattern));
+}
+
+TEST_CASE("optimizer: hash + empty string is the hash", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstHashString& hs{ As<AstHashString>(OptimizedHashValue(res, R"(#"abc" + "")", diags)) };
+    CHECK(hs.value == "abc");
+    CHECK(hs.hash == hash::Hash64A("abc"));
+    CHECK(diags.empty());
+
+    // even for a hash that can't be extended
+    AstParseResult noAdd{};
+    const AstHashString& scr{ As<AstHashString>(OptimizedHashValue(noAdd, R"(s"abc" + "")", diags)) };
+    CHECK(scr.typeChar == 's');
+    CHECK(scr.hash == hash::HashT89Scr("abc"));
+    CHECK(diags.empty());
+}
+
+TEST_CASE("optimizer: a hash type without data add is a warning", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstExpr& node{ OptimizedHashValue(res, R"(s"abc" + "def")", diags) };
+    CHECK(node.Is<AstBinary>());
+    REQUIRE(diags.size() == 1);
+    CHECK(diags[0].level == AST_DIAG_WARNING);
+}
+
+TEST_CASE("optimizer: string + hash adds the hash in hexadecimal", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    std::vector<AstDiagnostic> diags{};
+    const AstString& str{ As<AstString>(OptimizedHashValue(res, R"("x" + #"abc")", diags)) };
+    CHECK(str.value == std::format("x{:016x}", hash::Hash64A("abc")));
+    CHECK(str.value.size() == 17);
+    CHECK(diags.empty());
+
+    // the types without data add can be added to a string
+    AstParseResult scrRes{};
+    const AstString& scr{ As<AstString>(OptimizedHashValue(scrRes, R"("x" + s"abc")", diags)) };
+    CHECK(scr.value == std::format("x{:016x}", (uint64_t)hash::HashT89Scr("abc")));
+
+    // the other values are converted before the hash
+    AstParseResult chain{};
+    const AstString& chained{ As<AstString>(OptimizedHashValue(chain, R"("x" + 5 + #"abc")", diags)) };
+    CHECK(chained.value == std::format("x5{:016x}", hash::Hash64A("abc")));
+}
+
+TEST_CASE("optimizer: the other operations with the hashes aren't optimized", "[gsc][ast][optimizer]") {
+    for (const char* expr : { R"(#"abc" + 1)",
+                              R"(1 + #"abc")",
+                              R"(#"abc" + #"def")",
+                              R"(#"abc" - "def")",
+                              R"(#"abc" * 2)",
+                              R"(#"abc" + a)" }) {
+        INFO("expression: " << expr);
+        AstParseResult res{};
+        std::vector<AstDiagnostic> diags{};
+        const AstExpr& node{ OptimizedHashValue(res, expr, diags) };
+        CHECK(node.Is<AstBinary>());
+        CHECK(CountDiagnostics(diags, AST_DIAG_WARNING) == 0);
+    }
+}
+
+TEST_CASE("optimizer: the hashes aren't optimized without the vm", "[gsc][ast][optimizer]") {
+    AstParseResult res{};
+    const AstExpr& parsed{ ParseExpression(res, R"(#"abc" + "def")") };
+    (void)parsed;
+    OptimizeGscAst(*res.prog);
+    const AstFunction& func{ As<AstFunction>(res.prog->items[0]) };
+    const AstAssign& set{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
+    CHECK(set.value->Is<AstBinary>());
 }

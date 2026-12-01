@@ -483,7 +483,7 @@ namespace tool::gsc::compiler {
             const char* ss{ ph.str.data() };
 
             if (!hash::TryHashPattern(ss, output)) {
-                output = func->hashFunc(ss);
+                output = (*func)(ss);
                 if (!output) {
                     info.PrintLineMessage(
                         core::logs::LVL_ERROR,
@@ -515,7 +515,7 @@ namespace tool::gsc::compiler {
             const char* ss = key.c_str();
 
             if (!hash::TryHashPattern(ss, output)) {
-                output = ith->second.hashFunc(ss);
+                output = ith->second(ss);
                 if (!output) {
                     info.PrintLineMessage(
                         core::logs::LVL_ERROR,

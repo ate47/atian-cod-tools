@@ -691,7 +691,7 @@ namespace tool::gsc {
                     // use all the known hashes for this VM
                     for (auto& [k, func] : ctx.m_vmInfo->hashesFunc) {
                         try {
-                            int64_t hash = func.hashFunc(str);
+                            int64_t hash = func(str);
 
                             if (hash) {
                                 hashutils::AddPrecomputed(hash, str, true);

@@ -54,6 +54,53 @@ namespace tool::vscode {
                 node.VisitChildren(*this);
             }
         };
+
+        // collect the type hints of the assignments of the variables
+        class TypeHintCollector : public AbstractAstNodeVisitor {
+            // lines of the range, 1-based
+            size_t m_startLine;
+            size_t m_endLine;
+            // last types shown for each variable
+            std::unordered_map<const AstSymbol*, AstTypeSet> m_shown{};
+
+          public:
+            std::vector<TypeHint> hints{};
+
+            using AbstractAstNodeVisitor::Visit;
+
+            TypeHintCollector(size_t startLine, size_t endLine) : m_startLine(startLine), m_endLine(endLine) {}
+
+            void Visit(AstNode& node) override { node.VisitChildren(*this); }
+
+            void Visit(AstAssign& node) override {
+                node.VisitChildren(*this);
+
+                const AstIdentifier* target{ node.target ? node.target->As<AstIdentifier>() : nullptr };
+                if (node.op != "=" || !target || !target->symbol ||
+                    (target->symbol->kind != SYM_LOCAL && target->symbol->kind != SYM_PARAM)) {
+                    return;
+                }
+
+                const AstSymbol* symbol{ target->symbol };
+                const AstTypeSet& types{ target->types };
+                if (types.unknown || types.IsEmpty()) {
+                    // nothing to show for the unknown types, the next known type will be shown
+                    m_shown.erase(symbol);
+                    return;
+                }
+
+                std::unordered_map<const AstSymbol*, AstTypeSet>::iterator it{ m_shown.find(symbol) };
+                if (it != m_shown.end() && it->second == types) {
+                    return; // same type as the last hint
+                }
+                m_shown[symbol] = types;
+
+                if (target->loc.endLine < m_startLine || target->loc.endLine > m_endLine) {
+                    return;
+                }
+                hints.push_back({ target->loc.endLine - 1, target->loc.endColumn, ": " + types.ToString() });
+            }
+        };
     } // namespace
 
     void TextDocument::SetText(std::string_view view, ErrorMsgHandler& errorHandler) {
@@ -79,7 +126,9 @@ namespace tool::vscode {
                 endColumn = diag.loc.column + 1; // at least one char
             }
             errorHandler(
-                diag.level == AST_DIAG_ERROR ? core::logs::LVL_ERROR : core::logs::LVL_WARNING,
+                diag.level == AST_DIAG_ERROR     ? core::logs::LVL_ERROR
+                : diag.level == AST_DIAG_WARNING ? core::logs::LVL_WARNING
+                                                 : core::logs::LVL_INFO, // hint
                 line,
                 diag.loc.column,
                 endLine,
@@ -96,6 +145,15 @@ namespace tool::vscode {
         NodeFinder finder{ line + 1, character };
         ast.prog->VisitChildren(finder);
         return finder.found;
+    }
+
+    std::vector<TypeHint> TextDocument::GetTypeHints(size_t startLine, size_t endLine) {
+        if (!ast.prog) {
+            return {};
+        }
+        TypeHintCollector collector{ startLine + 1, endLine + 1 };
+        ast.prog->VisitChildren(collector);
+        return std::move(collector.hints);
     }
 
     void LanguageServer::OpenFile(JDocSub ev, ErrorMsgHandler& errorHandler) {
@@ -260,6 +318,7 @@ namespace tool::vscode {
                 capabilities.SetInteger("textDocumentSync", lsp::TextDocumentSyncKind::TDSCK_Full);
                 capabilities.SetBool("resolveProvider", false);
                 capabilities.SetBool("hoverProvider", true);
+                capabilities.SetBool("inlayHintProvider", true);
                 JDocSub completion{ capabilities.CreateSubVal("completionProvider") };
 
                 core::config::RapidJsonGeneric triggerCharacters{ rapidjson::kArrayType };
@@ -418,7 +477,7 @@ namespace tool::vscode {
                 JDoc result{};
                 result.SetString(
                     "contents.value",
-                    std::format("```\n{}\n```\ntype: `{}`", node->ToString(), tool::gsc::ast::TypeName(node->dataType))
+                    std::format("```\n{}\n```\ntype: `{}`", node->ToString(), node->types.ToString())
                 );
                 result.SetString("contents.kind", "markdown");
                 result.SetInteger("range.start.line", node->loc.line - 1);
@@ -426,6 +485,38 @@ namespace tool::vscode {
                 result.SetInteger("range.end.line", node->loc.endLine - 1);
                 result.SetInteger("range.end.character", node->loc.endColumn);
                 SendResponse(id, std::move(result.main));
+                break;
+            }
+            case "textDocument/inlayHint"_x: {
+                TextDocument* doc{ GetTextDocument(params.GetSubVal("textDocument")) };
+
+                JDoc holder{}; // owns the memory of the response
+                JDocAllocatorType& allocator{ holder.GetAllocator() };
+                core::config::RapidJsonGeneric hints{ rapidjson::kArrayType };
+
+                if (doc) {
+                    std::vector<TypeHint> typeHints{ doc->GetTypeHints(
+                        (size_t)params.GetInteger("range.start.line"),
+                        (size_t)params.GetInteger("range.end.line")
+                    ) };
+                    for (const TypeHint& typeHint : typeHints) {
+                        core::config::RapidJsonGeneric position{ rapidjson::kObjectType };
+                        position.AddMember("line", (int)typeHint.line, allocator);
+                        position.AddMember("character", (int)typeHint.character, allocator);
+
+                        core::config::RapidJsonGeneric hint{ rapidjson::kObjectType };
+                        hint.AddMember("position", std::move(position), allocator);
+                        hint.AddMember(
+                            "label",
+                            core::config::RapidJsonGeneric{ typeHint.label.c_str(), allocator },
+                            allocator
+                        );
+                        hint.AddMember("kind", (int)lsp::IHK_Type, allocator);
+                        hints.PushBack(std::move(hint), allocator);
+                    }
+                }
+
+                SendResponse(id, std::move(hints));
                 break;
             }
             case "textDocument/didSave"_x:

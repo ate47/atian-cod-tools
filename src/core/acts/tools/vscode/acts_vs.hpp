@@ -14,6 +14,15 @@ namespace tool::vscode {
         size_t endCharPositionInLine, const std::string& message
     )>;
 
+    // inlay hint showing the type of a variable after its name
+    struct TypeHint {
+        // position of the hint (LSP, 0-based)
+        size_t line;
+        size_t character;
+        // text of the hint (": integer")
+        std::string label;
+    };
+
     struct TextDocument {
         std::string uri;
         std::string text;
@@ -33,6 +42,15 @@ namespace tool::vscode {
          * @return node, null if there is no node at this position
          */
         tool::gsc::ast::AstNode* FindNodeAt(size_t line, size_t character);
+
+        /*
+         * Get the hints showing the type of the variables assigned in a range of lines. The hint is added to the first
+         * assignment of a variable and to the assignments changing its type, nothing is shown for the unknown types.
+         * @param startLine first line, 0-based (LSP)
+         * @param endLine last line, 0-based (LSP)
+         * @return hints, in the order of the source
+         */
+        std::vector<TypeHint> GetTypeHints(size_t startLine, size_t endLine);
     };
 
     class LanguageServer {

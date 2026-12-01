@@ -77,7 +77,14 @@ namespace tool::gsc::opcode {
         char type;
         OPCode opCode;
         int size;
-        std::function<uint64_t(const char*)> hashFunc;
+        std::function<uint64_t(const char*, uint64_t)> hashFunc;
+
+        uint64_t operator()(const char* str, uint64_t start = 0) {
+            if (hashFunc) {
+                return hashFunc(str, start);
+            }
+            return 0;
+        }
     };
 
     struct VMExpectedValue {
@@ -163,14 +170,20 @@ namespace tool::gsc::opcode {
          */
         constexpr bool HasFlag(uint64_t flag) const { return (flags & flag) == flag; }
 
-        uint64_t HashField(const char* value) const;
-        uint64_t HashPath(const char* value) const;
-        uint64_t HashFilePath(const char* value) const;
+        uint64_t HashField(const char* value, uint64_t prev = 0) const;
+        uint64_t HashPath(const char* value, uint64_t prev = 0) const;
+        uint64_t HashFilePath(const char* value, uint64_t prev = 0) const;
         bool IsScrHash(uint64_t hash) const;
 
-        inline uint64_t HashField(const std::string& value) const { return HashField(value.c_str()); }
-        inline uint64_t HashPath(const std::string& value) const { return HashPath(value.c_str()); }
-        inline uint64_t HashFilePath(const std::string& value) const { return HashFilePath(value.c_str()); }
+        inline uint64_t HashField(const std::string& value, uint64_t prev = 0) const {
+            return HashField(value.c_str(), prev);
+        }
+        inline uint64_t HashPath(const std::string& value, uint64_t prev = 0) const {
+            return HashPath(value.c_str(), prev);
+        }
+        inline uint64_t HashFilePath(const std::string& value, uint64_t prev = 0) const {
+            return HashFilePath(value.c_str(), prev);
+        }
         Platform RemapSamePlatform(Platform origin) const;
         Platform FindPlatform(VMExpectedValue* values, size_t count) const;
         const OPCodeInfo* LookupOpCode(Platform platform, uint16_t opcode);
@@ -185,7 +198,9 @@ namespace tool::gsc::opcode {
         );
         VmHashFunc* GetVMHashOPCode(const char* type);
         VmHashFunc* GetVMHashOPCode(char type);
-        void RegisterVMHashOPCode(char type, OPCode opCode, int size, std::function<uint64_t(const char*)> hashFunc);
+        void RegisterVMHashOPCode(
+            char type, OPCode opCode, int size, std::function<uint64_t(const char*, uint64_t)> hashFunc
+        );
         void RegisterOpCode(Platform platform, OPCode enumValue, uint16_t op);
         void RegisterSameCodePlatform(Platform main, Platform sub);
         void ClearPlatformOpCode(Platform platform);

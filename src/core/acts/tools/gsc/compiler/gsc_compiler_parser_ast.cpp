@@ -287,17 +287,10 @@ namespace tool::gsc::compiler {
                 return true;
             }
 
-            static char HashTypeOf(const AstHashString* hs) {
-                if (hs->typeName.empty()) {
-                    return hs->typeChar;
-                }
-                return MapVMHashTypeToChar(hs->typeName.c_str());
-            }
-
             bool TryHashValue(const AstExpr* expr, uint64_t& output) {
                 const AstExpr* res{ ResolveConst(expr) };
                 if (const AstHashString* hs = res->As<AstHashString>()) {
-                    char type{ HashTypeOf(hs) };
+                    char type{ hs->typeChar };
                     VmHashFunc* func{ obj.vmInfo->GetVMHashOPCode(type) };
                     if (!func) {
                         Error(expr, std::format("Hash type not available for this vm: {}", type));
@@ -306,8 +299,18 @@ namespace tool::gsc::compiler {
 
                     const char* ss{ hs->value.c_str() };
 
+                    if (hs->hash) {
+                        // already computed by the optimizer
+                        output = hs->hash;
+                        uint64_t pattern;
+                        if (!hash::TryHashPattern(ss, pattern)) {
+                            obj.AddHash(hs->value);
+                        }
+                        return true;
+                    }
+
                     if (!hash::TryHashPattern(ss, output)) {
-                        output = func->hashFunc(ss);
+                        output = (*func)(ss);
                         if (!output) {
                             Error(expr, std::format("Can't hash the string '{}' with the type {}", hs->value, type));
                             return false;
@@ -328,7 +331,7 @@ namespace tool::gsc::compiler {
                     const char* ss{ str->value.c_str() };
 
                     if (!hash::TryHashPattern(ss, output)) {
-                        output = ith->second.hashFunc(ss);
+                        output = ith->second(ss);
                         if (!output) {
                             Error(expr, std::format("Can't hash the string '{}' with the type {}", str->value, type));
                             return false;
@@ -341,7 +344,10 @@ namespace tool::gsc::compiler {
                 return false;
             }
 
-            bool AddHashNode(const AstNode* at, char type, const std::string& sub, FunctionObject& fobj) {
+            // add a hash node, knownHash is the hash of the string if it is already known (0 otherwise)
+            bool AddHashNode(
+                const AstNode* at, char type, const std::string& sub, FunctionObject& fobj, uint64_t knownHash = 0
+            ) {
                 obj.AddHash(sub);
                 VmHashFunc* func{ obj.vmInfo->GetVMHashOPCode(type) };
 
@@ -352,10 +358,10 @@ namespace tool::gsc::compiler {
 
                 const char* ss{ sub.c_str() };
 
-                uint64_t val;
+                uint64_t val{ knownHash };
 
-                if (!hash::TryHashPattern(ss, val)) {
-                    val = func->hashFunc(ss);
+                if (!val && !hash::TryHashPattern(ss, val)) {
+                    val = (*func)(ss);
                     if (!val) {
                         Error(at, std::format("Can't hash the string '{}' with the type: {}", sub, type));
                         return false;
@@ -554,7 +560,6 @@ namespace tool::gsc::compiler {
                 case AST_STRING:
                 case AST_ISTRING:
                 case AST_HASH_STRING:
-                case AST_SCR_HASH:
                 case AST_ANIMTREE:
                 case AST_ANIM_REF:
                     if (!expressVal) {
@@ -709,23 +714,12 @@ namespace tool::gsc::compiler {
                     return true;
                 case AST_HASH_STRING: {
                     const AstHashString* hs{ expr->As<AstHashString>() };
-                    return AddHashNode(expr, HashTypeOf(hs), hs->value, fobj);
-                }
-                case AST_ANIMTREE: {
-                    AscmNodeOpCode* asmc{ CreateAnimTreeNode() };
-                    fobj.AddNode(LineOf(expr), asmc);
-                    // add animtree ref
-                    obj.animtrees[expr->As<AstAnimTree>()->name].animtree.push_back(asmc);
-                    return true;
-                }
-                case AST_SCR_HASH: {
-                    const std::string& name{ expr->As<AstScrHash>()->name };
 
-                    if (!utils::EqualIgnoreCase(name, "animtree")) {
-                        return AddHashNode(expr, 's', name, fobj);
+                    if (hs->typeChar != 's' || !utils::EqualIgnoreCase(hs->value, "animtree")) {
+                        return AddHashNode(expr, hs->typeChar, hs->value, fobj, hs->hash);
                     }
 
-                    // use animtree
+                    // #animtree, use animtree
                     if (obj.lastAnimTree.empty()) {
                         Error(expr, "Can't use #animtree without having a #using_animtree before the function");
                         return false;
@@ -735,6 +729,13 @@ namespace tool::gsc::compiler {
                     fobj.AddNode(LineOf(expr), asmc);
                     // add animtree ref
                     obj.animtrees[obj.lastAnimTree].animtree.push_back(asmc);
+                    return true;
+                }
+                case AST_ANIMTREE: {
+                    AscmNodeOpCode* asmc{ CreateAnimTreeNode() };
+                    fobj.AddNode(LineOf(expr), asmc);
+                    // add animtree ref
+                    obj.animtrees[expr->As<AstAnimTree>()->name].animtree.push_back(asmc);
                     return true;
                 }
                 case AST_ANIM_REF: {
@@ -909,7 +910,11 @@ namespace tool::gsc::compiler {
                 for (const AstKeyValue& item : str->items) {
                     ok = CompileExpr(item.value.get(), fobj, true) && ok;
 
-                    const AstScrHash* scrName{ item.key->As<AstScrHash>() };
+                    // the keys with the script hash type are names, the other ones are expressions
+                    const AstHashString* scrName{ item.key->As<AstHashString>() };
+                    if (scrName && scrName->typeChar != 's') {
+                        scrName = nullptr;
+                    }
 
                     if (obj.HasOpCode(OPCODE_IW_AddToStruct)) {
                         if (!scrName) {
@@ -918,7 +923,7 @@ namespace tool::gsc::compiler {
                         } else {
                             fobj.AddNode(
                                 LineOf(item.value.get()),
-                                fobj.CreateFieldHash(scrName->name, OPCODE_IW_AddToStruct)
+                                fobj.CreateFieldHash(scrName->value, OPCODE_IW_AddToStruct)
                             );
                         }
                         continue;
@@ -930,10 +935,10 @@ namespace tool::gsc::compiler {
                         AddOp(fobj, item.key.get(), OPCODE_CastCanon);
                     } else {
                         // we can't use CreateField hash because the hash is on 64 bits, but 32 in reality
-                        obj.AddHash(scrName->name);
+                        obj.AddHash(scrName->value);
                         fobj.AddNode(
                             LineOf(item.value.get()),
-                            new AscmNodeData<uint64_t>(obj.vmInfo->HashField(scrName->name.c_str()), OPCODE_GetHash)
+                            new AscmNodeData<uint64_t>(obj.vmInfo->HashField(scrName->value.c_str()), OPCODE_GetHash)
                         );
                     }
 

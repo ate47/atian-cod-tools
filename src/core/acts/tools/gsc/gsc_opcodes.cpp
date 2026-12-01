@@ -146,47 +146,47 @@ namespace tool::gsc::opcode {
         compilerHookFunctionName = hash;
     }
 
-    uint64_t VmInfo::HashField(const char* value) const {
+    uint64_t VmInfo::HashField(const char* value, uint64_t prev) const {
         uint64_t t;
         if (!value || !*value) {
             return 0;
         }
-        if (hash::TryHashPattern(value, t)) {
+        if (!prev && hash::TryHashPattern(value, t)) {
             return t;
         }
         if (HasFlag(VmFlags::VMF_HASH_ACTS)) {
-            return hash::Hash64A(value);
+            return hash::Hash64A(value, prev);
         }
         if (HasFlag(VmFlags::VMF_HASH_CER)) {
-            return hash::HashT10Scr(value);
+            return hash::HashT10Scr(value, prev);
         }
         if (HasFlag(VmFlags::VMF_HASH_CER_SP)) {
-            return hash::HashT10ScrSP(value);
+            return prev ? 0 : hash::HashT10ScrSP(value);
         }
         if (HasFlag(VmFlags::VMF_HASH_IW)) {
-            return hash::HashJupScr(value);
+            return hash::HashJupScr(value, prev);
         }
         if (HasFlag(VmFlags::VMF_HASH_T7)) {
-            return hash::HashT7(value);
+            return prev ? 0 : hash::HashT7(value);
         }
-        return hash::HashT89Scr(value);
+        return prev ? 0 : hash::HashT89Scr(value);
     }
 
-    uint64_t VmInfo::HashPath(const char* value) const {
+    uint64_t VmInfo::HashPath(const char* value, uint64_t prev) const {
         uint64_t t;
         if (!value || !*value) {
             return 0;
         }
-        if (hash::TryHashPattern(value, t)) {
+        if (!prev && hash::TryHashPattern(value, t)) {
             return t;
         }
         if (HasFlag(VmFlags::VMF_HASH_PATH_IW)) {
-            return hash::HashIWAsset(value);
+            return hash::HashIWAsset(value, prev);
         }
-        return hash::Hash64(value);
+        return hash::Hash64(value, prev);
     }
 
-    uint64_t VmInfo::HashFilePath(const char* value) const { return HashField(value); }
+    uint64_t VmInfo::HashFilePath(const char* value, uint64_t prev) const { return HashField(value, prev); }
 
     bool VmInfo::IsScrHash(uint64_t hash) const {
         if (HasFlag(VMF_UNIQUE_HASH))
@@ -353,8 +353,9 @@ namespace tool::gsc::opcode {
         return &it->second;
     }
 
-    void
-    VmInfo::RegisterVMHashOPCode(char type, OPCode opCode, int size, std::function<uint64_t(const char*)> hashFunc) {
+    void VmInfo::RegisterVMHashOPCode(
+        char type, OPCode opCode, int size, std::function<uint64_t(const char*, uint64_t)> hashFunc
+    ) {
         type = MapVMHashTypeToChar(type);
         if (!(size == 8 || size == 4)) {
             LOG_ERROR("Invalid size for hash vm {}: '{}' / {} bytes", name, type, size);

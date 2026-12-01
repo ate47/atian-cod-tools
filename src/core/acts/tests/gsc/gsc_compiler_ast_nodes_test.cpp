@@ -397,29 +397,48 @@ TEST_CASE("AstIString", "[gsc][ast][nodes]") {
     CHECK(str.value == "LOC_TEST");
 }
 
-TEST_CASE("AstHashString: char and named types", "[gsc][ast][nodes]") {
+TEST_CASE("AstHashString: the type is mapped to a char", "[gsc][ast][nodes]") {
     AstParseResult res{};
 
+    // # is the x64 type
     const AstHashString& basic{ As<AstHashString>(ParseExpression(res, R"(#"my_hash")")) };
-    CHECK(basic.typeChar == '#');
-    CHECK(basic.typeName.empty());
+    CHECK(basic.typeChar == 'x');
     CHECK(basic.value == "my_hash");
+    // computed by the optimizer, it needs the VM
+    CHECK(basic.hash == 0);
+    CHECK(basic.ToString() == "AstHashString(x, \"my_hash\")");
 
     const AstHashString& typed{ As<AstHashString>(ParseExpression(res, R"(r"my_res")")) };
     CHECK(typed.typeChar == 'r');
     CHECK(typed.value == "my_res");
 
-    const AstHashString& named{ As<AstHashString>(ParseExpression(res, R"(#hash"my_name")")) };
-    CHECK(named.typeChar == 0);
-    CHECK(named.typeName == "hash");
+    const AstHashString& named{ As<AstHashString>(ParseExpression(res, R"(#scr"my_name")")) };
+    CHECK(named.typeChar == 's');
     CHECK(named.value == "my_name");
+
+    const AstHashString& dvar{ As<AstHashString>(ParseExpression(res, R"(#dvar"my_dvar")")) };
+    CHECK(dvar.typeChar == 'd');
+
+    const AstHashString& asset{ As<AstHashString>(ParseExpression(res, R"(%"my_asset")")) };
+    CHECK(asset.typeChar == 'a');
 }
 
-TEST_CASE("AstScrHash", "[gsc][ast][nodes]") {
+TEST_CASE("AstHashString: #name is a script hash", "[gsc][ast][nodes]") {
     AstParseResult res{};
-    const AstScrHash& hash{ As<AstScrHash>(ParseExpression(res, "#my_name")) };
-    CHECK(hash.name == "my_name");
-    CHECK(hash.ToString() == "AstScrHash(#my_name)");
+    const AstHashString& hash{ As<AstHashString>(ParseExpression(res, "#my_name")) };
+    CHECK(hash.typeChar == 's');
+    CHECK(hash.value == "my_name");
+    CHECK(hash.ToString() == "AstHashString(s, \"my_name\")");
+
+    // same node as s"my_name"
+    const AstHashString& same{ As<AstHashString>(ParseExpression(res, R"(s"my_name")")) };
+    CHECK(same.typeChar == 's');
+    CHECK(same.value == "my_name");
+}
+
+TEST_CASE("AstHashString: an unknown type is an error", "[gsc][ast][nodes]") {
+    AstParseResult res{ ParseGscAst("function f() {\n    a = #unknown_type\"str\";\n}\n") };
+    CHECK(res.HasErrors());
 }
 
 TEST_CASE("AstAnimTree", "[gsc][ast][nodes]") {
@@ -462,7 +481,8 @@ TEST_CASE("AstStruct", "[gsc][ast][nodes]") {
     AstParseResult res{};
     const AstStruct& str{ As<AstStruct>(ParseExpression(res, "{ #a: 1, b: 2 }")) };
     REQUIRE(str.items.size() == 2);
-    CHECK(As<AstScrHash>(str.items[0].key).name == "a");
+    CHECK(As<AstHashString>(str.items[0].key).typeChar == 's');
+    CHECK(As<AstHashString>(str.items[0].key).value == "a");
     CHECK(As<AstInteger>(str.items[0].value).value == 1);
     CHECK(As<AstIdentifier>(str.items[1].key).name == "b");
     CHECK(As<AstInteger>(str.items[1].value).value == 2);

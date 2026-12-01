@@ -69,8 +69,12 @@ namespace tool::gsc::opcode {
                 0,
                 0
             );
-            vt7->RegisterVMHashOPCode('#', OPCODE_GetHash32, 4, [](const char* str) { return hash::HashT7(str); });
-            vt7->RegisterVMHashOPCode('s', OPCODE_GetHash32, 4, [](const char* str) { return hash::HashT7(str); });
+            vt7->RegisterVMHashOPCode('#', OPCODE_GetHash32, 4, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT7(str);
+            });
+            vt7->RegisterVMHashOPCode('s', OPCODE_GetHash32, 4, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT7(str);
+            });
             vt7->RegisterDevCall("assert", "assertmsg", "errormsg", "throw", "println");
             vt7->RegisterDatatype("functionptr", "string", "array", "weapon", "int", "float", "vec");
             vt7->RegisterDatatypeRenamed("function", "functionptr");

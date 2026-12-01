@@ -2,7 +2,10 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <tuple>
+#include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 #include <magic_enum/magic_enum.hpp>
@@ -14,6 +17,10 @@
  * VM definitions: it only describes the syntax of the script (with the source locations of each node), the
  * semantic is applied by the consumers (compiler, formatter, language server, ...).
  */
+namespace tool::gsc::opcode {
+    struct VmInfo;
+} // namespace tool::gsc::opcode
+
 namespace tool::gsc::ast {
     /*
      * Source location. Lines are 1-based, columns are 0-based (same as ANTLR).
@@ -31,6 +38,11 @@ namespace tool::gsc::ast {
             return std::tie(line, column, endLine, endColumn) <
                    std::tie(other.line, other.column, other.endLine, other.endColumn);
         }
+
+        bool operator==(const Location& other) const {
+            return std::tie(line, column, endLine, endColumn) ==
+                   std::tie(other.line, other.column, other.endLine, other.endColumn);
+        }
     };
 
     class AstNode;
@@ -42,7 +54,6 @@ namespace tool::gsc::ast {
     class AstString;
     class AstIString;
     class AstHashString;
-    class AstScrHash;
     class AstAnimTree;
     class AstAnimRef;
     class AstVector;
@@ -101,7 +112,6 @@ namespace tool::gsc::ast {
         virtual void Visit(AstString& node) { Visit((AstNode&)node); }
         virtual void Visit(AstIString& node) { Visit((AstNode&)node); }
         virtual void Visit(AstHashString& node) { Visit((AstNode&)node); }
-        virtual void Visit(AstScrHash& node) { Visit((AstNode&)node); }
         virtual void Visit(AstAnimTree& node) { Visit((AstNode&)node); }
         virtual void Visit(AstAnimRef& node) { Visit((AstNode&)node); }
         virtual void Visit(AstVector& node) { Visit((AstNode&)node); }
@@ -189,7 +199,6 @@ namespace tool::gsc::ast {
         AST_STRING,
         AST_ISTRING,
         AST_HASH_STRING,
-        AST_SCR_HASH,
         AST_ANIMTREE,
         AST_ANIM_REF,
         AST_VECTOR,
@@ -346,14 +355,111 @@ magic_enum::customize::enum_name<tool::gsc::ast::AstDataType>(tool::gsc::ast::As
 }
 
 namespace tool::gsc::ast {
+    /*
+     * Set of the types a value can have. The set can contain known types and the "unknown" flag, which means that the
+     * value can also have another type (ADT_ANY). A default set is the unknown type (any), a set without any type is
+     * the type of a value that can't exist (unreachable code).
+     */
+    struct AstTypeSet {
+        // 1 << type for each known type, the bit of ADT_ANY isn't used
+        uint64_t bits{};
+        // the value can have a type that isn't in the bits
+        bool unknown{ true };
+
+        static AstTypeSet Any() { return {}; }
+
+        static AstTypeSet Empty() {
+            AstTypeSet set{};
+            set.unknown = false;
+            return set;
+        }
+
+        static AstTypeSet Of(AstDataType type) {
+            AstTypeSet set{};
+            if (type != ADT_ANY) {
+                set.bits = 1ull << type;
+                set.unknown = false;
+            }
+            return set;
+        }
+
+        bool Has(AstDataType type) const { return type == ADT_ANY ? unknown : ((bits >> type) & 1) != 0; }
+        bool IsEmpty() const { return !bits && !unknown; }
+
+        // check if the set has exactly one type, the unknown type counts
+        bool IsSingle() const {
+            if (unknown) {
+                return !bits;
+            }
+            return bits && !(bits & (bits - 1));
+        }
+
+        // get the type if the set contains only one known type, ADT_ANY otherwise
+        AstDataType Single() const {
+            if (unknown || !IsSingle()) {
+                return ADT_ANY;
+            }
+            for (int type = 1; type <= ADT_TYPE_COUNT; type++) {
+                if ((bits >> type) & 1) {
+                    return (AstDataType)type;
+                }
+            }
+            return ADT_ANY;
+        }
+
+        AstTypeSet Union(const AstTypeSet& other) const {
+            AstTypeSet set{};
+            set.bits = bits | other.bits;
+            set.unknown = unknown || other.unknown;
+            return set;
+        }
+
+        AstTypeSet Without(AstDataType type) const {
+            AstTypeSet set{ *this };
+            if (type == ADT_ANY) {
+                set.unknown = false;
+            } else {
+                set.bits &= ~(1ull << type);
+            }
+            return set;
+        }
+
+        // call f(AstDataType) for each type of the set, ADT_ANY for the unknown flag
+        template<typename F>
+        void ForEach(F&& f) const {
+            if (unknown) {
+                f(ADT_ANY);
+            }
+            for (int type = 1; type <= ADT_TYPE_COUNT; type++) {
+                if ((bits >> type) & 1) {
+                    f((AstDataType)type);
+                }
+            }
+        }
+
+        bool operator==(const AstTypeSet& other) const { return bits == other.bits && unknown == other.unknown; }
+
+        /*
+         * Describe the set, the types are separated by a '|' ("undefined | vector3")
+         */
+        std::string ToString() const;
+    };
 
     class AstNode {
         AstType type;
 
       public:
         Location loc{};
-        // type of the value of the node, ADT_ANY if unknown
+        // type of the value of the node, ADT_ANY if unknown or if the value can have multiple types
         AstDataType dataType{ ADT_ANY };
+        // all the types of the value of the node
+        AstTypeSet types{};
+
+        // set the types of the node (and the dataType)
+        void SetTypes(const AstTypeSet& set) {
+            types = set;
+            dataType = set.Single();
+        }
 
         explicit AstNode(AstType type) : type(type) {}
         virtual ~AstNode() = default;
@@ -409,6 +515,63 @@ namespace tool::gsc::ast {
     using StmtPtr = std::unique_ptr<AstStatement>;
     using NodePtr = std::unique_ptr<AstNode>;
 
+    enum AstSymbolKind {
+        // name that isn't declared in the script, it can be a global of the VM
+        SYM_UNRESOLVED,
+        // variable of the function, declared by its first assignment (or by foreach, array unpack, ...)
+        SYM_LOCAL,
+        // parameter of the function
+        SYM_PARAM,
+        // global of the VM (level, game, ...)
+        SYM_GLOBAL,
+        // #define/#constexpr
+        SYM_CONSTEXPR,
+        // self
+        SYM_SELF,
+    };
+
+    /*
+     * Symbol of a name, the symbols are owned by a scope
+     */
+    struct AstSymbol {
+        AstSymbolKind kind{ SYM_UNRESOLVED };
+        std::string name;
+        // location of the declaration (first assignment), empty for the globals
+        Location decl{};
+        // node of the declaration if any (AstConstExpr for the constexpr)
+        const AstNode* node{};
+    };
+
+    /*
+     * Symbols of a function (the locals and the parameters) or of the script (the constexpr and the globals)
+     */
+    class AstScope {
+        std::vector<std::unique_ptr<AstSymbol>> m_symbols{};
+        std::unordered_map<std::string, AstSymbol*> m_byName{};
+
+      public:
+        /*
+         * Find a symbol with its key
+         * @return symbol, null if it isn't defined
+         */
+        AstSymbol* Find(const std::string& key) const;
+
+        /*
+         * Create a symbol and register it with a key, the existing symbol is returned if the key is already used
+         */
+        AstSymbol* Declare(
+            const std::string& key, AstSymbolKind kind, const std::string& name, const Location& decl,
+            const AstNode* node = nullptr
+        );
+
+        /*
+         * Create a symbol that can't be found with Find
+         */
+        AstSymbol* CreateUnnamed(AstSymbolKind kind, const std::string& name, const Location& decl);
+
+        const std::vector<std::unique_ptr<AstSymbol>>& GetSymbols() const { return m_symbols; }
+    };
+
     /*
      * Expressions
      */
@@ -418,6 +581,8 @@ namespace tool::gsc::ast {
         static constexpr AstType TYPE = AST_IDENTIFIER;
         AST_NODE_METHODS
         std::string name;
+        // symbol of the name, set by ResolveAstNames (null before)
+        const AstSymbol* symbol{};
         AstIdentifier() : AstExpr(TYPE) {}
     };
 
@@ -470,26 +635,20 @@ namespace tool::gsc::ast {
         AstIString() : AstExpr(TYPE) {}
     };
 
-    // #"str", #type"str", r"str", ...
+    /*
+     * Hash of a string: #"str", #type"str", r"str", s"str" and #name (script hash, same as s"name").
+     * The hash functions are defined by the VM, the node only has the type and the string.
+     */
     class AstHashString : public AstExpr {
       public:
         static constexpr AstType TYPE = AST_HASH_STRING;
         AST_NODE_METHODS
-        // single char type (#, r, s, ...), 0 if the type is a name
+        // type of the hash, mapped with MapVMHashTypeToChar (x64, scr, dvar, ...), the unknown types are errors
         char typeChar{};
-        // named type (#type"str"), empty if the type is a char
-        std::string typeName;
         std::string value;
+        // hash of the value, 0 until it is computed by the optimizer (it needs the VM) or if it can't be computed
+        uint64_t hash{};
         AstHashString() : AstExpr(TYPE) {}
-    };
-
-    // #name
-    class AstScrHash : public AstExpr {
-      public:
-        static constexpr AstType TYPE = AST_SCR_HASH;
-        AST_NODE_METHODS
-        std::string name;
-        AstScrHash() : AstExpr(TYPE) {}
     };
 
     // $name
@@ -991,6 +1150,8 @@ namespace tool::gsc::ast {
         bool arrow{}; // =>
         std::vector<AstParam> params;
         std::unique_ptr<AstBlock> body;
+        // symbols of the function, set by ResolveAstNames (null before)
+        std::unique_ptr<AstScope> scope;
         AstFunction() : AstExpr(TYPE) {}
     };
 
@@ -1081,10 +1242,13 @@ namespace tool::gsc::ast {
         AST_NODE_METHODS
         // top level elements, in the source order, the invalid elements are AstErrorStatement
         std::vector<NodePtr> items;
+        // symbols of the script (constexpr and globals), set by ResolveAstNames (null before)
+        std::unique_ptr<AstScope> scope;
         AstProg() : AstNode(TYPE) {}
     };
 
-    enum AstDiagnosticLevel { AST_DIAG_ERROR, AST_DIAG_WARNING };
+    // a hint is a possible issue, it isn't important enough for a warning (value that can be undefined, ...)
+    enum AstDiagnosticLevel { AST_DIAG_ERROR, AST_DIAG_WARNING, AST_DIAG_HINT };
 
     struct AstDiagnostic {
         AstDiagnosticLevel level{ AST_DIAG_ERROR };
@@ -1101,8 +1265,40 @@ namespace tool::gsc::ast {
     };
 
     /*
-     * Compute the dataType of the nodes of an AST (children before parents), the invalid operations are reported as
-     * warnings in the diagnostics. ParseGscAst calls it, it only needs to be called again after changing the AST.
+     * Information of the VM used to resolve the names of the variables. The names are case insensitive.
+     */
+    struct AstResolveContext {
+        // globals of the VM (level, game, ...)
+        std::unordered_set<std::string> globals;
+        // functions of the VM declaring the variables passed in their params (waittill, ...)
+        std::unordered_set<std::string> unpackOperators;
+        // true if the globals contain all the globals of the VM, the unknown names are reported as warnings
+        bool complete{};
+
+        void AddGlobal(std::string_view name);
+        void AddUnpackOperator(std::string_view name);
+        bool IsGlobal(std::string_view name) const;
+        bool IsUnpackOperator(std::string_view name) const;
+    };
+
+    /*
+     * Resolve the names of an AST: the scopes of the script and of the functions are created and the identifiers are
+     * linked to their symbol (constexpr, self, global, local, parameter). The names are resolved like the compiler
+     * does, in the order of the source: a local is declared by its first assignment, the names that can't be found are
+     * unresolved symbols. ParseGscAst calls it, it can be called again to use another context.
+     * @param prog AST
+     * @param context information of the VM, null to resolve without the globals
+     * @param diagnostics diagnostics to add the warnings to
+     */
+    void ResolveAstNames(AstProg& prog, const AstResolveContext* context, std::vector<AstDiagnostic>& diagnostics);
+
+    /*
+     * Compute the types of the nodes of an AST (children before parents), the invalid operations are reported as
+     * warnings in the diagnostics (and as hints if only some of the possible types are invalid). The types of the
+     * variables are computed following the flow of the function: the type of a variable is the type of its last
+     * assignment, the types are merged after the conditions and the loops. The names are resolved by
+     * ResolveAstNames, it is called without context if it wasn't called.
+     * ParseGscAst calls it, it only needs to be called again after changing the AST.
      * @param prog AST
      * @param diagnostics diagnostics to add the warnings to
      */
@@ -1112,10 +1308,13 @@ namespace tool::gsc::ast {
      * Parse a GSC source (already preprocessed) into an AST.
      * The syntax errors are reported in the diagnostics and the invalid parts of the AST are replaced by error nodes
      * (AstErrorExpr/AstErrorStatement), so the AST can always be used.
+     * The names are resolved and the types are computed (ResolveAstNames and ComputeAstTypes).
      * @param source preprocessed source
+     * @param context information of the VM used to resolve the names, null to ignore the globals of the VM
      * @return result
      */
-    AstParseResult ParseGscAst(const std::string& source);
+    AstParseResult ParseGscAst(const std::string& source, const AstResolveContext* context = nullptr);
+
     /*
      * Get the name of a datatype
      * @param type datatype name

@@ -15,8 +15,12 @@ namespace tool::gsc::opcode {
             );
             af1->RegisterVmName("f1");
             af1->AddPlatform(PLATFORM_PC);
-            af1->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64A(str); });
-            af1->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64A(str); });
+            af1->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64A(str, start) : hash::Hash64A(str);
+            });
+            af1->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64A(str, start) : hash::Hash64A(str);
+            });
             af1->SetMaxOpCode(0xFF);
             af1->RegisterDevCall("assert", "assertmsg");
 

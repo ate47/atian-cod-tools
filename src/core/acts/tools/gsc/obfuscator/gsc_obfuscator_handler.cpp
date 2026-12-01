@@ -371,7 +371,7 @@ namespace tool::gsc::obfuscator::handler {
                 union {
                     uint32_t h32;
                     uint64_t h64;
-                } hashBytes{ .h64 = func.hashFunc(str.data()) };
+                } hashBytes{ .h64 = func(str.data()) };
 
                 if (func.size == 4) {
                     hashBytes.h32 = (uint32_t)hashBytes.h64;

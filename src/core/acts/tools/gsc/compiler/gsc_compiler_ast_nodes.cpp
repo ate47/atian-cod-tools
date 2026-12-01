@@ -221,15 +221,7 @@ namespace tool::gsc::ast {
     std::string AstIString::ToString() const { return std::format("AstIString({})", Quote(value)); }
 
     void AstHashString::VisitChildren(AbstractAstNodeVisitor& visitor) {}
-    std::string AstHashString::ToString() const {
-        if (typeName.empty()) {
-            return std::format("AstHashString({}, {})", typeChar, Quote(value));
-        }
-        return std::format("AstHashString({}, {})", typeName, Quote(value));
-    }
-
-    void AstScrHash::VisitChildren(AbstractAstNodeVisitor& visitor) {}
-    std::string AstScrHash::ToString() const { return std::format("AstScrHash(#{})", name); }
+    std::string AstHashString::ToString() const { return std::format("AstHashString({}, {}, 0x{:x})", typeChar, Quote(value), hash); }
 
     void AstAnimTree::VisitChildren(AbstractAstNodeVisitor& visitor) {}
     std::string AstAnimTree::ToString() const { return std::format("AstAnimTree(${})", name); }
@@ -367,5 +359,35 @@ namespace tool::gsc::ast {
         VisitNode(index, visitor);
     }
     std::string AstIndex::ToString() const { return "AstIndex"; }
+
+    /*
+     * Scopes
+     */
+
+    AstSymbol* AstScope::Find(const std::string& key) const {
+        std::unordered_map<std::string, AstSymbol*>::const_iterator it{ m_byName.find(key) };
+        return it == m_byName.end() ? nullptr : it->second;
+    }
+
+    AstSymbol* AstScope::Declare(
+        const std::string& key, AstSymbolKind kind, const std::string& name, const Location& decl, const AstNode* node
+    ) {
+        AstSymbol* existing{ Find(key) };
+        if (existing) {
+            return existing;
+        }
+        AstSymbol* symbol{ CreateUnnamed(kind, name, decl) };
+        symbol->node = node;
+        m_byName[key] = symbol;
+        return symbol;
+    }
+
+    AstSymbol* AstScope::CreateUnnamed(AstSymbolKind kind, const std::string& name, const Location& decl) {
+        std::unique_ptr<AstSymbol>& symbol{ m_symbols.emplace_back(std::make_unique<AstSymbol>()) };
+        symbol->kind = kind;
+        symbol->name = name;
+        symbol->decl = decl;
+        return symbol.get();
+    }
 
 } // namespace tool::gsc::ast

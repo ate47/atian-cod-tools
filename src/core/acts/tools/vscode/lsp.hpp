@@ -45,6 +45,11 @@ namespace tool::vscode::lsp {
         SK_TypeParameter = 26,
     };
 
+    enum InlayHintKind {
+        IHK_Type = 1,
+        IHK_Parameter = 2,
+    };
+
     enum DiagnosticSeverity {
         DS_Error = 1,
         DS_Warning = 2,

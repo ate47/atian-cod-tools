@@ -62,7 +62,18 @@ namespace tool::gsc::compiler {
 
         LOG_TRACE("Parse AST");
 
-        AstParseResult parsed{ ParseGscAst(info.container.data) };
+        // names of the VM used to resolve the variables, the unknown names are reported by the compiler
+        AstResolveContext resolveContext{};
+        for (std::pair<const uint64_t, GlobalVariableDef>& global : vmInfo->globalvars) {
+            resolveContext.AddGlobal(global.second.name);
+        }
+        for (std::pair<const uint64_t, FunctionOperator>& op : vmInfo->opFuncs) {
+            if (op.second.HasFlag(VPFD_UNPACK)) {
+                resolveContext.AddUnpackOperator(op.second.name);
+            }
+        }
+
+        AstParseResult parsed{ ParseGscAst(info.container.data, &resolveContext) };
 
         std::function<void()> printDiagnostics = [&info, &parsed]() {
             // sort the diags so we are sure to display they correctly
@@ -72,6 +83,9 @@ namespace tool::gsc::compiler {
                 [](const AstDiagnostic& a, const AstDiagnostic& b) { return a.loc < b.loc; }
             );
             for (const AstDiagnostic& diag : parsed.diagnostics) {
+                if (diag.level == AST_DIAG_HINT) {
+                    continue; // the hints are only for the editors
+                }
                 info.container.PrintLineMessage(
                     diag.level == AST_DIAG_ERROR ? core::logs::LVL_ERROR : core::logs::LVL_WARNING,
                     diag.loc.line,
@@ -88,7 +102,7 @@ namespace tool::gsc::compiler {
 
         LOG_TRACE("Optimize AST");
 
-        OptimizeGscAst(*parsed.prog, parsed.diagnostics);
+        OptimizeGscAst(*parsed.prog, parsed.diagnostics, vmInfo);
         printDiagnostics();
 
         if (HAS_LOG_LEVEL(core::logs::LVL_TRACE)) {
@@ -101,7 +115,7 @@ namespace tool::gsc::compiler {
                     std::memset(depthMark, ' ', sizeof(depthMark));
                     depthMark[std::min(depth, sizeof(depthMark) - 1)] = 0;
 
-                    LOG_TRACE("{}[{}] {}", depthMark, TypeName(node.dataType), node.ToString());
+                    LOG_TRACE("{}[{}] {}", depthMark, node.types.ToString(), node.ToString());
                     depth++;
                     node.VisitChildren(*this);
                     depth--;

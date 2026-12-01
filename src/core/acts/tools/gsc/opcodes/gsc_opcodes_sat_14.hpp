@@ -9,8 +9,8 @@ namespace tool::gsc::opcode {
         static void OpCode() {
             VmInfo* t1014 = GetVm(VMI_T10_14);
             t1014->AddPlatform(PLATFORM_BO7);
-            t1014->RegisterVMHashOPCode('o', OPCODE_SAT_GetOmnVarHash, 8, [](const char* str) {
-                return hash::HashT10OmnVar(str);
+            t1014->RegisterVMHashOPCode('o', OPCODE_SAT_GetOmnVarHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashT10OmnVar(str, start);
             });
             t1014->RegisterVmName("sat14", "blackops7_14", "bo7_14");
 

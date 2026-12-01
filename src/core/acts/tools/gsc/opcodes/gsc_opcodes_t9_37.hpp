@@ -119,8 +119,12 @@ namespace tool::gsc::opcode {
                 0,
                 0
             );
-            vt937->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64(str); });
-            vt937->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str) { return hash::HashT89Scr(str); });
+            vt937->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64(str, start) : hash::Hash64(str);
+            });
+            vt937->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT89Scr(str);
+            });
             vt937->RegisterDevCall("assert", "assertmsg", "errormsg", "throw", "println");
             vt937->RegisterDatatype(
                 "functionptr",

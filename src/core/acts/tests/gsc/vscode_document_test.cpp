@@ -71,7 +71,8 @@ TEST_CASE("vscode document: find the smallest node at a position", "[gsc][vscode
     AstNode* idf{ doc.FindNodeAt(1, 4) };
     REQUIRE(idf != nullptr);
     CHECK(idf->Is<AstIdentifier>());
-    CHECK(idf->dataType == ADT_ANY);
+    // the assigned variable has the type of the value
+    CHECK(idf->dataType == ADT_INTEGER);
 
     // the operator is part of the binary node only
     AstNode* op{ doc.FindNodeAt(1, 10) };
@@ -84,4 +85,59 @@ TEST_CASE("vscode document: no node outside of the code", "[gsc][vscode]") {
     TextDocument doc{};
     SetDocumentText(doc, "function test() {\n    a = 1 + 2;\n}\n");
     CHECK(doc.FindNodeAt(50, 0) == nullptr);
+}
+
+TEST_CASE("vscode document: type hints after the assigned variables", "[gsc][vscode]") {
+    TextDocument doc{};
+    SetDocumentText(
+        doc,
+        "function test(p) {\n"
+        "    a = 42;\n"
+        "    b = \"str\";\n"
+        "    a = 43;\n"
+        "    a = \"now a string\";\n"
+        "    c = p;\n"
+        "    d = func();\n"
+        "    a += 1;\n"
+        "    e = (1, 2, 3);\n"
+        "}\n"
+    );
+
+    std::vector<TypeHint> hints{ doc.GetTypeHints(0, 100) };
+    REQUIRE(hints.size() == 4);
+
+    // a = 42; -> the hint is after the name
+    CHECK(hints[0].line == 1);
+    CHECK(hints[0].character == 5);
+    CHECK(hints[0].label == ": integer");
+
+    CHECK(hints[1].line == 2);
+    CHECK(hints[1].label == ": string");
+
+    // a = 43; has the same type as the last hint, a = "now a string"; changes it
+    CHECK(hints[2].line == 4);
+    CHECK(hints[2].label == ": string");
+
+    // nothing for the unknown types (p, func()) and the compound assignments
+    CHECK(hints[3].line == 8);
+    CHECK(hints[3].label == ": vector3");
+}
+
+TEST_CASE("vscode document: the type hints are limited to the range", "[gsc][vscode]") {
+    TextDocument doc{};
+    SetDocumentText(doc, "function test() {\n    a = 1;\n    b = 2;\n    c = 3;\n}\n");
+
+    std::vector<TypeHint> hints{ doc.GetTypeHints(2, 2) };
+    REQUIRE(hints.size() == 1);
+    CHECK(hints[0].line == 2);
+}
+
+TEST_CASE("vscode document: no type hint for the union with an unknown type", "[gsc][vscode]") {
+    TextDocument doc{};
+    SetDocumentText(doc, "function test(p) {\n    a = 1;\n    if (p) {\n        a = func();\n    }\n    b = a;\n}\n");
+
+    std::vector<TypeHint> hints{ doc.GetTypeHints(0, 100) };
+    // only a = 1;, b has the type of a: integer | any
+    REQUIRE(hints.size() == 1);
+    CHECK(hints[0].line == 1);
 }

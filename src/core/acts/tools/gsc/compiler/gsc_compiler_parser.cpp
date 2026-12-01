@@ -162,7 +162,7 @@ namespace tool::gsc::compiler {
         uint64_t val;
 
         if (!hash::TryHashPattern(ss, val)) {
-            val = func->hashFunc(ss);
+            val = (*func)(ss);
             if (!val) {
                 obj.info.PrintLineMessage(
                     core::logs::LVL_ERROR,

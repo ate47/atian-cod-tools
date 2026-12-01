@@ -1,5 +1,6 @@
 #include <includes.hpp>
 #include <tools/gsc/compiler/gsc_compiler_ast_optimizer.hpp>
+#include <tools/gsc/gsc_opcodes.hpp>
 
 namespace tool::gsc::ast {
     namespace {
@@ -73,7 +74,7 @@ namespace tool::gsc::ast {
         ExprPtr MakeInt(int64_t value) {
             std::unique_ptr<AstInteger> node{ std::make_unique<AstInteger>() };
             node->value = value;
-            node->dataType = ADT_INTEGER;
+            node->SetTypes(AstTypeSet::Of(ADT_INTEGER));
             return node;
         }
 
@@ -85,7 +86,7 @@ namespace tool::gsc::ast {
             }
             std::unique_ptr<AstFloat> node{ std::make_unique<AstFloat>() };
             node->value = value;
-            node->dataType = ADT_FLOAT;
+            node->SetTypes(AstTypeSet::Of(ADT_FLOAT));
             return node;
         }
 
@@ -95,7 +96,7 @@ namespace tool::gsc::ast {
             }
             std::unique_ptr<AstString> node{ std::make_unique<AstString>() };
             node->value = std::move(value);
-            node->dataType = ADT_STRING;
+            node->SetTypes(AstTypeSet::Of(ADT_STRING));
             return node;
         }
 
@@ -229,6 +230,47 @@ namespace tool::gsc::ast {
         }
 
         /*
+         * Visitor computing the hash of the hash strings
+         */
+        class AstHashComputer : public AbstractAstNodeVisitor {
+            tool::gsc::opcode::VmInfo& m_vmInfo;
+            std::vector<AstDiagnostic>& m_diagnostics;
+
+          public:
+            using AbstractAstNodeVisitor::Visit;
+
+            AstHashComputer(tool::gsc::opcode::VmInfo& vmInfo, std::vector<AstDiagnostic>& diagnostics)
+                : m_vmInfo(vmInfo), m_diagnostics(diagnostics) {}
+
+            void Visit(AstNode& node) override { node.VisitChildren(*this); }
+
+            void Visit(AstHashString& node) override {
+                tool::gsc::opcode::VmHashFunc* func{ m_vmInfo.GetVMHashOPCode(node.typeChar) };
+                if (!func) {
+                    return; // type not available for this vm, it is reported by the compiler
+                }
+
+                const char* str{ node.value.c_str() };
+
+                uint64_t pattern;
+                if (hash::TryHashPattern(str, pattern)) {
+                    // hash_123, the hash is in the string
+                    node.hash = pattern;
+                    return;
+                }
+
+                node.hash = (*func)(str);
+                if (!node.hash && !node.value.empty()) {
+                    m_diagnostics.emplace_back(
+                        AST_DIAG_ERROR,
+                        node.loc,
+                        std::format("Can't hash the string '{}' with the type {}", node.value, node.typeChar)
+                    );
+                }
+            }
+        };
+
+        /*
          * Visitor replacing the constant expressions by their value.
          *
          * A visitor can't replace the node it is visiting, so the expressions are visited with Optimize(slot), the
@@ -241,6 +283,8 @@ namespace tool::gsc::ast {
          */
         class AstOptimizer : public AbstractAstNodeVisitor {
             std::vector<AstDiagnostic>& m_diagnostics;
+            // info of the VM, null to ignore the hashes
+            tool::gsc::opcode::VmInfo* m_vmInfo;
             size_t m_folded{};
             // slot of the expression currently visited, only valid if it contains the visited node
             ExprPtr* m_slot{};
@@ -248,7 +292,8 @@ namespace tool::gsc::ast {
           public:
             using AbstractAstNodeVisitor::Visit;
 
-            AstOptimizer(std::vector<AstDiagnostic>& diagnostics) : m_diagnostics(diagnostics) {}
+            AstOptimizer(std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo)
+                : m_diagnostics(diagnostics), m_vmInfo(vmInfo) {}
 
             size_t GetFoldedCount() const { return m_folded; }
 
@@ -353,6 +398,63 @@ namespace tool::gsc::ast {
             }
 
             /*
+             * Hashes
+             */
+
+            // hash + "str", the hash supports the addition of data if its function returns a hash with a start
+            ExprPtr AddStringToHash(AstBinary& node, AstHashString& hash, const AstString& str) {
+                if (str.value.empty()) {
+                    // hash(x + "") = hash(x)
+                    return std::move(node.left);
+                }
+                if (!hash.hash && !hash.value.empty()) {
+                    return nullptr; // the hash can't be computed, the error is already reported
+                }
+
+                tool::gsc::opcode::VmHashFunc* func{ m_vmInfo->GetVMHashOPCode(hash.typeChar) };
+                if (!func) {
+                    return nullptr;
+                }
+
+                uint64_t res{ (*func)(str.value.c_str(), hash.hash) };
+                if (!res) {
+                    Warning(node.opLoc, std::format("Can't add a string to the hash type '{}'", hash.typeChar));
+                    return nullptr;
+                }
+
+                std::unique_ptr<AstHashString> added{ std::make_unique<AstHashString>() };
+                added->typeChar = hash.typeChar;
+                added->value = hash.value + str.value;
+                added->hash = res;
+                added->SetTypes(hash.types);
+                return added;
+            }
+
+            // "str" + hash, the hash is added in hexadecimal after the string
+            ExprPtr AddHashToString(const AstString& str, const AstHashString& hash) {
+                if (!hash.hash && !hash.value.empty()) {
+                    return nullptr; // the hash can't be computed, the error is already reported
+                }
+                return MakeString(std::format("{}{:016x}", str.value, hash.hash));
+            }
+
+            // optimize an addition with a hash, only hash + string and string + hash are optimized
+            ExprPtr FoldHashAddition(AstBinary& node) {
+                AstHashString* leftHash{ node.left->As<AstHashString>() };
+                const AstString* rightString{ node.right->As<AstString>() };
+                if (leftHash && rightString) {
+                    return AddStringToHash(node, *leftHash, *rightString);
+                }
+
+                const AstString* leftString{ node.left->As<AstString>() };
+                const AstHashString* rightHash{ node.right->As<AstHashString>() };
+                if (leftString && rightHash) {
+                    return AddHashToString(*leftString, *rightHash);
+                }
+                return nullptr;
+            }
+
+            /*
              * Operators, the folds
              */
 
@@ -371,6 +473,15 @@ namespace tool::gsc::ast {
                         Replace(slot, std::move(node.right)); // undefined ?? a -> a
                     } else if (GetConst(node.left.get(), left)) {
                         Replace(slot, std::move(node.left)); // 1 ?? a -> 1, a isn't evaluated
+                    }
+                    return;
+                }
+
+                if (node.op == BINOP_ADD && m_vmInfo &&
+                    (node.left->Is<AstHashString>() || node.right->Is<AstHashString>())) {
+                    ExprPtr hashRes{ FoldHashAddition(node) };
+                    if (hashRes) {
+                        Replace(slot, std::move(hashRes));
                     }
                     return;
                 }
@@ -398,7 +509,7 @@ namespace tool::gsc::ast {
                     return;
                 }
                 if (node.op == "!") {
-                    Replace(slot, MakeInt(num->value ? 0 : 1));
+                    Replace(slot, MakeBool(!num->value));
                 } else if (node.op == "~") {
                     Replace(slot, MakeInt(~num->value));
                 }
@@ -541,8 +652,12 @@ namespace tool::gsc::ast {
         };
     } // namespace
 
-    size_t OptimizeGscAst(AstProg& prog, std::vector<AstDiagnostic>& diagnostics) {
-        AstOptimizer optimizer{ diagnostics };
+    size_t OptimizeGscAst(AstProg& prog, std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo) {
+        if (vmInfo) {
+            AstHashComputer hashComputer{ *vmInfo, diagnostics };
+            prog.VisitChildren(hashComputer);
+        }
+        AstOptimizer optimizer{ diagnostics, vmInfo };
         prog.VisitChildren(optimizer);
         return optimizer.GetFoldedCount();
     }
