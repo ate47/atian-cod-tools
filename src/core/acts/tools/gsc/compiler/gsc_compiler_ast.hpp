@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 #include <magic_enum/magic_enum.hpp>
@@ -22,6 +23,14 @@ namespace tool::gsc::ast {
         uint32_t column{};
         uint32_t endLine{};
         uint32_t endColumn{};
+
+        /*
+         * Order the locations by their start (line, column), then by their end (endLine, endColumn)
+         */
+        bool operator<(const Location& other) const {
+            return std::tie(line, column, endLine, endColumn) <
+                   std::tie(other.line, other.column, other.endLine, other.endColumn);
+        }
     };
 
     class AstNode;

@@ -789,3 +789,17 @@ function private foo(a, b = [1, 2]) {
     CHECK(visitor.Count(AST_ERROR_EXPR) == 0);
     CHECK(visitor.Count(AST_ERROR_STMT) == 0);
 }
+
+TEST_CASE("Location: operator< orders by start then by end", "[gsc][ast]") {
+    Location a{ 1, 5, 1, 8 };
+    Location sameStartLongerEnd{ 1, 5, 2, 0 };
+    Location laterColumn{ 1, 6, 1, 7 };
+    Location laterLine{ 2, 0, 2, 1 };
+
+    CHECK(a < sameStartLongerEnd);
+    CHECK(sameStartLongerEnd < laterColumn);
+    CHECK(laterColumn < laterLine);
+    CHECK(a < laterLine);
+    CHECK_FALSE(laterLine < a);
+    CHECK_FALSE(a < a);
+}

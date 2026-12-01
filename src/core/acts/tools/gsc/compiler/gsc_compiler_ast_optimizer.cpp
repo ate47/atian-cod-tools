@@ -1,0 +1,549 @@
+#include <includes.hpp>
+#include <tools/gsc/compiler/gsc_compiler_ast_optimizer.hpp>
+
+namespace tool::gsc::ast {
+    namespace {
+        // max length of a string constant, same limit as the compiler (it can't register longer strings)
+        constexpr size_t MAX_STRING_LENGTH = 255;
+
+        // overflow checks, the signed overflows can't be computed (undefined behavior), the VM integers are signed 64
+        // bits
+        bool AddOverflows(int64_t a, int64_t b) { return (b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b); }
+
+        bool SubOverflows(int64_t a, int64_t b) { return (b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b); }
+
+        bool MulOverflows(int64_t a, int64_t b) {
+            if (a > 0) {
+                return b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a;
+            }
+            if (b > 0) {
+                return a < INT64_MIN / b;
+            }
+            return a != 0 && b < INT64_MAX / a;
+        }
+
+        // value of a constant node
+        struct ConstValue {
+            enum Kind { NONE, INT, FLOAT, STRING };
+            Kind kind{ NONE };
+            int64_t intValue{};
+            float floatValue{};
+            std::string stringValue{};
+
+            bool IsNumber() const { return kind == INT || kind == FLOAT; }
+            float AsFloat() const { return kind == INT ? (float)intValue : floatValue; }
+        };
+
+        bool GetConst(const AstExpr* expr, ConstValue& out) {
+            if (!expr) {
+                return false;
+            }
+            if (const AstInteger* num = expr->As<AstInteger>()) {
+                out.kind = ConstValue::INT;
+                out.intValue = num->value;
+                return true;
+            }
+            if (const AstFloat* num = expr->As<AstFloat>()) {
+                out.kind = ConstValue::FLOAT;
+                out.floatValue = num->value;
+                return true;
+            }
+            if (const AstString* str = expr->As<AstString>()) {
+                out.kind = ConstValue::STRING;
+                out.stringValue = str->value;
+                return true;
+            }
+            return false;
+        }
+
+        // check if a node is the constant 0 (integer or float)
+        bool IsZero(const AstExpr* expr) {
+            if (!expr) {
+                return false;
+            }
+            if (const AstInteger* num = expr->As<AstInteger>()) {
+                return num->value == 0;
+            }
+            if (const AstFloat* num = expr->As<AstFloat>()) {
+                return num->value == 0;
+            }
+            return false;
+        }
+
+        ExprPtr MakeInt(int64_t value) {
+            std::unique_ptr<AstInteger> node{ std::make_unique<AstInteger>() };
+            node->value = value;
+            node->dataType = ADT_INTEGER;
+            return node;
+        }
+
+        ExprPtr MakeBool(bool value) { return MakeInt(value ? 1 : 0); }
+
+        ExprPtr MakeFloat(float value) {
+            if (!std::isfinite(value)) {
+                return nullptr;
+            }
+            std::unique_ptr<AstFloat> node{ std::make_unique<AstFloat>() };
+            node->value = value;
+            node->dataType = ADT_FLOAT;
+            return node;
+        }
+
+        ExprPtr MakeString(std::string&& value) {
+            if (value.length() > MAX_STRING_LENGTH) {
+                return nullptr; // the compiler would refuse it
+            }
+            std::unique_ptr<AstString> node{ std::make_unique<AstString>() };
+            node->value = std::move(value);
+            node->dataType = ADT_STRING;
+            return node;
+        }
+
+        // "test" + 5 -> "test5", the other types of constants (floats) can't be converted without knowing the VM format
+        bool ToStringConst(const ConstValue& value, std::string& out) {
+            switch (value.kind) {
+            case ConstValue::STRING:
+                out = value.stringValue;
+                return true;
+            case ConstValue::INT:
+                out = std::to_string(value.intValue);
+                return true;
+            default:
+                return false;
+            }
+        }
+
+        ExprPtr FoldIntegers(AstBinaryOp op, int64_t a, int64_t b) {
+            int64_t res;
+            switch (op) {
+            case BINOP_ADD:
+                if (AddOverflows(a, b)) {
+                    return nullptr;
+                }
+                res = a + b;
+                break;
+            case BINOP_SUB:
+                if (SubOverflows(a, b)) {
+                    return nullptr;
+                }
+                res = a - b;
+                break;
+            case BINOP_MUL:
+                if (MulOverflows(a, b)) {
+                    return nullptr;
+                }
+                res = a * b;
+                break;
+            case BINOP_MOD:
+                if (a < 0 || b <= 0) {
+                    return nullptr; // the sign of the result depends on the implementation
+                }
+                res = a % b;
+                break;
+            case BINOP_BIT_OR:
+                res = a | b;
+                break;
+            case BINOP_BIT_XOR:
+                res = a ^ b;
+                break;
+            case BINOP_BIT_AND:
+                res = a & b;
+                break;
+            case BINOP_SHL:
+                if (a < 0 || b < 0 || b >= 64 || a > (INT64_MAX >> b)) {
+                    return nullptr; // overflow
+                }
+                res = a << b;
+                break;
+            case BINOP_SHR:
+                if (a < 0 || b < 0 || b >= 64) {
+                    return nullptr;
+                }
+                res = a >> b;
+                break;
+            case BINOP_EQ:
+                return MakeBool(a == b);
+            case BINOP_NE:
+                return MakeBool(a != b);
+            case BINOP_LT:
+                return MakeBool(a < b);
+            case BINOP_LE:
+                return MakeBool(a <= b);
+            case BINOP_GT:
+                return MakeBool(a > b);
+            case BINOP_GE:
+                return MakeBool(a >= b);
+            default:
+                // integer divisions aren't computed, the result can be a float for the VM
+                return nullptr;
+            }
+            return MakeInt(res);
+        }
+
+        ExprPtr FoldFloats(AstBinaryOp op, float a, float b) {
+            switch (op) {
+            case BINOP_ADD:
+                return MakeFloat(a + b);
+            case BINOP_SUB:
+                return MakeFloat(a - b);
+            case BINOP_MUL:
+                return MakeFloat(a * b);
+            case BINOP_DIV:
+                return b == 0 ? nullptr : MakeFloat(a / b);
+            case BINOP_EQ:
+                return MakeBool(a == b);
+            case BINOP_NE:
+                return MakeBool(a != b);
+            case BINOP_LT:
+                return MakeBool(a < b);
+            case BINOP_LE:
+                return MakeBool(a <= b);
+            case BINOP_GT:
+                return MakeBool(a > b);
+            case BINOP_GE:
+                return MakeBool(a >= b);
+            default:
+                return nullptr;
+            }
+        }
+
+        // fold an operation between 2 constants
+        ExprPtr FoldBinaryConsts(AstBinaryOp op, const ConstValue& a, const ConstValue& b) {
+            if (op == BINOP_ADD && (a.kind == ConstValue::STRING || b.kind == ConstValue::STRING)) {
+                std::string left;
+                std::string right;
+                if (!ToStringConst(a, left) || !ToStringConst(b, right)) {
+                    return nullptr;
+                }
+                return MakeString(left + right);
+            }
+
+            if (!a.IsNumber() || !b.IsNumber()) {
+                return nullptr;
+            }
+
+            if (a.kind == ConstValue::INT && b.kind == ConstValue::INT) {
+                return FoldIntegers(op, a.intValue, b.intValue);
+            }
+            return FoldFloats(op, a.AsFloat(), b.AsFloat());
+        }
+
+        /*
+         * Visitor replacing the constant expressions by their value.
+         *
+         * A visitor can't replace the node it is visiting, so the expressions are visited with Optimize(slot), the
+         * slot (the unique_ptr owning the expression) is stored in m_slot while the expression is visited. The Visit
+         * functions of the operators (binary, unary, ternary) use it to replace themselves by their result, after the
+         * optimization of their children, so the children are always optimized before their parent.
+         *
+         * The left values (assignment targets, ++/-- targets, ...) aren't visited with Optimize, they are never
+         * replaced.
+         */
+        class AstOptimizer : public AbstractAstNodeVisitor {
+            std::vector<AstDiagnostic>& m_diagnostics;
+            size_t m_folded{};
+            // slot of the expression currently visited, only valid if it contains the visited node
+            ExprPtr* m_slot{};
+
+          public:
+            using AbstractAstNodeVisitor::Visit;
+
+            AstOptimizer(std::vector<AstDiagnostic>& diagnostics) : m_diagnostics(diagnostics) {}
+
+            size_t GetFoldedCount() const { return m_folded; }
+
+            /*
+             * Warnings
+             */
+
+            void Warning(const Location& loc, const std::string& message) {
+                m_diagnostics.emplace_back(AST_DIAG_WARNING, loc, message);
+            }
+
+            // report the operations that can't work with a constant right operand (a / 0, a << 64, ...)
+            void CheckOperation(AstBinaryOp op, const AstExpr* right, const Location& loc, std::string_view opText) {
+                switch (op) {
+                case BINOP_DIV:
+                    if (IsZero(right)) {
+                        Warning(loc, std::format("Division by zero with the operator {}", opText));
+                    }
+                    break;
+                case BINOP_MOD:
+                    if (IsZero(right)) {
+                        Warning(loc, std::format("Modulo by zero with the operator {}", opText));
+                    }
+                    break;
+                case BINOP_SHL:
+                case BINOP_SHR: {
+                    const AstInteger* count{ right ? right->As<AstInteger>() : nullptr };
+                    if (count && (count->value < 0 || count->value >= 64)) {
+                        Warning(
+                            loc,
+                            std::format(
+                                "Shift by {} with the operator {}, the count should be in 0-63",
+                                count->value,
+                                opText
+                            )
+                        );
+                    }
+                    break;
+                }
+                default:
+                    break;
+                }
+            }
+
+            /*
+             * Visit helpers
+             */
+
+            // visit an expression and replace it in its slot if it can be optimized
+            void Optimize(ExprPtr& expr) {
+                if (!expr) {
+                    return;
+                }
+                ExprPtr* previous{ m_slot };
+                m_slot = &expr;
+                expr->Visit(*this);
+                m_slot = previous;
+            }
+
+            void Optimize(std::vector<ExprPtr>& exprs) {
+                for (ExprPtr& expr : exprs) {
+                    Optimize(expr);
+                }
+            }
+
+            void Optimize(std::vector<AstKeyValue>& items) {
+                for (AstKeyValue& item : items) {
+                    Optimize(item.key);
+                    Optimize(item.value);
+                }
+            }
+
+            // visit a node without allowing its replacement (statements, left values, ...)
+            void Descend(AstNode* node) {
+                if (node) {
+                    node->Visit(*this);
+                }
+            }
+
+            void Descend(std::vector<StmtPtr>& stmts) {
+                for (StmtPtr& stmt : stmts) {
+                    Descend(stmt.get());
+                }
+            }
+
+            // get the slot of a node visited with Optimize (null if the node can't be replaced), the slot is reset
+            // so it can't be used by the children
+            ExprPtr* TakeSlot(const AstExpr& node) {
+                ExprPtr* slot{ m_slot };
+                m_slot = nullptr;
+                return slot && slot->get() == &node ? slot : nullptr;
+            }
+
+            // replace the node owning the slot by a new expression, the node is destroyed, it can't be used after
+            void Replace(ExprPtr* slot, ExprPtr&& res) {
+                if (!res->loc.line) {
+                    // new node, an existing child keeps its location
+                    res->loc = (*slot)->loc;
+                }
+                *slot = std::move(res);
+                m_folded++;
+            }
+
+            /*
+             * Operators, the folds
+             */
+
+            void Visit(AstBinary& node) override {
+                ExprPtr* slot{ TakeSlot(node) };
+                Optimize(node.left);
+                Optimize(node.right);
+                CheckOperation(node.op, node.right.get(), node.opLoc, magic_enum::enum_name(node.op));
+                if (!slot) {
+                    return;
+                }
+
+                if (node.op == BINOP_COALESCE) {
+                    ConstValue left;
+                    if (node.left->Is<AstUndefined>()) {
+                        Replace(slot, std::move(node.right)); // undefined ?? a -> a
+                    } else if (GetConst(node.left.get(), left)) {
+                        Replace(slot, std::move(node.left)); // 1 ?? a -> 1, a isn't evaluated
+                    }
+                    return;
+                }
+
+                ConstValue left;
+                ConstValue right;
+                if (!GetConst(node.left.get(), left) || !GetConst(node.right.get(), right)) {
+                    return;
+                }
+                ExprPtr res{ FoldBinaryConsts(node.op, left, right) };
+                if (res) {
+                    Replace(slot, std::move(res));
+                }
+            }
+
+            void Visit(AstUnary& node) override {
+                ExprPtr* slot{ TakeSlot(node) };
+                Optimize(node.operand);
+                if (!slot) {
+                    return;
+                }
+
+                const AstInteger* num{ node.operand->As<AstInteger>() };
+                if (!num) {
+                    return;
+                }
+                if (node.op == "!") {
+                    Replace(slot, MakeInt(num->value ? 0 : 1));
+                } else if (node.op == "~") {
+                    Replace(slot, MakeInt(~num->value));
+                }
+            }
+
+            void Visit(AstTernary& node) override {
+                ExprPtr* slot{ TakeSlot(node) };
+                Optimize(node.cond);
+                Optimize(node.onTrue);
+                Optimize(node.onFalse);
+                if (!slot) {
+                    return;
+                }
+
+                const AstInteger* cond{ node.cond->As<AstInteger>() };
+                if (cond) {
+                    Replace(slot, std::move(cond->value ? node.onTrue : node.onFalse));
+                }
+            }
+
+            /*
+             * Nodes with expressions
+             */
+
+            void Visit(AstNode& node) override {
+                // no slot for the children
+                m_slot = nullptr;
+                node.VisitChildren(*this);
+            }
+
+            void Visit(AstVector& node) override {
+                Optimize(node.x);
+                Optimize(node.y);
+                Optimize(node.z);
+            }
+
+            void Visit(AstArray& node) override { Optimize(node.items); }
+
+            void Visit(AstStruct& node) override { Optimize(node.items); }
+
+            void Visit(AstClassInit& node) override { Optimize(node.args); }
+
+            void Visit(AstAssign& node) override {
+                Descend(node.target.get()); // left value
+                Optimize(node.value);
+
+                // op= -> op
+                if (node.op.size() > 1) {
+                    std::optional<AstBinaryOp> op{
+                        magic_enum::enum_cast<AstBinaryOp>(std::string_view{ node.op }.substr(0, node.op.size() - 1))
+                    };
+                    if (op) {
+                        CheckOperation(*op, node.value.get(), node.opLoc, node.op);
+                    }
+                }
+            }
+
+            void Visit(AstIs& node) override { Optimize(node.value); }
+
+            void Visit(AstCall& node) override {
+                Optimize(node.self);
+                Optimize(node.pointer);
+                Optimize(node.args);
+            }
+
+            void Visit(AstMember& node) override {
+                Optimize(node.object);
+                Optimize(node.fieldExpr);
+            }
+
+            void Visit(AstIndex& node) override {
+                Optimize(node.object);
+                Optimize(node.index);
+            }
+
+            void Visit(AstExprStmt& node) override { Optimize(node.expr); }
+
+            void Visit(AstIf& node) override {
+                Optimize(node.cond);
+                Descend(node.onTrue.get());
+                Descend(node.onFalse.get());
+            }
+
+            void Visit(AstWhile& node) override {
+                Optimize(node.cond);
+                Descend(node.body.get());
+            }
+
+            void Visit(AstDoWhile& node) override {
+                Descend(node.body.get());
+                Optimize(node.cond);
+            }
+
+            void Visit(AstFor& node) override {
+                Optimize(node.init);
+                Optimize(node.cond);
+                Optimize(node.step);
+                Descend(node.body.get());
+            }
+
+            void Visit(AstForeach& node) override {
+                Optimize(node.iterable);
+                Descend(node.body.get());
+            }
+
+            void Visit(AstSwitch& node) override {
+                Optimize(node.value);
+                for (AstSwitchCase& c : node.cases) {
+                    Optimize(c.value);
+                    Descend(c.stmts);
+                }
+            }
+
+            void Visit(AstOperator& node) override { Optimize(node.value); }
+
+            void Visit(AstNop& node) override { Optimize(node.count); }
+
+            void Visit(AstDevOp& node) override { Optimize(node.value); }
+
+            void Visit(AstArrayUnpack& node) override { Optimize(node.value); }
+
+            void Visit(AstFunction& node) override {
+                Optimize(node.autoexecOrder);
+                for (AstParam& param : node.params) {
+                    Optimize(param.defaultValue);
+                }
+                Descend(node.body.get());
+            }
+
+            void Visit(AstConstExpr& node) override { Optimize(node.value); }
+
+            void Visit(AstClassDef& node) override {
+                for (AstClassVar& var : node.vars) {
+                    Optimize(var.defaultValue);
+                }
+                for (std::unique_ptr<AstFunction>& method : node.functions) {
+                    Descend(method.get());
+                }
+            }
+        };
+    } // namespace
+
+    size_t OptimizeGscAst(AstProg& prog, std::vector<AstDiagnostic>& diagnostics) {
+        AstOptimizer optimizer{ diagnostics };
+        prog.VisitChildren(optimizer);
+        return optimizer.GetFoldedCount();
+    }
+} // namespace tool::gsc::ast

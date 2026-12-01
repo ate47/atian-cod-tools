@@ -1,5 +1,6 @@
 #include <includes.hpp>
 #include <tools/gsc/compiler/gsc_compiler_ast.hpp>
+#include <tools/gsc/compiler/gsc_compiler_ast_optimizer.hpp>
 #include <tools/gsc/compiler/gsc_compiler_grammar.hpp>
 #include <tools/gsc/compiler/gsc_compiler_parser_ast.hpp>
 #include <tools/gsc/compiler/gsc_compiler_script_object.hpp>
@@ -63,18 +64,32 @@ namespace tool::gsc::compiler {
 
         AstParseResult parsed{ ParseGscAst(info.container.data) };
 
-        for (const AstDiagnostic& diag : parsed.diagnostics) {
-            info.container.PrintLineMessage(
-                diag.level == AST_DIAG_ERROR ? core::logs::LVL_ERROR : core::logs::LVL_WARNING,
-                diag.loc.line,
-                diag.loc.column,
-                diag.message
+        std::function<void()> printDiagnostics = [&info, &parsed]() {
+            // sort the diags so we are sure to display they correctly
+            std::sort(
+                parsed.diagnostics.begin(),
+                parsed.diagnostics.end(),
+                [](const AstDiagnostic& a, const AstDiagnostic& b) { return a.loc < b.loc; }
             );
-        }
+            for (const AstDiagnostic& diag : parsed.diagnostics) {
+                info.container.PrintLineMessage(
+                    diag.level == AST_DIAG_ERROR ? core::logs::LVL_ERROR : core::logs::LVL_WARNING,
+                    diag.loc.line,
+                    diag.loc.column,
+                    diag.message
+                );
+            }
+        };
 
         if (!parsed.prog) {
+            printDiagnostics();
             throw std::runtime_error("Can't create the AST");
         }
+
+        LOG_TRACE("Optimize AST");
+
+        OptimizeGscAst(*parsed.prog, parsed.diagnostics);
+        printDiagnostics();
 
         if (HAS_LOG_LEVEL(core::logs::LVL_TRACE)) {
             class AstPrinterReader : public AbstractAstNodeVisitor {
@@ -86,7 +101,7 @@ namespace tool::gsc::compiler {
                     std::memset(depthMark, ' ', sizeof(depthMark));
                     depthMark[std::min(depth, sizeof(depthMark) - 1)] = 0;
 
-                    LOG_TRACE("{}{}", depthMark, node.ToString());
+                    LOG_TRACE("{}[{}] {}", depthMark, TypeName(node.dataType), node.ToString());
                     depth++;
                     node.VisitChildren(*this);
                     depth--;
