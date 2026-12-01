@@ -202,11 +202,149 @@ namespace tool::gsc::ast {
         AST_ERROR_STMT,
     };
 
+    /*
+     * Type of the value of a node, computed after the AST building (see ComputeAstTypes).
+     * ADT_ANY means that the type is unknown (variables, calls, ...), the other entries are the types of the VMs
+     * (same list as the T10 script variable types). Booleans are integers (like in C, 0 is false).
+     */
+    enum AstDataType {
+        ADT_ANY = 0,
+        ADT_UNDEFINED,
+        ADT_POINTER,
+        ADT_STRING,
+        ADT_VECTOR2,
+        ADT_VECTOR3,
+        ADT_VECTOR4,
+        ADT_FLOAT,
+        ADT_INTEGER,
+        ADT_GUID,
+        ADT_LOCALIZED_STRING,
+        ADT_XHASH,
+        ADT_XHASH_ASSET,
+        ADT_XHASH_DVAR,
+        ADT_XHASH32,
+        ADT_XHASH_SCR,
+        ADT_CODEPOS,
+        ADT_PRECODEPOS,
+        ADT_FUNCTION,
+        ADT_BUILTIN_FUNCTION,
+        ADT_BUILTIN_METHOD,
+        ADT_STACK,
+        ADT_ANIMATION,
+        ADT_TRY_CATCH,
+        ADT_THREAD23,
+        ADT_THREAD24,
+        ADT_THREAD25,
+        ADT_THREAD26,
+        ADT_STRUCT,
+        ADT_REMOVED_ENTITY,
+        ADT_ENTITY,
+        ADT_ARRAY,
+        ADT_REMOVED_THREAD,
+        ADT_FREE,
+        ADT_THREAD_LIST,
+        ADT_ENDON_LIST,
+        ADT_TYPE_COUNT,
+    };
+
+} // namespace tool::gsc::ast
+
+/*
+ * Names of the types (magic_enum::enum_name), without the ADT_ prefix and in lowercase.
+ */
+template<>
+constexpr magic_enum::customize::customize_t
+magic_enum::customize::enum_name<tool::gsc::ast::AstDataType>(tool::gsc::ast::AstDataType value) noexcept {
+    using tool::gsc::ast::AstDataType;
+    switch (value) {
+    case AstDataType::ADT_ANY:
+        return "any";
+    case AstDataType::ADT_UNDEFINED:
+        return "undefined";
+    case AstDataType::ADT_POINTER:
+        return "pointer";
+    case AstDataType::ADT_STRING:
+        return "string";
+    case AstDataType::ADT_VECTOR2:
+        return "vector2";
+    case AstDataType::ADT_VECTOR3:
+        return "vector3";
+    case AstDataType::ADT_VECTOR4:
+        return "vector4";
+    case AstDataType::ADT_FLOAT:
+        return "float";
+    case AstDataType::ADT_INTEGER:
+        return "integer";
+    case AstDataType::ADT_GUID:
+        return "guid";
+    case AstDataType::ADT_LOCALIZED_STRING:
+        return "localized_string";
+    case AstDataType::ADT_XHASH:
+        return "xhash";
+    case AstDataType::ADT_XHASH_ASSET:
+        return "xhash_asset";
+    case AstDataType::ADT_XHASH_DVAR:
+        return "xhash_dvar";
+    case AstDataType::ADT_XHASH32:
+        return "xhash32";
+    case AstDataType::ADT_XHASH_SCR:
+        return "xhash_scr";
+    case AstDataType::ADT_CODEPOS:
+        return "codepos";
+    case AstDataType::ADT_PRECODEPOS:
+        return "precodepos";
+    case AstDataType::ADT_FUNCTION:
+        return "function";
+    case AstDataType::ADT_BUILTIN_FUNCTION:
+        return "builtin_function";
+    case AstDataType::ADT_BUILTIN_METHOD:
+        return "builtin_method";
+    case AstDataType::ADT_STACK:
+        return "stack";
+    case AstDataType::ADT_ANIMATION:
+        return "animation";
+    case AstDataType::ADT_TRY_CATCH:
+        return "try_catch";
+    case AstDataType::ADT_THREAD23:
+        return "thread23";
+    case AstDataType::ADT_THREAD24:
+        return "thread24";
+    case AstDataType::ADT_THREAD25:
+        return "thread25";
+    case AstDataType::ADT_THREAD26:
+        return "thread26";
+    case AstDataType::ADT_STRUCT:
+        return "struct";
+    case AstDataType::ADT_REMOVED_ENTITY:
+        return "removed_entity";
+    case AstDataType::ADT_ENTITY:
+        return "entity";
+    case AstDataType::ADT_ARRAY:
+        return "array";
+    case AstDataType::ADT_REMOVED_THREAD:
+        return "removed_thread";
+    case AstDataType::ADT_FREE:
+        return "free";
+    case AstDataType::ADT_THREAD_LIST:
+        return "thread_list";
+    case AstDataType::ADT_ENDON_LIST:
+        return "endon_list";
+    case AstDataType::ADT_TYPE_COUNT:
+        return "type_count";
+    default:
+        return default_tag;
+    }
+}
+
+namespace tool::gsc::ast {
+
     class AstNode {
         AstType type;
 
       public:
         Location loc{};
+        // type of the value of the node, ADT_ANY if unknown
+        AstDataType dataType{ ADT_ANY };
 
         explicit AstNode(AstType type) : type(type) {}
         virtual ~AstNode() = default;
@@ -954,6 +1092,14 @@ namespace tool::gsc::ast {
     };
 
     /*
+     * Compute the dataType of the nodes of an AST (children before parents), the invalid operations are reported as
+     * warnings in the diagnostics. ParseGscAst calls it, it only needs to be called again after changing the AST.
+     * @param prog AST
+     * @param diagnostics diagnostics to add the warnings to
+     */
+    void ComputeAstTypes(AstProg& prog, std::vector<AstDiagnostic>& diagnostics);
+
+    /*
      * Parse a GSC source (already preprocessed) into an AST.
      * The syntax errors are reported in the diagnostics and the invalid parts of the AST are replaced by error nodes
      * (AstErrorExpr/AstErrorStatement), so the AST can always be used.
@@ -961,5 +1107,10 @@ namespace tool::gsc::ast {
      * @return result
      */
     AstParseResult ParseGscAst(const std::string& source);
-
+    /*
+     * Get the name of a datatype
+     * @param type datatype name
+     * @return view of the name
+     */
+    std::string_view TypeName(AstDataType type);
 } // namespace tool::gsc::ast

@@ -2,8 +2,7 @@
 
 #include <core/config.hpp>
 #include <tools/vscode/lsp.hpp>
-
-class gscParser;
+#include <tools/gsc/compiler/gsc_compiler_ast.hpp>
 
 namespace tool::vscode {
     using JDocAllocatorType = core::config::RapidJsonAllocatorType;
@@ -18,9 +17,22 @@ namespace tool::vscode {
     struct TextDocument {
         std::string uri;
         std::string text;
-        std::unique_ptr<gscParser> parser{};
+        // AST of the last text, with the types of the nodes
+        tool::gsc::ast::AstParseResult ast{};
 
+        /*
+         * Set the text of the document, parse it and report the diagnostics (preprocessor, syntax errors and type
+         * warnings).
+         */
         void SetText(std::string_view view, ErrorMsgHandler& errorHandler);
+
+        /*
+         * Find the smallest AST node at a position
+         * @param line line, 0-based (LSP)
+         * @param character column, 0-based (LSP)
+         * @return node, null if there is no node at this position
+         */
+        tool::gsc::ast::AstNode* FindNodeAt(size_t line, size_t character);
     };
 
     class LanguageServer {
