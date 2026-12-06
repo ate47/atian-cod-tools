@@ -885,9 +885,11 @@ namespace tool::gsc::compiler {
                 *lis = strobj.location;
             }
 
-            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+            if (!config.noStringHeader) {
+                auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-            utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+            }
 
             utils::WriteString(data, key.c_str());
             // add bytes to the string
@@ -925,14 +927,19 @@ namespace tool::gsc::compiler {
         for (auto& [key, atree] : animtrees) {
             atree.location = (uint32_t)data.size();
 
-            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+            if (!config.noStringHeader) {
+                auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-            utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+            }
             utils::WriteString(data, key.c_str());
 
             for (auto& [anim, ref] : atree.anims) {
                 ref.location = (uint32_t)data.size();
-                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                if (!config.noStringHeader) {
+                    auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+                    utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                }
                 utils::WriteString(data, anim.c_str());
             }
         }
@@ -1318,9 +1325,11 @@ namespace tool::gsc::compiler {
                             *lis = strobj.location;
                         }
 
-                        auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+                        if (!config.noStringHeader) {
+                            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-                        utils::WriteValue(dbgdata, (void*)strHeader, strHeaderSize);
+                            utils::WriteValue(dbgdata, (void*)strHeader, strHeaderSize);
+                        }
 
                         utils::WriteString(dbgdata, key.c_str());
                         // add bytes to the string

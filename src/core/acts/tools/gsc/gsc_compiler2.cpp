@@ -104,9 +104,10 @@ namespace tool::gsc::compiler {
             throw std::runtime_error("Can't create the AST");
         }
 
-        LOG_TRACE("Optimize AST");
-
-        OptimizeGscAst(*parsed.prog, parsed.diagnostics, vmInfo);
+        if (!config.noOptimizer) {
+            LOG_TRACE("Optimize AST");
+            OptimizeGscAst(*parsed.prog, parsed.diagnostics, vmInfo);
+        }
         printDiagnostics();
 
         if (HAS_LOG_LEVEL(core::logs::LVL_TRACE)) {

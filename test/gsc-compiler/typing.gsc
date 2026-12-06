@@ -39,5 +39,10 @@ autoexec(TEST_VALUE) () {
     c = a + b;
     d = a is not string;
     
+    x = 3 - (b - 3);
+    x = 3 + b - 3;
+    x = 3 / (b % (3 / 3));
+    x = 3 / b / c;
+
     e = TEST_CONSTEXPR;
 }
