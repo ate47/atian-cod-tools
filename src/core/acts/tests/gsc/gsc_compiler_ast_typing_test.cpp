@@ -326,3 +326,79 @@ TEST_CASE("typing: the warnings are located on the operator", "[gsc][ast][typing
     CHECK(res.diagnostics[0].loc.column == 16);
     CHECK_FALSE(res.HasErrors());
 }
+
+TEST_CASE("typing: constexpr(value) has the type of the value", "[gsc][ast][typing]") {
+    CheckTypingCases(
+        {
+            { "constexpr(1 + 2)", ADT_INTEGER, 0 },
+            { "constexpr(\"a\")", ADT_STRING, 0 },
+            { "constexpr(a)", ADT_ANY, 0 },
+        }
+    );
+}
+
+namespace {
+    // parse a function with a body and return the number of warnings and hints
+    struct DiagnosticCounts {
+        size_t warnings;
+        size_t hints;
+    };
+
+    DiagnosticCounts CountBodyDiagnostics(const std::string& stmts, const std::string& params = "p") {
+        AstParseResult res{ ParseOk("function test(" + params + ") {\n" + stmts + "\n}\n") };
+        DiagnosticCounts counts{};
+        for (const AstDiagnostic& diag : res.diagnostics) {
+            if (diag.level == AST_DIAG_WARNING) {
+                counts.warnings++;
+            } else if (diag.level == AST_DIAG_HINT) {
+                counts.hints++;
+            }
+        }
+        return counts;
+    }
+} // namespace
+
+TEST_CASE("typing: the condition of the statements should be an integer", "[gsc][ast][typing]") {
+    // the bool is an integer
+    for (const char* stmt : { "if (1) {}",
+                              "if (p == 1) {}",
+                              "if (p) {}",
+                              "if (isdefined(p)) {}",
+                              "while (p < 3) {}",
+                              "while (1) { break; }",
+                              "do { } while (p);",
+                              "for (i = 0; i < 3; i++) {}",
+                              "for (;;) { break; }",
+                              "if (constexpr(1 == 1)) {}" }) {
+        INFO("statement: " << stmt);
+        DiagnosticCounts counts{ CountBodyDiagnostics(stmt) };
+        CHECK(counts.warnings == 0);
+        CHECK(counts.hints == 0);
+    }
+}
+
+TEST_CASE("typing: the condition of the statements with another type is a warning", "[gsc][ast][typing]") {
+    for (const char* stmt : { "if (\"text\") {}",
+                              "if (undefined) {}",
+                              "if (1.5) {}",
+                              "if ((1, 2, 3)) {}",
+                              "while (\"text\") { break; }",
+                              "do { } while (undefined);",
+                              "for (i = 0; \"text\"; i++) { break; }",
+                              "if (constexpr(\"a\" + \"b\")) {}" }) {
+        INFO("statement: " << stmt);
+        DiagnosticCounts counts{ CountBodyDiagnostics(stmt) };
+        CHECK(counts.warnings == 1);
+    }
+}
+
+TEST_CASE("typing: the condition that can have another type is a hint", "[gsc][ast][typing]") {
+    DiagnosticCounts counts{ CountBodyDiagnostics("v = undefined;\nif (p) {\n    v = 1;\n}\nif (v) {}") };
+    CHECK(counts.warnings == 0);
+    CHECK(counts.hints == 1);
+
+    // narrowed by isdefined
+    counts = CountBodyDiagnostics("v = undefined;\nif (p) {\n    v = 1;\n}\nif (isdefined(v) && v) {}");
+    CHECK(counts.warnings == 0);
+    CHECK(counts.hints == 0);
+}

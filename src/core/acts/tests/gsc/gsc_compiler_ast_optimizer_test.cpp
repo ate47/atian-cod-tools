@@ -498,3 +498,320 @@ TEST_CASE("optimizer: the hashes aren't optimized without the vm", "[gsc][ast][o
     const AstAssign& set{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
     CHECK(set.value->Is<AstBinary>());
 }
+
+/*
+ * constexpr
+ */
+
+namespace {
+    const AstConstExpr& ConstExprAt(const AstParseResult& res, size_t index) {
+        return As<AstConstExpr>(res.prog->items[index]);
+    }
+
+    // value of the first assignment of a function
+    const AstExpr& FirstAssignedValue(const AstParseResult& res, size_t functionIndex) {
+        const AstFunction& func{ As<AstFunction>(res.prog->items[functionIndex]) };
+        const AstAssign& set{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
+        REQUIRE(set.value != nullptr);
+        return *set.value;
+    }
+} // namespace
+
+TEST_CASE("constexpr: the value is computed to a single constant", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk(
+        "#define A = 1 + 2;\n#define S = \"a\" + \"b\" + 1;\n#define F = 1.5 * 2;\n#define U = undefined ?? 5;\n"
+    ) };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(diags.empty());
+    CHECK(As<AstInteger>(ConstExprAt(res, 0).value).value == 3);
+    CHECK(As<AstString>(ConstExprAt(res, 1).value).value == "ab1");
+    CHECK(As<AstFloat>(ConstExprAt(res, 2).value).value == 3.0f);
+    CHECK(As<AstInteger>(ConstExprAt(res, 3).value).value == 5);
+}
+
+TEST_CASE("constexpr: the uses are replaced by the value", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define A = 5;\n#define B = A * 2;\nfunction test() {\n    x = B + A;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(diags.empty());
+    // B uses A
+    CHECK(As<AstInteger>(ConstExprAt(res, 1).value).value == 10);
+    // 10 + 5
+    const AstInteger& sum{ As<AstInteger>(FirstAssignedValue(res, 2)) };
+    CHECK(sum.value == 15);
+    CHECK(sum.loc.line == 4);
+}
+
+TEST_CASE("constexpr: a vector of constants is a constant", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define V = (1, 2, 1 + 2);\nfunction test() {\n    x = V;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(diags.empty());
+
+    const AstVector& def{ As<AstVector>(ConstExprAt(res, 0).value) };
+    CHECK(As<AstInteger>(def.z).value == 3);
+
+    // the use is a copy of the vector
+    const AstVector& use{ As<AstVector>(FirstAssignedValue(res, 1)) };
+    CHECK(&use != &def);
+    CHECK(As<AstInteger>(use.x).value == 1);
+    CHECK(As<AstInteger>(use.y).value == 2);
+    CHECK(As<AstInteger>(use.z).value == 3);
+    CHECK(use.loc.line == 3);
+}
+
+TEST_CASE("constexpr: a redefinition is used by the next uses only", "[gsc][ast][optimizer]") {
+    AstParseResult res{
+        ParseOk("#define A = 1;\nfunction f() {\n    x = A;\n}\n#define A = 2;\nfunction g() {\n    y = A;\n}\n")
+    };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(As<AstInteger>(FirstAssignedValue(res, 1)).value == 1);
+    CHECK(As<AstInteger>(FirstAssignedValue(res, 3)).value == 2);
+}
+
+TEST_CASE("constexpr: the value should be a constant", "[gsc][ast][optimizer]") {
+    for (const char* define :
+         { "#define F = func();", "#define C = [1, 2];", "#define B = unknown_name + 1;", "#define D = 1 + a;" }) {
+        INFO("define: " << define);
+        AstParseResult res{ ParseOk(std::string{ define } + "\nfunction test() {\n    x = F;\n}\n") };
+        std::vector<AstDiagnostic> diags{};
+        OptimizeGscAst(*res.prog, diags);
+        REQUIRE(CountDiagnostics(diags, AST_DIAG_ERROR) == 1);
+        CHECK(diags[0].loc.line == 1);
+    }
+}
+
+TEST_CASE("constexpr: the uses of a constexpr that isn't a constant aren't replaced", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define F = func();\nfunction test() {\n    x = F;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(FirstAssignedValue(res, 1).Is<AstIdentifier>());
+}
+
+TEST_CASE("constexpr: the left values aren't replaced", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define A = 1;\nfunction test() {\n    A = 2;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    const AstFunction& func{ As<AstFunction>(res.prog->items[1]) };
+    const AstAssign& set{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
+    CHECK(set.target->Is<AstIdentifier>());
+}
+
+TEST_CASE("constexpr: the hashes are computed with the vm", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define H = #\"a\" + \"b\";\nfunction test() {\n    x = H;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags, &HashTestVm());
+    CHECK(diags.empty());
+
+    const AstHashString& def{ As<AstHashString>(ConstExprAt(res, 0).value) };
+    CHECK(def.value == "ab");
+    CHECK(def.hash == hash::Hash64A("ab"));
+
+    const AstHashString& use{ As<AstHashString>(FirstAssignedValue(res, 1)) };
+    CHECK(use.value == "ab");
+    CHECK(use.hash == hash::Hash64A("ab"));
+}
+
+TEST_CASE("constexpr: the constexpr scope only optimizes the constexpr", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define A = 1 + 1;\nfunction test() {\n    x = 2 + 3;\n    y = A;\n}\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags, nullptr, AST_OPTIMIZE_CONSTEXPR);
+    CHECK(As<AstInteger>(ConstExprAt(res, 0).value).value == 2);
+
+    const AstFunction& func{ As<AstFunction>(res.prog->items[1]) };
+    const AstAssign& first{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[0]).expr) };
+    const AstAssign& second{ As<AstAssign>(As<AstExprStmt>(func.body->stmts[1]).expr) };
+    CHECK(first.value->Is<AstBinary>());
+    CHECK(second.value->Is<AstIdentifier>());
+}
+
+TEST_CASE("constexpr: the constexpr scope reports the values that aren't constants", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk("#define F = func();\n") };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags, nullptr, AST_OPTIMIZE_CONSTEXPR);
+    CHECK(CountDiagnostics(diags, AST_DIAG_ERROR) == 1);
+}
+
+/*
+ * String comparisons
+ */
+
+TEST_CASE("optimizer: the strings are compared", "[gsc][ast][optimizer]") {
+    CheckInt(R"("abc" == "abc")", 1);
+    CheckInt(R"("abc" === "abc")", 1);
+    CheckInt(R"("abc" != "abc")", 0);
+    CheckInt(R"("abc" !== "abc")", 0);
+    CheckInt(R"("abc" == "abd")", 0);
+    CheckInt(R"("abc" != "abd")", 1);
+    CheckInt(R"("abc" == "ab")", 0);
+    CheckInt(R"("a" + "bc" == "abc")", 1);
+}
+
+TEST_CASE("optimizer: the strings that only differ by the case aren't compared", "[gsc][ast][optimizer]") {
+    // the result depends on the case sensitivity of the VM
+    CheckNotOptimized(R"("abc" == "ABC")", AST_BINARY);
+    CheckNotOptimized(R"("abc" != "ABC")", AST_BINARY);
+    CheckNotOptimized(R"("abc" === "ABC")", AST_BINARY);
+}
+
+TEST_CASE("optimizer: the other comparisons with strings aren't optimized", "[gsc][ast][optimizer]") {
+    CheckNotOptimized(R"("abc" < "abd")", AST_BINARY);
+    CheckNotOptimized(R"("1" == 1)", AST_BINARY);
+    CheckNotOptimized(R"("abc" == a)", AST_BINARY);
+}
+
+TEST_CASE("constexpr: a comparison of strings is a constant", "[gsc][ast][optimizer]") {
+    AstParseResult res{
+        ParseOk("#constexpr TEST_CONSTEXPR = \"aaa\" + \"42\";\n#constexpr TEST_BOOL = \"aaa42\" == TEST_CONSTEXPR;\n")
+    };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(diags.empty());
+    CHECK(As<AstString>(ConstExprAt(res, 0).value).value == "aaa42");
+    CHECK(As<AstInteger>(ConstExprAt(res, 1).value).value == 1);
+}
+
+/*
+ * static assert
+ */
+
+namespace {
+    std::vector<AstDiagnostic> OptimizeSource(const std::string& source, AstOptimizeScope scope = AST_OPTIMIZE_ALL) {
+        AstParseResult res{ ParseOk(source) };
+        std::vector<AstDiagnostic> diags{};
+        OptimizeGscAst(*res.prog, diags, nullptr, scope);
+        return diags;
+    }
+} // namespace
+
+TEST_CASE("static assert: a true condition has no diagnostic", "[gsc][ast][optimizer]") {
+    for (const char* source : { "#static_assert(1);",
+                                "#static_assert(2 > 1);",
+                                "#static_assert(true);",
+                                "#static_assert(0.5);",
+                                "#static_assert(1 + 1 == 2, \"math\");",
+                                "#static_assert(\"a\" == \"a\");" }) {
+        INFO("source: " << source);
+        CHECK(OptimizeSource(source).empty());
+    }
+}
+
+TEST_CASE("static assert: the condition can use the constexpr", "[gsc][ast][optimizer]") {
+    std::vector<AstDiagnostic> diags{ OptimizeSource(
+        "#constexpr A = 2;\n#constexpr B = A * 3;\n#static_assert(B == 6);\n#static_assert(B == A * 3, \"same\");\n"
+    ) };
+    CHECK(diags.empty());
+}
+
+TEST_CASE("static assert: a false condition is an error", "[gsc][ast][optimizer]") {
+    for (const char* source : { "#static_assert(0);",
+                                "#static_assert(1 == 2);",
+                                "#static_assert(false);",
+                                "#static_assert(0.0);",
+                                "#static_assert(\"a\" == \"b\");" }) {
+        INFO("source: " << source);
+        std::vector<AstDiagnostic> diags{ OptimizeSource(source) };
+        REQUIRE(diags.size() == 1);
+        CHECK(diags[0].level == AST_DIAG_ERROR);
+        CHECK(diags[0].message == "Static assertion failed");
+        CHECK(diags[0].loc.line == 1);
+    }
+}
+
+TEST_CASE("static assert: the message is reported", "[gsc][ast][optimizer]") {
+    std::vector<AstDiagnostic> diags{
+        OptimizeSource("#constexpr A = 1;\n#static_assert(A == 2, \"A should be 2\");\n")
+    };
+    REQUIRE(diags.size() == 1);
+    CHECK(diags[0].level == AST_DIAG_ERROR);
+    CHECK(diags[0].message == "Static assertion failed: A should be 2");
+    CHECK(diags[0].loc.line == 2);
+}
+
+TEST_CASE("static assert: the condition should be a constant", "[gsc][ast][optimizer]") {
+    for (const char* source : { "#static_assert(func());",
+                                "#static_assert(a);",
+                                "#static_assert(later);\n#constexpr later = 1;",
+                                "#static_assert(\"text\");" }) {
+        INFO("source: " << source);
+        std::vector<AstDiagnostic> diags{ OptimizeSource(source) };
+        REQUIRE(diags.size() == 1);
+        CHECK(diags[0].level == AST_DIAG_ERROR);
+        CHECK(diags[0].message == "The condition of the static assert isn't a constant number");
+    }
+}
+
+TEST_CASE("static assert: the constexpr scope checks the static asserts", "[gsc][ast][optimizer]") {
+    std::vector<AstDiagnostic> diags{ OptimizeSource(
+        "#constexpr A = 1;\n#static_assert(A == 2);\nfunction test() {\n    x = A / 0;\n}\n",
+        AST_OPTIMIZE_CONSTEXPR
+    ) };
+    // only the static assert, the function isn't optimized (no warning for the division)
+    REQUIRE(diags.size() == 1);
+    CHECK(diags[0].level == AST_DIAG_ERROR);
+}
+
+/*
+ * constexpr(value)
+ */
+
+TEST_CASE("constexpr operator: the value is computed", "[gsc][ast][optimizer]") {
+    CheckInt("constexpr(1 + 2 * 3)", 7);
+    CheckInt("constexpr(\"a\" + \"b\" == \"ab\")", 1);
+    CheckString("constexpr(\"a\" + 1 + 2)", "a12");
+    CheckFloat("constexpr(1.5 * 2)", 3.0f);
+    CheckInt("constexpr(constexpr(1 + 1) + 1)", 3);
+
+    AstParseResult res{};
+    const AstExpr& vec{ OptimizedValue(res, "constexpr((1, 2, 1 + 2))") };
+    const AstVector& v{ As<AstVector>(vec) };
+    CHECK(As<AstInteger>(v.z).value == 3);
+}
+
+TEST_CASE("constexpr operator: the constexpr values are used", "[gsc][ast][optimizer]") {
+    AstParseResult res{ ParseOk(
+        "#constexpr DEFINED_STUFF = 2;\nfunction test() {\n    if (constexpr(DEFINED_STUFF == 2)) {\n        x = 1;\n  "
+        "  }\n}\n"
+    ) };
+    std::vector<AstDiagnostic> diags{};
+    OptimizeGscAst(*res.prog, diags);
+    CHECK(diags.empty());
+
+    // if (1) {}
+    const AstFunction& func{ As<AstFunction>(res.prog->items[1]) };
+    const AstIf& cond{ As<AstIf>(func.body->stmts[0]) };
+    CHECK(As<AstInteger>(cond.cond).value == 1);
+    // the constant is located at the operator
+    CHECK(cond.cond->loc.line == 3);
+    CHECK(cond.cond->loc.column == 8);
+}
+
+TEST_CASE("constexpr operator: the value should be a constant", "[gsc][ast][optimizer]") {
+    for (const char* expr : { "constexpr(func())", "constexpr(a)", "constexpr([1, 2])", "constexpr(1 + a)" }) {
+        INFO("expression: " << expr);
+        AstParseResult res{};
+        std::vector<AstDiagnostic> diags{};
+        ParseExpression(res, expr);
+        OptimizeGscAst(*res.prog, diags);
+        REQUIRE(CountDiagnostics(diags, AST_DIAG_ERROR) == 1);
+        CHECK(diags[0].message == "The value of constexpr() isn't a constant");
+    }
+}
+
+TEST_CASE("constexpr operator: the results can be collected", "[gsc][ast][optimizer]") {
+    AstParseResult res{
+        ParseOk("function test() {\n    a = constexpr(1 + 1);\n    b = constexpr(\"x\" + \"y\");\n}\n")
+    };
+    std::vector<AstDiagnostic> diags{};
+    std::vector<AstConstEvalResult> evaluations{};
+    OptimizeGscAst(*res.prog, diags, nullptr, AST_OPTIMIZE_ALL, &evaluations);
+
+    REQUIRE(evaluations.size() == 2);
+    CHECK(evaluations[0].loc.line == 2);
+    CHECK(evaluations[0].loc.column == 8);
+    CHECK(As<AstInteger>(evaluations[0].value).value == 2);
+    CHECK(evaluations[1].loc.line == 3);
+    CHECK(As<AstString>(evaluations[1].value).value == "xy");
+}

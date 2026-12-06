@@ -136,6 +136,9 @@ namespace tool::gsc::compiler {
                 case AST_BOOL:
                     out = expr->As<AstBool>()->value ? 1 : 0;
                     return true;
+                case AST_CONST_EVAL:
+                    // constexpr(value), replaced by the optimizer
+                    return EvalInt(expr->As<AstConstEval>()->value.get(), out, depth + 1);
                 case AST_UNARY: {
                     const AstUnary* un{ expr->As<AstUnary>() };
                     int64_t v;
@@ -606,6 +609,9 @@ namespace tool::gsc::compiler {
                     AddOp(fobj, expr, OPCODE_EvalArray);
                     return true;
                 }
+                case AST_CONST_EVAL:
+                    // replaced by the value by the optimizer, the value is used if it wasn't optimized
+                    return CompileExpr(expr->As<AstConstEval>()->value.get(), fobj, expressVal);
                 case AST_FUNCTION:
                     return CompileLambda(expr->As<AstFunction>(), fobj, expressVal);
                 case AST_ERROR_EXPR:
@@ -3197,6 +3203,9 @@ namespace tool::gsc::compiler {
                         break;
                     case AST_CONSTEXPR:
                         ok = CompileConstExpr(item->As<AstConstExpr>());
+                        break;
+                    case AST_STATIC_ASSERT:
+                        // checked by the optimizer (the errors stop the compilation)
                         break;
                     case AST_CLASS_DEF:
                         ok = CompileClass(item->As<AstClassDef>());

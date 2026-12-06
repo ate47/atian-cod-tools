@@ -68,6 +68,11 @@ namespace tool::gsc::ast {
     void AstConstExpr::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(value, visitor); }
     std::string AstConstExpr::ToString() const { return std::format("AstConstExpr({})", name); }
 
+    void AstStaticAssert::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(condition, visitor); }
+    std::string AstStaticAssert::ToString() const {
+        return message.empty() ? "AstStaticAssert" : std::format("AstStaticAssert({})", Quote(message));
+    }
+
     void AstClassDef::VisitChildren(AbstractAstNodeVisitor& visitor) {
         for (const AstClassVar& var : vars) {
             VisitNode(var.defaultValue, visitor);
@@ -221,7 +226,12 @@ namespace tool::gsc::ast {
     std::string AstIString::ToString() const { return std::format("AstIString({})", Quote(value)); }
 
     void AstHashString::VisitChildren(AbstractAstNodeVisitor& visitor) {}
-    std::string AstHashString::ToString() const { return std::format("AstHashString({}, {}, 0x{:x})", typeChar, Quote(value), hash); }
+    std::string AstHashString::ToString() const {
+        if (!hash) {
+            return std::format("AstHashString({}, {})", typeChar, Quote(value));
+        }
+        return std::format("AstHashString({}, {}, 0x{:x})", typeChar, Quote(value), hash);
+    }
 
     void AstAnimTree::VisitChildren(AbstractAstNodeVisitor& visitor) {}
     std::string AstAnimTree::ToString() const { return std::format("AstAnimTree(${})", name); }
@@ -359,6 +369,9 @@ namespace tool::gsc::ast {
         VisitNode(index, visitor);
     }
     std::string AstIndex::ToString() const { return "AstIndex"; }
+
+    void AstConstEval::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(value, visitor); }
+    std::string AstConstEval::ToString() const { return "AstConstEval"; }
 
     /*
      * Scopes

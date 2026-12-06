@@ -71,6 +71,125 @@ namespace tool::gsc::ast {
             return false;
         }
 
+        std::string Lower(std::string_view name) {
+            std::string res{ name };
+            for (char& c : res) {
+                c = (char)std::tolower((unsigned char)c);
+            }
+            return res;
+        }
+
+        // check if a node is a constant that can be copied: a literal, a vector of constants or a function reference
+        bool IsConstant(const AstExpr& expr) {
+            switch (expr.GetType()) {
+            case AST_INTEGER:
+            case AST_FLOAT:
+            case AST_BOOL:
+            case AST_UNDEFINED:
+            case AST_STRING:
+            case AST_ISTRING:
+            case AST_HASH_STRING:
+            case AST_ANIMTREE:
+            case AST_ANIM_REF:
+                return true;
+            case AST_VECTOR: {
+                const AstVector& vec{ *expr.As<AstVector>() };
+                return vec.x && vec.y && vec.z && IsConstant(*vec.x) && IsConstant(*vec.y) && IsConstant(*vec.z);
+            }
+            case AST_FUNCTION_REF:
+                return expr.As<AstFunctionRef>()->kind != FUNCREF_LVALUE;
+            default:
+                return false;
+            }
+        }
+
+        // copy a constant (see IsConstant), the copy is located at loc
+        ExprPtr CloneConstant(const AstExpr& expr, const Location& loc) {
+            ExprPtr res{};
+            switch (expr.GetType()) {
+            case AST_INTEGER: {
+                std::unique_ptr<AstInteger> node{ std::make_unique<AstInteger>() };
+                node->value = expr.As<AstInteger>()->value;
+                res = std::move(node);
+                break;
+            }
+            case AST_FLOAT: {
+                std::unique_ptr<AstFloat> node{ std::make_unique<AstFloat>() };
+                node->value = expr.As<AstFloat>()->value;
+                res = std::move(node);
+                break;
+            }
+            case AST_BOOL: {
+                std::unique_ptr<AstBool> node{ std::make_unique<AstBool>() };
+                node->value = expr.As<AstBool>()->value;
+                res = std::move(node);
+                break;
+            }
+            case AST_UNDEFINED:
+                res = std::make_unique<AstUndefined>();
+                break;
+            case AST_STRING: {
+                std::unique_ptr<AstString> node{ std::make_unique<AstString>() };
+                node->value = expr.As<AstString>()->value;
+                res = std::move(node);
+                break;
+            }
+            case AST_ISTRING: {
+                std::unique_ptr<AstIString> node{ std::make_unique<AstIString>() };
+                node->value = expr.As<AstIString>()->value;
+                res = std::move(node);
+                break;
+            }
+            case AST_HASH_STRING: {
+                const AstHashString& from{ *expr.As<AstHashString>() };
+                std::unique_ptr<AstHashString> node{ std::make_unique<AstHashString>() };
+                node->typeChar = from.typeChar;
+                node->value = from.value;
+                node->hash = from.hash;
+                res = std::move(node);
+                break;
+            }
+            case AST_ANIMTREE: {
+                std::unique_ptr<AstAnimTree> node{ std::make_unique<AstAnimTree>() };
+                node->name = expr.As<AstAnimTree>()->name;
+                res = std::move(node);
+                break;
+            }
+            case AST_ANIM_REF: {
+                const AstAnimRef& from{ *expr.As<AstAnimRef>() };
+                std::unique_ptr<AstAnimRef> node{ std::make_unique<AstAnimRef>() };
+                node->tree = from.tree;
+                node->anim = from.anim;
+                res = std::move(node);
+                break;
+            }
+            case AST_VECTOR: {
+                const AstVector& from{ *expr.As<AstVector>() };
+                std::unique_ptr<AstVector> node{ std::make_unique<AstVector>() };
+                node->x = CloneConstant(*from.x, loc);
+                node->y = CloneConstant(*from.y, loc);
+                node->z = CloneConstant(*from.z, loc);
+                res = std::move(node);
+                break;
+            }
+            case AST_FUNCTION_REF: {
+                const AstFunctionRef& from{ *expr.As<AstFunctionRef>() };
+                std::unique_ptr<AstFunctionRef> node{ std::make_unique<AstFunctionRef>() };
+                node->kind = from.kind;
+                node->nsp = from.nsp;
+                node->path = from.path;
+                node->name = from.name;
+                res = std::move(node);
+                break;
+            }
+            default:
+                return nullptr;
+            }
+            res->loc = loc;
+            res->SetTypes(expr.types);
+            return res;
+        }
+
         ExprPtr MakeInt(int64_t value) {
             std::unique_ptr<AstInteger> node{ std::make_unique<AstInteger>() };
             node->value = value;
@@ -209,7 +328,35 @@ namespace tool::gsc::ast {
         }
 
         // fold an operation between 2 constants
+        // compare 2 strings ignoring the case
+        bool EqualsIgnoreCase(const std::string& a, const std::string& b) {
+            if (a.size() != b.size()) {
+                return false;
+            }
+            for (size_t i = 0; i < a.size(); i++) {
+                if (std::tolower((unsigned char)a[i]) != std::tolower((unsigned char)b[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         ExprPtr FoldBinaryConsts(AstBinaryOp op, const ConstValue& a, const ConstValue& b) {
+            if (a.kind == ConstValue::STRING && b.kind == ConstValue::STRING &&
+                (op == BINOP_EQ || op == BINOP_NE || op == BINOP_SUPER_EQ || op == BINOP_SUPER_NE)) {
+                bool equals;
+                if (a.stringValue == b.stringValue) {
+                    equals = true;
+                } else if (EqualsIgnoreCase(a.stringValue, b.stringValue)) {
+                    // the result depends on the case sensitivity of the VM
+                    return nullptr;
+                } else {
+                    equals = false;
+                }
+                bool negate{ op == BINOP_NE || op == BINOP_SUPER_NE };
+                return MakeBool(equals != negate);
+            }
+
             if (op == BINOP_ADD && (a.kind == ConstValue::STRING || b.kind == ConstValue::STRING)) {
                 std::string left;
                 std::string right;
@@ -285,6 +432,12 @@ namespace tool::gsc::ast {
             std::vector<AstDiagnostic>& m_diagnostics;
             // info of the VM, null to ignore the hashes
             tool::gsc::opcode::VmInfo* m_vmInfo;
+            // symbols of the script, used to find the constexpr
+            const AstScope* m_progScope;
+            // values of the constexpr(value), can be null
+            std::vector<AstConstEvalResult>* m_evaluations;
+            // current value of the constexpr already optimized
+            std::unordered_map<const AstSymbol*, const AstExpr*> m_constants{};
             size_t m_folded{};
             // slot of the expression currently visited, only valid if it contains the visited node
             ExprPtr* m_slot{};
@@ -292,8 +445,11 @@ namespace tool::gsc::ast {
           public:
             using AbstractAstNodeVisitor::Visit;
 
-            AstOptimizer(std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo)
-                : m_diagnostics(diagnostics), m_vmInfo(vmInfo) {}
+            AstOptimizer(
+                std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo, const AstScope* progScope,
+                std::vector<AstConstEvalResult>* evaluations
+            )
+                : m_diagnostics(diagnostics), m_vmInfo(vmInfo), m_progScope(progScope), m_evaluations(evaluations) {}
 
             size_t GetFoldedCount() const { return m_folded; }
 
@@ -303,6 +459,10 @@ namespace tool::gsc::ast {
 
             void Warning(const Location& loc, const std::string& message) {
                 m_diagnostics.emplace_back(AST_DIAG_WARNING, loc, message);
+            }
+
+            void Error(const Location& loc, const std::string& message) {
+                m_diagnostics.emplace_back(AST_DIAG_ERROR, loc, message);
             }
 
             // report the operations that can't work with a constant right operand (a / 0, a << 64, ...)
@@ -639,7 +799,107 @@ namespace tool::gsc::ast {
                 Descend(node.body.get());
             }
 
-            void Visit(AstConstExpr& node) override { Optimize(node.value); }
+            // constexpr(value): the value is computed and the operator is replaced by it
+            void Visit(AstConstEval& node) override {
+                ExprPtr* slot{ TakeSlot(node) };
+                Optimize(node.value);
+                if (!node.value) {
+                    return; // syntax error
+                }
+
+                if (!IsConstant(*node.value)) {
+                    Error(
+                        node.value->loc.line ? node.value->loc : node.loc,
+                        "The value of constexpr() isn't a constant"
+                    );
+                    return;
+                }
+
+                if (m_evaluations) {
+                    m_evaluations->push_back({ node.loc, CloneConstant(*node.value, node.loc) });
+                }
+                if (slot) {
+                    Replace(slot, CloneConstant(*node.value, node.loc)); // the operator is destroyed
+                }
+            }
+
+            // replace the uses of a constexpr by a copy of its value
+            void Visit(AstIdentifier& node) override {
+                ExprPtr* slot{ TakeSlot(node) };
+                if (!slot || !node.symbol || node.symbol->kind != SYM_CONSTEXPR) {
+                    return;
+                }
+                std::unordered_map<const AstSymbol*, const AstExpr*>::const_iterator it{
+                    m_constants.find(node.symbol)
+                };
+                if (it == m_constants.end()) {
+                    return;
+                }
+                ExprPtr copy{ CloneConstant(*it->second, node.loc) };
+                if (copy) {
+                    Replace(slot, std::move(copy)); // the identifier is destroyed
+                }
+            }
+
+            // the condition of a static assert should be a constant true number
+            void Visit(AstStaticAssert& node) override {
+                Optimize(node.condition);
+                if (!node.condition) {
+                    return; // syntax error
+                }
+
+                bool known{};
+                bool value{};
+                if (const AstInteger* num = node.condition->As<AstInteger>()) {
+                    known = true;
+                    value = num->value != 0;
+                } else if (const AstBool* boolean = node.condition->As<AstBool>()) {
+                    known = true;
+                    value = boolean->value;
+                } else if (const AstFloat* num = node.condition->As<AstFloat>()) {
+                    known = true;
+                    value = num->value != 0;
+                }
+
+                if (!known) {
+                    Error(
+                        node.condition->loc.line ? node.condition->loc : node.loc,
+                        "The condition of the static assert isn't a constant number"
+                    );
+                } else if (!value) {
+                    Error(
+                        node.loc,
+                        node.message.empty() ? std::string{ "Static assertion failed" }
+                                             : std::format("Static assertion failed: {}", node.message)
+                    );
+                }
+            }
+
+            // the value of a constexpr should be a constant after the optimization
+            void Visit(AstConstExpr& node) override {
+                Optimize(node.value);
+                if (!node.value) {
+                    return; // syntax error
+                }
+
+                const AstSymbol* symbol{ m_progScope ? m_progScope->Find(Lower(node.name)) : nullptr };
+
+                if (!IsConstant(*node.value)) {
+                    Error(
+                        node.value->loc.line ? node.value->loc : node.loc,
+                        std::format("The value of the constexpr '{}' isn't a constant", node.name)
+                    );
+                    if (symbol) {
+                        m_constants.erase(symbol);
+                    }
+                    return;
+                }
+
+                if (symbol) {
+                    // the next uses of the name use this value
+                    m_constants[symbol] = node.value.get();
+                }
+            }
 
             void Visit(AstClassDef& node) override {
                 for (AstClassVar& var : node.vars) {
@@ -652,12 +912,33 @@ namespace tool::gsc::ast {
         };
     } // namespace
 
-    size_t OptimizeGscAst(AstProg& prog, std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo) {
+    bool IsAstConstant(const AstExpr& expr) { return IsConstant(expr); }
+
+    size_t OptimizeGscAst(
+        AstProg& prog, std::vector<AstDiagnostic>& diagnostics, tool::gsc::opcode::VmInfo* vmInfo,
+        AstOptimizeScope scope, std::vector<AstConstEvalResult>* evaluations
+    ) {
+        AstOptimizer optimizer{ diagnostics, vmInfo, prog.scope.get(), evaluations };
+
+        if (scope == AST_OPTIMIZE_CONSTEXPR) {
+            // only the values of the constexpr, in the order of the script
+            for (NodePtr& item : prog.items) {
+                if (!item->Is<AstConstExpr>() && !item->Is<AstStaticAssert>()) {
+                    continue;
+                }
+                if (vmInfo) {
+                    AstHashComputer hashComputer{ *vmInfo, diagnostics };
+                    item->Visit(hashComputer);
+                }
+                item->Visit(optimizer);
+            }
+            return optimizer.GetFoldedCount();
+        }
+
         if (vmInfo) {
             AstHashComputer hashComputer{ *vmInfo, diagnostics };
             prog.VisitChildren(hashComputer);
         }
-        AstOptimizer optimizer{ diagnostics, vmInfo };
         prog.VisitChildren(optimizer);
         return optimizer.GetFoldedCount();
     }

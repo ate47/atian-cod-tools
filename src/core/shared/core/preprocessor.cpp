@@ -430,6 +430,16 @@ namespace core::preprocessor {
                         }
 
                         std::filesystem::path insertPath{ cwd / filename };
+                        std::error_code existsError{};
+                        if (!std::filesystem::exists(insertPath, existsError)) {
+                            for (const std::filesystem::path& dir : insertSearchPaths) {
+                                std::filesystem::path candidate{ dir / filename };
+                                if (std::filesystem::exists(candidate, existsError)) {
+                                    insertPath = std::move(candidate);
+                                    break;
+                                }
+                            }
+                        }
 
                         if (!utils::ReadFile(insertPath, insertData)) {
                             errorHandler(
@@ -465,6 +475,10 @@ namespace core::preprocessor {
                             }
                             str.replace(str.begin() + lineStart, str.begin() + next, insertData);
                             next = lineStart + insertData.size();
+
+                            // the inserted text is kept (the line mustn't be blanked like the other directives)
+                            lineStart = next + 1;
+                            continue;
                         }
                     }
                 } else if (!line.starts_with("#region") && !line.starts_with("#endregion")) {

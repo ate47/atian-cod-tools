@@ -448,6 +448,10 @@ namespace tool::gsc::compiler {
         }
 
         core::preprocessor::PreProcessorOption& popt = config.processorOpt;
+        for (const std::filesystem::path& file : files) {
+            // the #insert are relative to the working directory or to the directory of the file
+            popt.insertSearchPaths.push_back(std::filesystem::absolute(file).parent_path());
+        }
         popt.AddDefine("_SUPPORTS_GCSC");
         if (config.detourType) {
             popt.AddDefine("_SUPPORTS_DETOURS");

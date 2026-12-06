@@ -738,10 +738,12 @@ namespace tool::gsc::ast {
                 node.SetTypes(ApplyBinary(node.op, left, right, node.opLoc));
             }
 
-            void Visit(AstTernary& node) override {
-                AstTypeSet cond{ Eval(node.cond.get()) };
-
-                // the condition should be an integer
+            // check that the condition is an integer (a bool), a warning is reported if all its types are invalid and a
+            // hint if only some of them are (a variable that can be undefined)
+            void CheckCondition(const AstTypeSet& cond, const AstExpr* condNode, std::string_view what) {
+                if (!condNode) {
+                    return;
+                }
                 bool valid{};
                 bool invalid{};
                 cond.ForEach([&](AstDataType type) {
@@ -751,24 +753,27 @@ namespace tool::gsc::ast {
                         invalid = true;
                     }
                 });
-                if (invalid && node.cond) {
-                    if (valid) {
-                        Report(
-                            AST_DIAG_HINT,
-                            node.cond->loc,
-                            std::format("The condition of a ternary can fail, it can be {}", cond.ToString())
-                        );
-                    } else {
-                        Report(
-                            AST_DIAG_WARNING,
-                            node.cond->loc,
-                            std::format(
-                                "The condition of a ternary should be an integer, but it is {}",
-                                cond.ToString()
-                            )
-                        );
-                    }
+                if (!invalid) {
+                    return;
                 }
+                if (valid) {
+                    Report(
+                        AST_DIAG_HINT,
+                        condNode->loc,
+                        std::format("The condition of {} can fail, it can be {}", what, cond.ToString())
+                    );
+                } else {
+                    Report(
+                        AST_DIAG_WARNING,
+                        condNode->loc,
+                        std::format("The condition of {} should be an integer, but it is {}", what, cond.ToString())
+                    );
+                }
+            }
+
+            void Visit(AstTernary& node) override {
+                AstTypeSet cond{ Eval(node.cond.get()) };
+                CheckCondition(cond, node.cond.get(), "a ternary");
 
                 TypeEnv whenTrue{ node.cond ? Narrow(m_env, *node.cond, true) : m_env };
                 TypeEnv whenFalse{ node.cond ? Narrow(m_env, *node.cond, false) : m_env };
@@ -848,6 +853,9 @@ namespace tool::gsc::ast {
                 node.SetTypes(AstTypeSet::Any());
             }
 
+            // constexpr(value) has the type of the value
+            void Visit(AstConstEval& node) override { node.SetTypes(Eval(node.value.get())); }
+
             void Visit(AstErrorExpr& node) override { node.SetTypes(AstTypeSet::Any()); }
 
             // function declaration or lambda, the lambdas don't capture the variables of the parent function
@@ -910,7 +918,7 @@ namespace tool::gsc::ast {
             void Visit(AstExprStmt& node) override { Eval(node.expr.get()); }
 
             void Visit(AstIf& node) override {
-                Eval(node.cond.get());
+                CheckCondition(Eval(node.cond.get()), node.cond.get(), "an if");
                 TypeEnv whenTrue{ node.cond ? Narrow(m_env, *node.cond, true) : m_env };
                 TypeEnv whenFalse{ node.cond ? Narrow(m_env, *node.cond, false) : m_env };
 
@@ -963,7 +971,7 @@ namespace tool::gsc::ast {
                 TypeEnv entry{ m_env };
                 TypeEnv exit{};
                 std::function<TypeEnv()> iteration = [&]() -> TypeEnv {
-                    Eval(node.cond.get());
+                    CheckCondition(Eval(node.cond.get()), node.cond.get(), "a while");
                     TypeEnv whenTrue{ node.cond ? Narrow(m_env, *node.cond, true) : m_env };
                     exit = node.cond ? Narrow(m_env, *node.cond, false) : DeadEnv();
                     m_env = whenTrue;
@@ -985,7 +993,7 @@ namespace tool::gsc::ast {
                     m_jumps.push_back({ true });
                     Exec(node.body.get());
                     m_env = PopLoopContext(exit);
-                    Eval(node.cond.get());
+                    CheckCondition(Eval(node.cond.get()), node.cond.get(), "a do while");
                     TypeEnv whenTrue{ node.cond ? Narrow(m_env, *node.cond, true) : m_env };
                     exit = Join(node.cond ? Narrow(m_env, *node.cond, false) : DeadEnv(), exit);
                     return whenTrue;
@@ -1004,7 +1012,7 @@ namespace tool::gsc::ast {
                     TypeEnv whenTrue{ m_env };
                     exit = DeadEnv();
                     if (node.cond) {
-                        Eval(node.cond.get());
+                        CheckCondition(Eval(node.cond.get()), node.cond.get(), "a for");
                         whenTrue = Narrow(m_env, *node.cond, true);
                         exit = Narrow(m_env, *node.cond, false);
                     }
@@ -1130,6 +1138,11 @@ namespace tool::gsc::ast {
             /*
              * Top level
              */
+
+            void Visit(AstStaticAssert& node) override {
+                m_env = TypeEnv{};
+                Eval(node.condition.get());
+            }
 
             void Visit(AstConstExpr& node) override {
                 m_env = TypeEnv{};

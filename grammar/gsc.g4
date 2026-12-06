@@ -7,7 +7,7 @@ prog: (
 		// function blocks
 		| function 
 		// object info
-		| include | precache | using_animtree | namespace | filenamespace | constexpr 
+		| include | precache | using_animtree | namespace | filenamespace | constexpr | static_assert
 		// class definitions (bo3 and later)
 		| class_def
 	)* EOF;
@@ -18,6 +18,7 @@ precache: '#precache' '(' STRING ',' STRING ')' ';';
 namespace: '#namespace' IDENTIFIER ';';
 filenamespace: '#file' (IDENTIFIER | PATH) ';';
 constexpr: ('#constexpr' | '#define') IDENTIFIER '=' expression ';';
+static_assert: '#static_assert' '(' expression (',' STRING )? ')' ';';
 
 class_def: 'class' IDENTIFIER (':' IDENTIFIER (',' IDENTIFIER)* )? '{' (class_var | function)* '}';
 class_var: ('var' IDENTIFIER ('=' expression)? ';');
@@ -154,6 +155,7 @@ const_expr:
 	| struct_def 
 	| function
 	| const_expr_static
+	| constexpr_expr
 	| UNDEFINED_VALUE
 	| function_ref
 	| anim_ref
@@ -171,6 +173,8 @@ const_expr_static:
 	| SCR_HASH
 	| ANIMTREE_IDENTIFIER
 	;
+
+constexpr_expr: 'constexpr' '(' expression ')';
 
 function_ref:
 	'&' (IDENTIFIER '::')? IDENTIFIER

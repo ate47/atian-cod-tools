@@ -33,6 +33,8 @@ public:
 
     virtual std::any visitConstexpr(gscParser::ConstexprContext *context) = 0;
 
+    virtual std::any visitStatic_assert(gscParser::Static_assertContext *context) = 0;
+
     virtual std::any visitClass_def(gscParser::Class_defContext *context) = 0;
 
     virtual std::any visitClass_var(gscParser::Class_varContext *context) = 0;
@@ -124,6 +126,8 @@ public:
     virtual std::any visitConst_expr(gscParser::Const_exprContext *context) = 0;
 
     virtual std::any visitConst_expr_static(gscParser::Const_expr_staticContext *context) = 0;
+
+    virtual std::any visitConstexpr_expr(gscParser::Constexpr_exprContext *context) = 0;
 
     virtual std::any visitFunction_ref(gscParser::Function_refContext *context) = 0;
 

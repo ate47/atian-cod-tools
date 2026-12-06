@@ -70,6 +70,7 @@ namespace tool::gsc::ast {
     class AstCall;
     class AstMember;
     class AstIndex;
+    class AstConstEval;
     class AstBlock;
     class AstDevBlock;
     class AstIf;
@@ -91,6 +92,7 @@ namespace tool::gsc::ast {
     class AstNamespace;
     class AstFileNamespace;
     class AstConstExpr;
+    class AstStaticAssert;
     class AstClassDef;
     class AstErrorExpr;
     class AstErrorStatement;
@@ -128,6 +130,7 @@ namespace tool::gsc::ast {
         virtual void Visit(AstCall& node) { Visit((AstNode&)node); }
         virtual void Visit(AstMember& node) { Visit((AstNode&)node); }
         virtual void Visit(AstIndex& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstConstEval& node) { Visit((AstNode&)node); }
         virtual void Visit(AstBlock& node) { Visit((AstNode&)node); }
         virtual void Visit(AstDevBlock& node) { Visit((AstNode&)node); }
         virtual void Visit(AstIf& node) { Visit((AstNode&)node); }
@@ -149,6 +152,7 @@ namespace tool::gsc::ast {
         virtual void Visit(AstNamespace& node) { Visit((AstNode&)node); }
         virtual void Visit(AstFileNamespace& node) { Visit((AstNode&)node); }
         virtual void Visit(AstConstExpr& node) { Visit((AstNode&)node); }
+        virtual void Visit(AstStaticAssert& node) { Visit((AstNode&)node); }
         virtual void Visit(AstClassDef& node) { Visit((AstNode&)node); }
         virtual void Visit(AstErrorExpr& node) { Visit((AstNode&)node); }
         virtual void Visit(AstErrorStatement& node) { Visit((AstNode&)node); }
@@ -174,6 +178,7 @@ namespace tool::gsc::ast {
         AST_NAMESPACE,
         AST_FILE_NAMESPACE,
         AST_CONSTEXPR,
+        AST_STATIC_ASSERT,
         AST_CLASS_DEF,
         AST_FUNCTION,
         // statements
@@ -215,6 +220,7 @@ namespace tool::gsc::ast {
         AST_CALL,
         AST_MEMBER,
         AST_INDEX,
+        AST_CONST_EVAL,
         // syntax errors
         AST_ERROR_EXPR,
         AST_ERROR_STMT,
@@ -947,6 +953,19 @@ namespace tool::gsc::ast {
         AstIndex() : AstExpr(TYPE) {}
     };
 
+    /*
+     * constexpr(value)
+     * The value is computed at compile time, it should be a constant after the optimization (the optimizer replaces
+     * the operator by the constant and reports an error if it can't).
+     */
+    class AstConstEval : public AstExpr {
+      public:
+        static constexpr AstType TYPE = AST_CONST_EVAL;
+        AST_NODE_METHODS
+        ExprPtr value;
+        AstConstEval() : AstExpr(TYPE) {}
+    };
+
     // expression with a syntax error (the error is reported by the parser)
     class AstErrorExpr : public AstExpr {
       public:
@@ -1214,8 +1233,25 @@ namespace tool::gsc::ast {
         static constexpr AstType TYPE = AST_CONSTEXPR;
         AST_NODE_METHODS
         std::string name;
+        Location nameLoc{};
         ExprPtr value;
         AstConstExpr() : AstNode(TYPE) {}
+    };
+
+    /*
+     * #static_assert(condition, "message");
+     * The condition is checked at compile time, it should be a constant number (the optimizer reports an error if the
+     * condition is false or if it isn't a constant).
+     */
+    class AstStaticAssert : public AstNode {
+      public:
+        static constexpr AstType TYPE = AST_STATIC_ASSERT;
+        AST_NODE_METHODS
+        ExprPtr condition;
+        // message reported if the condition is false, empty if none
+        std::string message;
+        Location messageLoc{};
+        AstStaticAssert() : AstNode(TYPE) {}
     };
 
     struct AstClassVar {

@@ -66,15 +66,49 @@ namespace tool::gsc::ast {
             if (!tree) {
                 return {};
             }
-            if (tree->getTreeType() == ParseTreeType::TERMINAL) {
-                const antlr4::Token* sym{ static_cast<TerminalNode*>(tree)->getSymbol() };
-                return TokenLocation(sym, sym);
+            Location loc{};
+            // the error nodes (token of a syntax error) are terminals with the type ERROR
+            TerminalNode* terminal{ tree->getTreeType() == ParseTreeType::TERMINAL ||
+                                            tree->getTreeType() == ParseTreeType::ERROR
+                                        ? dynamic_cast<TerminalNode*>(tree)
+                                        : nullptr };
+            if (terminal) {
+                const antlr4::Token* sym{ terminal->getSymbol() };
+                loc = TokenLocation(sym, sym);
+            } else {
+                antlr4::ParserRuleContext* ctx{ dynamic_cast<antlr4::ParserRuleContext*>(tree) };
+                if (ctx) {
+                    loc = TokenLocation(ctx->getStart(), ctx->getStop());
+                }
             }
-            antlr4::ParserRuleContext* ctx{ dynamic_cast<antlr4::ParserRuleContext*>(tree) };
-            if (ctx) {
-                return TokenLocation(ctx->getStart(), ctx->getStop());
+
+            if (!loc.line) {
+                // no token (rule with a syntax error), use the children
+                Location first{};
+                Location last{};
+                for (PT* child : tree->children) {
+                    Location childLoc{ LocOf(child) };
+                    if (!childLoc.line) {
+                        continue;
+                    }
+                    if (!first.line) {
+                        first = childLoc;
+                    }
+                    last = childLoc;
+                }
+                if (first.line) {
+                    loc = first;
+                    loc.endLine = last.endLine;
+                    loc.endColumn = last.endColumn;
+                }
             }
-            return {};
+
+            // the end can't be before the start (empty rule after a syntax error)
+            if (loc.line && std::tie(loc.endLine, loc.endColumn) < std::tie(loc.line, loc.column)) {
+                loc.endLine = loc.line;
+                loc.endColumn = loc.column;
+            }
+            return loc;
         }
 
         bool IsRule(PT* tree, size_t ruleIndex) {
@@ -248,7 +282,10 @@ namespace tool::gsc::ast {
                 case gscParser::INTEGER8:
                 case gscParser::INTEGER2: {
                     std::unique_ptr<AstInteger> node{ Make<AstInteger>(term) };
-                    node->value = ParseInteger(term->getSymbol()->getType(), text);
+                    if (!ParseInteger(term->getSymbol()->getType(), text, node->value)) {
+                        Error(term, std::format("Integer too large: {}", text));
+                        return nullptr;
+                    }
                     return node;
                 }
                 case gscParser::STRING: {
@@ -305,25 +342,45 @@ namespace tool::gsc::ast {
                 return nullptr;
             }
 
-            static int64_t ParseInteger(size_t tokenType, const std::string& text) {
+            /*
+             * Parse an integer token (the negative numbers are tokens).
+             * The decimal numbers should fit in a signed 64 bits integer, the numbers in the other bases are bit
+             * patterns and can use all the 64 bits (0xFFFFFFFFFFFFFFFF = -1).
+             * @return false if the number is too large
+             */
+            static bool ParseInteger(size_t tokenType, const std::string& text, int64_t& out) {
                 bool neg{ !text.empty() && text[0] == '-' };
                 const char* digits{ text.c_str() + (neg ? 1 : 0) };
-                int64_t val{};
+                const char* start{ digits };
+                int base{ 10 };
                 switch (tokenType) {
                 case gscParser::INTEGER16:
-                    val = std::strtoll(digits + 2, nullptr, 16);
+                    start = digits + 2;
+                    base = 16;
                     break;
                 case gscParser::INTEGER8:
-                    val = std::strtoll(digits + 1, nullptr, 8);
+                    start = digits + 1;
+                    base = 8;
                     break;
                 case gscParser::INTEGER2:
-                    val = std::strtoll(digits + 2, nullptr, 2);
+                    start = digits + 2;
+                    base = 2;
                     break;
                 default:
-                    val = std::strtoll(digits, nullptr, 10);
                     break;
                 }
-                return neg ? -val : val;
+
+                errno = 0;
+                uint64_t val{ std::strtoull(start, nullptr, base) };
+                if (errno == ERANGE) {
+                    return false;
+                }
+                // the smallest integer can only be written with its sign
+                if (base == 10 && val > (uint64_t)INT64_MAX + (neg ? 1 : 0)) {
+                    return false;
+                }
+                out = (int64_t)(neg ? (0 - val) : val);
+                return true;
             }
 
             bool BuildExprList(PT* list, std::vector<ExprPtr>& out) {
@@ -670,6 +727,15 @@ namespace tool::gsc::ast {
                 case gscParser::RuleExpression15:
                     // '(' expression ')'
                     return BuildExpr(Child(tree, 1));
+                case gscParser::RuleConstexpr_expr: {
+                    // 'constexpr' '(' expression ')'
+                    std::unique_ptr<AstConstEval> node{ Make<AstConstEval>(tree) };
+                    node->value = BuildExpr(Child(tree, 2));
+                    if (!node->value) {
+                        return nullptr;
+                    }
+                    return node;
+                }
                 case gscParser::RuleIs_expression: {
                     std::unique_ptr<AstIs> node{ Make<AstIs>(tree) };
                     node->value = BuildExpr(Child(tree, 0));
@@ -1345,7 +1411,23 @@ namespace tool::gsc::ast {
                     case gscParser::RuleConstexpr: {
                         std::unique_ptr<AstConstExpr> node{ Make<AstConstExpr>(es) };
                         node->name = Child(es, 1)->getText();
+                        node->nameLoc = LocOf(Child(es, 1));
                         node->value = BuildExpr(Child(es, 3));
+                        prog->items.emplace_back(std::move(node));
+                        break;
+                    }
+                    case gscParser::RuleStatic_assert: {
+                        // '#static_assert' '(' expression (',' STRING)? ')' ';'
+                        std::unique_ptr<AstStaticAssert> node{ Make<AstStaticAssert>(es) };
+                        node->condition = BuildExpr(Child(es, 2));
+                        if (!node->condition) {
+                            prog->items.emplace_back(MakeErrorStmt(es, "Invalid static assert"));
+                            break;
+                        }
+                        if (es->children.size() > 5) {
+                            node->message = UnescapeString(Child(es, 4)->getText(), 0);
+                            node->messageLoc = LocOf(Child(es, 4));
+                        }
                         prog->items.emplace_back(std::move(node));
                         break;
                     }

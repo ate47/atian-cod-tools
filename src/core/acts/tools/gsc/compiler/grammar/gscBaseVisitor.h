@@ -43,6 +43,10 @@ public:
     return visitChildren(ctx);
   }
 
+  virtual std::any visitStatic_assert(gscParser::Static_assertContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
   virtual std::any visitClass_def(gscParser::Class_defContext *ctx) override {
     return visitChildren(ctx);
   }
@@ -224,6 +228,10 @@ public:
   }
 
   virtual std::any visitConst_expr_static(gscParser::Const_expr_staticContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitConstexpr_expr(gscParser::Constexpr_exprContext *ctx) override {
     return visitChildren(ctx);
   }
 

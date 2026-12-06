@@ -131,6 +131,9 @@ namespace tool::gsc::compiler {
             switch (rule->getRuleIndex()) {
             case gscParser::RuleExpression15:
                 return FloatNumberNodeValue(rule->children[1], error);
+            case gscParser::RuleConstexpr_expr:
+                // constexpr(value)
+                return FloatNumberNodeValue(rule->children[2], error);
             case gscParser::RuleExpression:
             case gscParser::RuleExpression0:
             case gscParser::RuleExpression1:
@@ -220,6 +223,9 @@ namespace tool::gsc::compiler {
             switch (rule->getRuleIndex()) {
             case gscParser::RuleExpression15:
                 return NumberNodeValue(rule->children[1], error, extracted);
+            case gscParser::RuleConstexpr_expr:
+                // constexpr(value)
+                return NumberNodeValue(rule->children[2], error, extracted);
             case gscParser::RuleExpression:
             case gscParser::RuleExpression0:
             case gscParser::RuleExpression1:

@@ -436,6 +436,16 @@ TEST_CASE("AstHashString: #name is a script hash", "[gsc][ast][nodes]") {
     CHECK(same.value == "my_name");
 }
 
+TEST_CASE("AstHashString: the hash is only in the description if it is computed", "[gsc][ast][nodes]") {
+    AstHashString node{};
+    node.typeChar = 'x';
+    node.value = "abc";
+    CHECK(node.ToString() == "AstHashString(x, \"abc\")");
+
+    node.hash = 0xabc;
+    CHECK(node.ToString() == "AstHashString(x, \"abc\", 0xabc)");
+}
+
 TEST_CASE("AstHashString: an unknown type is an error", "[gsc][ast][nodes]") {
     AstParseResult res{ ParseGscAst("function f() {\n    a = #unknown_type\"str\";\n}\n") };
     CHECK(res.HasErrors());
@@ -822,4 +832,42 @@ TEST_CASE("Location: operator< orders by start then by end", "[gsc][ast]") {
     CHECK(a < laterLine);
     CHECK_FALSE(laterLine < a);
     CHECK_FALSE(a < a);
+}
+
+TEST_CASE("AstStaticAssert", "[gsc][ast][nodes]") {
+    AstParseResult res{ ParseOk("#static_assert(1 == 1);\n#static_assert(2 > 1, \"a message\");\n") };
+    REQUIRE(res.prog->items.size() == 2);
+
+    const AstStaticAssert& plain{ As<AstStaticAssert>(res.prog->items[0]) };
+    CHECK(plain.message.empty());
+    CHECK(plain.ToString() == "AstStaticAssert");
+    CHECK(As<AstBinary>(plain.condition).op == BINOP_EQ);
+
+    const AstStaticAssert& withMessage{ As<AstStaticAssert>(res.prog->items[1]) };
+    CHECK(withMessage.message == "a message");
+    CHECK(withMessage.messageLoc.line == 2);
+    CHECK(withMessage.ToString() == "AstStaticAssert(\"a message\")");
+    CHECK(As<AstBinary>(withMessage.condition).op == BINOP_GT);
+
+    // the children are the condition
+    CollectVisitor collect{ Collect(withMessage) };
+    CHECK(collect.Count(AST_BINARY) == 1);
+    CHECK(collect.Count(AST_INTEGER) == 2);
+}
+
+TEST_CASE("AstConstEval", "[gsc][ast][nodes]") {
+    AstParseResult res{};
+    const AstConstEval& eval{ As<AstConstEval>(ParseExpression(res, "constexpr(1 + 2)")) };
+    CHECK(eval.ToString() == "AstConstEval");
+    CHECK(As<AstBinary>(eval.value).op == BINOP_ADD);
+
+    // the children are the value
+    CollectVisitor collect{ Collect(eval) };
+    CHECK(collect.Count(AST_BINARY) == 1);
+    CHECK(collect.Count(AST_INTEGER) == 2);
+
+    // in a condition
+    const AstBlock& body{ ParseStatements(res, "    if (constexpr(A == 2)) {\n    }") };
+    const AstIf& cond{ As<AstIf>(body.stmts[0]) };
+    CHECK(cond.cond->Is<AstConstEval>());
 }
