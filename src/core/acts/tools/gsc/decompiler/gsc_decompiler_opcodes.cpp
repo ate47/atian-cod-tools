@@ -47,7 +47,7 @@ namespace tool::gsc::opcode {
         void Run(ASMContext& context, tool::gsc::T8GSCOBJContext& objctx) const override {
             auto* right = context.PopASMCNode();
             context.PushASMCNode(
-                new ASMContextNodeOp2(m_description, m_priority, m_node ? m_node->Clone() : nullptr, right, true)
+                new ASMContextNodeOp2(m_description, m_priority, m_node ? m_node->Clone() : nullptr, right, true, true)
             );
         }
     };
@@ -870,7 +870,7 @@ namespace tool::gsc::opcode {
                     // reversed
                     ASMContextNode* op2 = context.PopASMCNode();
                     ASMContextNode* op1 = context.PopASMCNode();
-                    node = new ASMContextNodeOp2(">", PRIORITY_COMPARE, op1, op2, true);
+                    node = new ASMContextNodeOp2(">", PRIORITY_COMPARE, op1, op2, true, false);
                     type = TYPE_JUMP_GREATERTHAN;
                     name = "jumpcmp";
                 } break;
@@ -878,7 +878,7 @@ namespace tool::gsc::opcode {
                     // reversed
                     ASMContextNode* op2 = context.PopASMCNode();
                     ASMContextNode* op1 = context.PopASMCNode();
-                    node = new ASMContextNodeOp2("<", PRIORITY_COMPARE, op1, op2, true);
+                    node = new ASMContextNodeOp2("<", PRIORITY_COMPARE, op1, op2, true, false);
                     type = TYPE_JUMP_LOWERTHAN;
                     name = "jumpcmp";
                 } break;
@@ -4220,13 +4220,15 @@ namespace tool::gsc::opcode {
         bool m_forceFunc;
         bool m_convertBool;
         bool m_isBoolValueRet;
+        bool m_isAssociative;
         OPCodeInfopushopn(
             OPCode id, const char* name, size_t n, const char* op, ASMContextNodeType type,
             ASMContextNodePriority priority, bool caller = false, bool forceFunc = false, bool convertBool = false,
-            bool isBoolValueRet = false
+            bool isBoolValueRet = false, bool isAssociative = true
         )
             : OPCodeInfo(id, name), m_n(n), m_op(op), m_type(type), m_priority(priority), m_caller(caller),
-              m_forceFunc(forceFunc), m_convertBool(convertBool), m_isBoolValueRet(isBoolValueRet) {}
+              m_forceFunc(forceFunc), m_convertBool(convertBool), m_isBoolValueRet(isBoolValueRet),
+              m_isAssociative(isAssociative) {}
 
         int
         Dump(std::ostream& out, uint16_t v, ASMContext& context, tool::gsc::T8GSCOBJContext& objctx) const override {
@@ -4245,7 +4247,9 @@ namespace tool::gsc::opcode {
                     ASMContextNode* op2 = popVal();
                     ASMContextNode* op1 = popVal();
 
-                    context.PushASMCNode(new ASMContextNodeOp2(m_op, m_priority, op1, op2, m_isBoolValueRet, m_type));
+                    context.PushASMCNode(
+                        new ASMContextNodeOp2(m_op, m_priority, op1, op2, m_isBoolValueRet, m_isAssociative, m_type)
+                    );
                 } else {
                     ASMContextNodeMultOp* node = new ASMContextNodeMultOp(m_op, m_caller, m_type, m_isBoolValueRet);
 
@@ -4883,10 +4887,17 @@ namespace tool::gsc::opcode {
                                                   TYPE_OPERATION_MERGE, PRIORITY_BIT_SHIFTS };
             const OPCodeInfopushopn opShiftLeft{ OPCODE_ShiftLeft,     "ShiftLeft",        2, "<<",
                                                  TYPE_OPERATION_MERGE, PRIORITY_BIT_SHIFTS };
+
             const OPCodeInfopushopn opPlus{ OPCODE_Plus, "Plus", 2, "+", TYPE_OPERATION_MERGE, PRIORITY_PLUS };
-            const OPCodeInfopushopn opMinus{ OPCODE_Minus, "Minus", 2, "-", TYPE_OPERATION_MERGE, PRIORITY_PLUS };
-            const OPCodeInfopushopn opDivide{ OPCODE_Divide, "Divide", 2, "/", TYPE_OPERATION_MERGE, PRIORITY_MULT };
-            const OPCodeInfopushopn opModulus{ OPCODE_Modulus, "Modulus", 2, "%", TYPE_OPERATION_MERGE, PRIORITY_MULT };
+            const OPCodeInfopushopn opMinus{ OPCODE_Minus,  "Minus", 2,     "-",   TYPE_OPERATION_MERGE,
+                                             PRIORITY_PLUS, false,   false, false, false,
+                                             false };
+            const OPCodeInfopushopn opDivide{ OPCODE_Divide, "Divide", 2,     "/",   TYPE_OPERATION_MERGE,
+                                              PRIORITY_MULT, false,    false, false, false,
+                                              false };
+            const OPCodeInfopushopn opModulus{ OPCODE_Modulus, "Modulus", 2,     "%",   TYPE_OPERATION_MERGE,
+                                               PRIORITY_MULT,  false,     false, false, false,
+                                               false };
             const OPCodeInfopushopn opMultiply{
                 OPCODE_Multiply, "Multiply", 2, "*", TYPE_OPERATION_MERGE, PRIORITY_MULT
             };

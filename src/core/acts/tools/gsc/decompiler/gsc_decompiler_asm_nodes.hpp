@@ -876,9 +876,10 @@ namespace tool::gsc::opcode {
         ASMContextNode* m_operand1;
         ASMContextNode* m_operand2;
         bool m_isBoolValue;
+        bool m_isAssociative;
         ASMContextNodeOp2(
             const char* description, ASMContextNodePriority priority, ASMContextNode* operand1,
-            ASMContextNode* operand2, bool isBoolValue, ASMContextNodeType type = TYPE_UNDEFINED
+            ASMContextNode* operand2, bool isBoolValue, bool isAssociative, ASMContextNodeType type = TYPE_UNDEFINED
         )
             : ASMContextNode(priority, type), m_description(description), m_operand1(operand1), m_operand2(operand2),
               m_isBoolValue(isBoolValue) {}
@@ -894,6 +895,7 @@ namespace tool::gsc::opcode {
                 m_operand1->Clone(),
                 m_operand2->Clone(),
                 m_isBoolValue,
+                m_isAssociative,
                 m_type
             );
         }
@@ -915,7 +917,7 @@ namespace tool::gsc::opcode {
 
             out << " " << m_description << " ";
 
-            if (m_operand2->m_priority < m_priority) {
+            if (m_operand2->m_priority < m_priority || (m_operand2->m_priority == m_priority && !m_isAssociative)) {
                 out << "(";
                 if (ctx.opt.m_formatter->HasFlag(tool::gsc::formatter::FFL_SPACE_BEFOREAFTER_PARAMS)) {
                     out << " ";

@@ -2,9 +2,9 @@
 <RunSettings>
   <Catch2Adapter>
     <!-- The tests are compiled inside the common DLL and run through the test-acts.exe bootstrap -->
-    <FilenameFilter>^test-acts$</FilenameFilter>
-    <!-- No DLL discovery: there is no DLL runner -->
-    <DllFilenameFilter></DllFilenameFilter>
+    <FilenameFilter></FilenameFilter>
+    <DllFilenameFilter>^acts-common$</DllFilenameFilter>
+    <DllRunner>${dllpath}\test-acts.exe</DllRunner>
     <DiscoverCommandLine>--verbosity high --list-tests *</DiscoverCommandLine>
     <DiscoverTimeout>30000</DiscoverTimeout>
     <WorkingDirectoryRoot>Executable</WorkingDirectoryRoot>
