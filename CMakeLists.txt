@@ -68,7 +68,7 @@ message(STATUS "Building data for acts ${ACTS_VERSION_STRING} (0x${VERSION_ID}) 
 
 macro(configure_acts_file in out)
     message(STATUS "Configure file ${in} -> ${out}")
-    configure_file(${in} ${out})
+    configure_file(${in} ${out} ${ARGN})
 endmacro()
 
 
@@ -89,9 +89,11 @@ configure_acts_file(
     "${CMAKE_SOURCE_DIR}/cmake/xsk_version.hpp.in"
     "${CMAKE_SOURCE_DIR}/deps/gsc-tool/include/xsk/version.hpp"
 )
+# Generate acts data
 configure_acts_file(
-    "${CMAKE_SOURCE_DIR}/cmake/AtianCodTools.runsettings.in"
+    "${CMAKE_SOURCE_DIR}/cmake/AtianCodTools.runsettings"
     "${CMAKE_BINARY_DIR}/AtianCodTools.runsettings"
+    COPYONLY
 )
 
 set(EXCLUDED_FORMAT_FILE
