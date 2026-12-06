@@ -139,10 +139,6 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual std::any visitSet_expression(gscParser::Set_expressionContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
   virtual std::any visitExpression0(gscParser::Expression0Context *ctx) override {
     return visitChildren(ctx);
   }
@@ -199,27 +195,7 @@ public:
     return visitChildren(ctx);
   }
 
-  virtual std::any visitExpression14(gscParser::Expression14Context *ctx) override {
-    return visitChildren(ctx);
-  }
-
   virtual std::any visitExpression15(gscParser::Expression15Context *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual std::any visitIs_expression(gscParser::Is_expressionContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual std::any visitFunction_call_exp(gscParser::Function_call_expContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual std::any visitFunction_call(gscParser::Function_callContext *ctx) override {
-    return visitChildren(ctx);
-  }
-
-  virtual std::any visitLeft_value(gscParser::Left_valueContext *ctx) override {
     return visitChildren(ctx);
   }
 
@@ -236,6 +212,10 @@ public:
   }
 
   virtual std::any visitFunction_ref(gscParser::Function_refContext *ctx) override {
+    return visitChildren(ctx);
+  }
+
+  virtual std::any visitRef_target(gscParser::Ref_targetContext *ctx) override {
     return visitChildren(ctx);
   }
 

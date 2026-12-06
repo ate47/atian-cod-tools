@@ -2,6 +2,7 @@
 #include <tools/gsc/compiler/gsc_compiler_parser.hpp>
 #include <tools/gsc/compiler/gsc_compiler_script_object.hpp>
 #include <tools/gsc/gsc_compiler.hpp>
+#include <utils/data_utils.hpp>
 #include <acts_api/gsc_compiler.h>
 #include <acts_api_impl/api_impl.hpp>
 
@@ -239,6 +240,7 @@ namespace tool::gsc::compiler {
         std::shared_ptr<tool::gsc::GSCOBJHandler> handler{ readerBuilder->NewHandler(nullptr, 0) };
 
         auto produceFile = [&opt, &handler](bool client, std::vector<std::filesystem::path>& inputs) -> int {
+            utils::Timestamp starttimeMS{ utils::GetTimestamp() };
             opt.config.clientScript = client;
             VmInfo* vmInfo{ opt.config.GetVm() };
 
@@ -309,8 +311,15 @@ namespace tool::gsc::compiler {
                 LOG_ERROR("Error when writing out file {}", outFile);
                 return tool::BASIC_ERROR;
             }
+            utils::Timestamp endTimeMS{ utils::GetTimestamp() };
 
-            LOG_INFO("Done into {} ({}/{})", outFile, vmInfo->codeName, PlatformName(opt.config.platform));
+            LOG_INFO(
+                "Done into {} ({}/{}) in {}",
+                outFile,
+                vmInfo->codeName,
+                PlatformName(opt.config.platform),
+                utils::data::PrettyTime((endTimeMS - starttimeMS) / 1000.)
+            );
 
             if (!dbgdata.empty()) {
                 if (!utils::WriteFile(dbgOutFile, (const void*)dbgdata.data(), dbgdata.size())) {
@@ -397,7 +406,7 @@ namespace tool::gsc::compiler {
                     }
                 }
             }
-            if (!ret && doneFiles) {
+            if (!ret && !doneFiles) {
                 LOG_ERROR("No file produced");
                 return tool::BASIC_ERROR;
             }
@@ -495,11 +504,7 @@ namespace tool::gsc::compiler {
         tokens.fill();
         gscParser parser{ &tokens };
 
-        parser.removeErrorListeners();
-
-        parser.addErrorListener(&*errList);
-
-        gscParser::ProgContext* prog = parser.prog();
+        gscParser::ProgContext* prog = ParseGscProg(parser, tokens, *errList);
 
         tool::gsc::vm::GscVm* readerBuilder = tool::gsc::vm::GetGscReader(vmInfo->vmMagic);
 

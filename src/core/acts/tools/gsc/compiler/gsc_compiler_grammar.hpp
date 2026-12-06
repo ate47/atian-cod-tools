@@ -13,6 +13,39 @@ namespace tool::gsc::compiler {
     constexpr ParseTreeType TREE_RULE = ParseTreeType::RULE;
     constexpr ParseTreeType TREE_TERMINAL = ParseTreeType::TERMINAL;
 
+    /*
+     * Parse a script with the two stages strategy of ANTLR: the SLL prediction mode is used first, it is orders of
+     * magnitude faster than the default one (LL) for this grammar (~0.7ms vs ~135ms for a 300 tokens script). It
+     * stops at the first error, if the script has a syntax error (or an ambiguity SLL can't solve) it is parsed again
+     * with the LL mode and the default error strategy, which reports the errors to the listener.
+     * @param parser parser (gscParser or gscLegacyParser), it must use the token stream
+     * @param tokens token stream
+     * @param listener listener used to report the syntax errors
+     * @return parse tree owned by the parser
+     */
+    template<typename ParserType>
+    typename ParserType::ProgContext*
+    ParseGscProg(ParserType& parser, CommonTokenStream& tokens, ANTLRErrorListener& listener) {
+        parser.removeErrorListeners();
+        parser.getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::SLL);
+        parser.setErrorHandler(std::make_shared<BailErrorStrategy>());
+        try {
+            typename ParserType::ProgContext* prog{ parser.prog() };
+            parser.addErrorListener(&listener);
+            parser.setErrorHandler(std::make_shared<DefaultErrorStrategy>());
+            return prog;
+        } catch (const ParseCancellationException&) {
+            // second stage
+        }
+
+        tokens.seek(0);
+        parser.reset();
+        parser.getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::LL);
+        parser.setErrorHandler(std::make_shared<DefaultErrorStrategy>());
+        parser.addErrorListener(&listener);
+        return parser.prog();
+    }
+
     struct InputInfo {
         core::preprocessor::StringContainer container{};
 

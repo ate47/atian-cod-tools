@@ -81,8 +81,6 @@ public:
 
     virtual std::any visitExpression(gscParser::ExpressionContext *context) = 0;
 
-    virtual std::any visitSet_expression(gscParser::Set_expressionContext *context) = 0;
-
     virtual std::any visitExpression0(gscParser::Expression0Context *context) = 0;
 
     virtual std::any visitExpression1(gscParser::Expression1Context *context) = 0;
@@ -111,17 +109,7 @@ public:
 
     virtual std::any visitExpression13(gscParser::Expression13Context *context) = 0;
 
-    virtual std::any visitExpression14(gscParser::Expression14Context *context) = 0;
-
     virtual std::any visitExpression15(gscParser::Expression15Context *context) = 0;
-
-    virtual std::any visitIs_expression(gscParser::Is_expressionContext *context) = 0;
-
-    virtual std::any visitFunction_call_exp(gscParser::Function_call_expContext *context) = 0;
-
-    virtual std::any visitFunction_call(gscParser::Function_callContext *context) = 0;
-
-    virtual std::any visitLeft_value(gscParser::Left_valueContext *context) = 0;
 
     virtual std::any visitConst_expr(gscParser::Const_exprContext *context) = 0;
 
@@ -130,6 +118,8 @@ public:
     virtual std::any visitConstexpr_expr(gscParser::Constexpr_exprContext *context) = 0;
 
     virtual std::any visitFunction_ref(gscParser::Function_refContext *context) = 0;
+
+    virtual std::any visitRef_target(gscParser::Ref_targetContext *context) = 0;
 
     virtual std::any visitAnim_ref(gscParser::Anim_refContext *context) = 0;
 

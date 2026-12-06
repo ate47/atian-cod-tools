@@ -504,6 +504,45 @@ namespace tool::gsc::ast {
                 return node;
             }
 
+            /*
+             * Check that the tree of an expression can be assigned (identifier, member or index). The grammar parses
+             * any expression to avoid looking at the whole left side to find the operator, so it is checked here.
+             * @return true if the tree can be assigned, otherwise an error is reported
+             */
+            bool CheckAssignable(PT* tree) {
+                PT* cur{ tree };
+                while (cur) {
+                    if (cur->getTreeType() == ParseTreeType::TERMINAL) {
+                        // identifier
+                        if (static_cast<TerminalNode*>(cur)->getSymbol()->getType() == gscParser::IDENTIFIER) {
+                            return true;
+                        }
+                        break;
+                    }
+                    antlr4::RuleContext* rule{ dynamic_cast<antlr4::RuleContext*>(cur) };
+                    if (!rule) {
+                        break;
+                    }
+                    size_t index{ rule->getRuleIndex() };
+                    if (index == gscParser::RuleExpression13 && cur->children.size() > 1) {
+                        // member/index (not a call)
+                        for (PT* child : cur->children) {
+                            if (IsRule(child, gscParser::RuleFunction_component)) {
+                                Error(tree, "A function call can't be assigned");
+                                return false;
+                            }
+                        }
+                        return true;
+                    }
+                    if (index == gscParser::RuleExpression15 || cur->children.size() != 1) {
+                        break;
+                    }
+                    cur = cur->children[0];
+                }
+                Error(tree, std::format("Invalid assignment target: {}", tree->getText()));
+                return false;
+            }
+
             ExprPtr BuildLeftValue(PT* rule) {
                 if (rule->children.size() == 1) {
                     return BuildExpr(rule->children[0]);
@@ -571,7 +610,7 @@ namespace tool::gsc::ast {
                 }
                 if (size == 2) {
                     PT* target{ rule->children[1] };
-                    if (IsIdf(target) || (IsRule(target, gscParser::RuleLeft_value) && IsIdf(Child(target, 0)) &&
+                    if (IsIdf(target) || (IsRule(target, gscParser::RuleRef_target) && IsIdf(Child(target, 0)) &&
                                           target->children.size() == 1)) {
                         node->kind = FUNCREF_LOCAL;
                         node->name = target->getText();
@@ -616,6 +655,21 @@ namespace tool::gsc::ast {
                     if (tree->children.size() == 1) {
                         return BuildExpr(tree->children[0]);
                     }
+                    if (tree->children.size() == 3) {
+                        // target op value
+                        std::unique_ptr<AstAssign> node{ Make<AstAssign>(tree) };
+                        node->op = tree->children[1]->getText();
+                        node->opLoc = LocOf(tree->children[1]);
+                        if (!CheckAssignable(tree->children[0])) {
+                            return nullptr;
+                        }
+                        node->target = BuildExpr(tree->children[0]);
+                        node->value = BuildExpr(tree->children[2]);
+                        if (!node->target || !node->value) {
+                            return nullptr;
+                        }
+                        return node;
+                    }
                     if (tree->children.size() == 5) {
                         std::unique_ptr<AstTernary> node{ Make<AstTernary>(tree) };
                         node->cond = BuildExpr(tree->children[0]);
@@ -628,21 +682,6 @@ namespace tool::gsc::ast {
                     }
                     Error(tree, std::format("Unknown expression: {}", tree->getText()));
                     return nullptr;
-                }
-                case gscParser::RuleSet_expression: {
-                    if (tree->children.size() != 3) {
-                        Error(tree, std::format("Unknown set expression: {}", tree->getText()));
-                        return nullptr;
-                    }
-                    std::unique_ptr<AstAssign> node{ Make<AstAssign>(tree) };
-                    node->op = tree->children[1]->getText();
-                    node->opLoc = LocOf(tree->children[1]);
-                    node->target = BuildExpr(tree->children[0]);
-                    node->value = BuildExpr(tree->children[2]);
-                    if (!node->target || !node->value) {
-                        return nullptr;
-                    }
-                    return node;
                 }
                 case gscParser::RuleExpression0:
                 case gscParser::RuleExpression1:
@@ -669,9 +708,22 @@ namespace tool::gsc::ast {
                     if (tree->children.size() == 1) {
                         return BuildExpr(tree->children[0]);
                     }
-                    if (tree->children.size() != 2) {
-                        Error(tree, std::format("Unknown unary expression: {}", tree->getText()));
-                        return nullptr;
+                    if (tree->children.size() >= 3) {
+                        // exp is [not] type
+                        if (!IsText(tree->children[1], "is")) {
+                            Error(tree, std::format("Unknown unary expression: {}", tree->getText()));
+                            return nullptr;
+                        }
+                        std::unique_ptr<AstIs> node{ Make<AstIs>(tree) };
+                        node->value = BuildExpr(Child(tree, 0));
+                        if (!node->value) {
+                            return nullptr;
+                        }
+                        node->negate = tree->children.size() >= 4 && tree->children[2]->getText() == "not";
+                        PT* type{ tree->children.back() };
+                        node->typeName = type->getText();
+                        node->typeLoc = LocOf(type);
+                        return node;
                     }
                     if (IsTerminal(tree->children[0])) {
                         // ++/--/~/! exp
@@ -680,6 +732,9 @@ namespace tool::gsc::ast {
                             std::unique_ptr<AstIncDec> node{ Make<AstIncDec>(tree) };
                             node->increment = op == "++";
                             node->prefix = true;
+                            if (!CheckAssignable(tree->children[1])) {
+                                return nullptr;
+                            }
                             node->target = BuildExpr(tree->children[1]);
                             if (!node->target) {
                                 return nullptr;
@@ -707,14 +762,26 @@ namespace tool::gsc::ast {
                     std::unique_ptr<AstIncDec> node{ Make<AstIncDec>(tree) };
                     node->increment = op == "++";
                     node->prefix = false;
+                    if (!CheckAssignable(tree->children[0])) {
+                        return nullptr;
+                    }
                     node->target = BuildExpr(tree->children[0]);
                     if (!node->target) {
                         return nullptr;
                     }
                     return node;
                 }
-                case gscParser::RuleExpression13:
-                case gscParser::RuleExpression14:
+                case gscParser::RuleExpression13: {
+                    if (tree->children.size() == 1) {
+                        return BuildExpr(tree->children[0]);
+                    }
+                    for (PT* child : tree->children) {
+                        if (IsRule(child, gscParser::RuleFunction_component)) {
+                            return BuildCall(tree);
+                        }
+                    }
+                    return BuildLeftValue(tree);
+                }
                 case gscParser::RuleConst_expr:
                 case gscParser::RuleConst_expr_static:
                 case gscParser::RuleNumber:
@@ -736,22 +803,7 @@ namespace tool::gsc::ast {
                     }
                     return node;
                 }
-                case gscParser::RuleIs_expression: {
-                    std::unique_ptr<AstIs> node{ Make<AstIs>(tree) };
-                    node->value = BuildExpr(Child(tree, 0));
-                    if (!node->value) {
-                        return nullptr;
-                    }
-                    node->negate = tree->children.size() >= 4 && tree->children[2]->getText() == "not";
-                    PT* type{ tree->children.back() };
-                    node->typeName = type->getText();
-                    node->typeLoc = LocOf(type);
-                    return node;
-                }
-                case gscParser::RuleFunction_call:
-                case gscParser::RuleFunction_call_exp:
-                    return BuildCall(tree);
-                case gscParser::RuleLeft_value:
+                case gscParser::RuleRef_target:
                     return BuildLeftValue(tree);
                 case gscParser::RuleVector_value: {
                     std::unique_ptr<AstVector> node{ Make<AstVector>(tree) };
@@ -1475,10 +1527,7 @@ namespace tool::gsc::ast {
         tokens.fill();
         gscParser parser{ &tokens };
 
-        parser.removeErrorListeners();
-        parser.addErrorListener(&errList);
-
-        gscParser::ProgContext* progCtx{ parser.prog() };
+        gscParser::ProgContext* progCtx{ tool::gsc::compiler::ParseGscProg(parser, tokens, errList) };
 
         result.syntaxErrors = std::max(errList.GetCount(), parser.getNumberOfSyntaxErrors());
 
