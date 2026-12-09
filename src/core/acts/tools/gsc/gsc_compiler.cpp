@@ -133,6 +133,10 @@ namespace tool::gsc::compiler {
                     config.noDevCallInline = true;
                 } else if (!_strcmpi("--ast", arg)) {
                     config.useAstCompiler = true;
+                } else if (!_strcmpi("--no-optimizer", arg)) {
+                    config.noOptimizer = true;
+                } else if (!_strcmpi("--no-string-header", arg)) {
+                    config.noStringHeader = true;
                 } else if (!_strcmpi("--mod-tool", arg)) {
                     config.useModToolOpCodes = true;
                 } else if (!_strcmpi("--detour", arg)) {
@@ -219,6 +223,8 @@ namespace tool::gsc::compiler {
             LOG_INFO("--mod-tool             : use mod tool opcodes (if available)");
             LOG_INFO("--ast                  : use the AST compiler");
             LOG_DEBUG("--preproc [f]         : Export preproc result into f");
+            LOG_DEBUG("--no-optimizer        : No optimizer (ast)");
+            LOG_DEBUG("--no-string-header    : No string header");
         }
     };
 
