@@ -39,12 +39,11 @@ namespace tool::gsc::compiler {
     )
         : config(config), type(file), info(nfo), vmInfo(config.GetVm()), gscHandler(gscHandler) {
         fileName = vmInfo->HashPath(config.name);
+        AddHash(config.name);
         const char* fns = config.fileName;
         if (fns && *fns) {
             fileNameSpace = vmInfo->HashFilePath(fns);
-            if (config.hashes) {
-                config.hashes->insert(fns);
-            }
+            AddHash(fns);
         }
 
         currentNamespace = fileNameSpace;
@@ -66,7 +65,7 @@ namespace tool::gsc::compiler {
     StringObject& CompileObject::RegisterString(const std::string& str) { return RegisterString(str.data()); }
 
     void CompileObject::AddHash(const char* str) {
-        if (!hash::HashPattern(str)) {
+        if (str && !hash::HashPattern(str)) {
             hashes.insert(str);
             hashutils::Add(str);
             if (config.hashes)
@@ -1178,7 +1177,7 @@ namespace tool::gsc::compiler {
                     crcOp = utils::Aligned<uint32_t>(crcOp);
                 }
 
-                LOG_INFO("crc: {} 0x{:x}", checksum, checksum);
+                LOG_DEBUG("crc: {} 0x{:x}", checksum, checksum);
                 if (checksum < 0) {
                     *(uint32_t*)crcOp = (uint32_t)(-checksum);
                 } else {

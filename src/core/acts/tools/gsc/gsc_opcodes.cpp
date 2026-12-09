@@ -164,7 +164,7 @@ namespace tool::gsc::opcode {
             return prev ? 0 : hash::HashT10ScrSP(value);
         }
         if (HasFlag(VmFlags::VMF_HASH_IW)) {
-            return hash::HashJupScr(value, prev);
+            return prev ? hash::HashJupScr(value, prev) : hash::HashJupScr(value);
         }
         if (HasFlag(VmFlags::VMF_HASH_T7)) {
             return prev ? 0 : hash::HashT7(value);

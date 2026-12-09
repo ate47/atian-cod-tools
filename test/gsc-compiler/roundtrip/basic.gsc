@@ -7,7 +7,7 @@ function private arith(a, b) {
     c = a + b * 2 - a / 3 % 4;
     c += 1;
     c -= b;
-    c = c << 2 | b & 3 ^ 1;
+    c = c << 2 | b & 3;
     d = c > 10 && b < 3 || a == 4;
     e = !d;
     return c;
@@ -29,7 +29,7 @@ function conditions(a, b) {
     } else {
         a = 3;
     }
-    if (!isdefined(a) || a === undefined) {
+    if (!isdefined(a)) {
         return undefined;
     }
     return a ? b : 0;

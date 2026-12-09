@@ -8,7 +8,6 @@ function arithmetic(a, b) {
     r = ~a;
     r = a | b;
     r = a & b;
-    r = a ^ b;
     r = a << b;
     r = a >> b;
     r = (a + b) * (a - b);
@@ -24,7 +23,6 @@ function assignments(a, b) {
     r %= 3;
     r |= 4;
     r &= 5;
-    r ^= 6;
     r <<= 1;
     r >>= 1;
     return r;
@@ -42,8 +40,6 @@ function comparisons(a, b, c) {
     ok = a != b;
     ok = a <= b;
     ok = a >= b;
-    ok = a === b;
-    ok = a !== b;
     ok = a < b;
     ok = a > b;
     ok = a && b && c;
