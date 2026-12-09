@@ -2973,17 +2973,14 @@ namespace tool::gsc::opcode {
 
                 // node->AddParam();
 
-                if (context.m_stack.size()) {
+                while (context.m_stack.size()) {
                     if (context.PeekASMCNode()->m_type == TYPE_PRECODEPOS) {
                         // clear PreScriptCall
                         delete context.PopASMCNode();
-                    } else {
-                        node->AddParam(context.PopASMCNode());
-                        if (context.m_stack.size() && context.PeekASMCNode()->m_type == TYPE_PRECODEPOS) {
-                            // clear PreScriptCall
-                            delete context.PopASMCNode();
-                        }
+                        break;
                     }
+
+                    node->AddParam(context.PopASMCNode());
                 }
 
                 context.PushASMCNode(node);
