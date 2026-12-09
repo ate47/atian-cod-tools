@@ -2510,6 +2510,12 @@ namespace tool::gsc::compiler {
                 fobj.PopContinueNode();
                 // end
                 fobj.AddNode(LineOf(body), loopBreak);
+
+                // key = undefined; array = undefined; the variables are reset at the end of the loop
+                AddOp(fobj, body, OPCODE_GetUndefined);
+                AddVarOp(fobj, body, keyVar, OPCODE_SetLocalVariableCached);
+                AddOp(fobj, body, OPCODE_GetUndefined);
+                AddVarOp(fobj, body, arrayVal, OPCODE_SetLocalVariableCached);
                 return ok;
             }
 
