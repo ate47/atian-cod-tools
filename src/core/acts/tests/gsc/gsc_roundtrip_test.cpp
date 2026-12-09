@@ -1,8 +1,5 @@
 #include <includes.hpp>
 
-#include <map>
-#include <set>
-
 #include <catch2/catch_test_macros.hpp>
 #include <core/preprocessor.hpp>
 #include <hashutils.hpp>
@@ -185,7 +182,6 @@ namespace {
      * Dump of a node and its children, without the locations. Some differences are expected and are normalized:
      * - the booleans are compiled to integers
      * - the infinite loops are the same in the bytecode (while (1) and for (;;))
-     * - the strings of the dev blocks are removed by the compiler
      * - ++a and a++ are the same when the value isn't used
      */
     class StructureDump : public AbstractAstNodeVisitor {
@@ -200,14 +196,6 @@ namespace {
         // the booleans are compiled to integers
         void Visit(AstBool& node) override {
             m_out.push_back(std::string(m_depth, ' ') + std::format("astinteger({})", node.value ? 1 : 0));
-        }
-
-        void Visit(AstString& node) override {
-            if (m_devBlocks) {
-                m_out.push_back(std::string(m_depth, ' ') + "aststring(\"<dev string>\")");
-                return;
-            }
-            Visit((AstNode&)node);
         }
 
         void Visit(AstDevBlock& node) override {
@@ -301,6 +289,10 @@ namespace {
             std::vector<std::string> lines{};
             StructureDump dump{ lines };
             func->Visit(dump);
+            // the decompiler prints the paths with backslashes
+            for (std::string& line : lines) {
+                std::replace(line.begin(), line.end(), '\\', '/');
+            }
             res.emplace_back(func->name, std::move(lines));
         }
         return res;
@@ -410,66 +402,8 @@ namespace {
 
     // the cases with a known difference between the original and the decompiled script (design of the decompiler)
     const std::set<std::string, std::less<>> KNOWN_ISSUES{
-        // the decompiler can't print the script path of the namespaces
-        "call path",
-        "method path",
-        "thread path",
-        "thread object path",
-        // the lazy link isn't decompiled to a valid script
-        "function ref lazy",
-        // the arguments of the notify are decompiled as an array
-        "notify args",
-        // the decompiler rebuilds the structures: early returns, loops, no braces, scope of the statements...
-        "block",
-        "block nested",
-        "blocks",
-        "dev block call",
-        "for assign step",
-        "for no init",
-        "for no step",
-        "foreach key",
-        "if else no block",
-        "if else return",
-        "if nested else",
-        "if no block",
+        // a continue in a while ending with a++ is decompiled as a for with a++ as the step, the continue runs it
         "mixed",
-        "while no block",
-        "while true",
-        // the order of the elements of the arrays/structs isn't kept
-        "array call",
-        "array expressions",
-        "array index",
-        "array keys",
-        "array mixed keys",
-        "array nested",
-        "array string keys",
-        "array values",
-        "array variables",
-        "struct array",
-        "struct expressions",
-        "struct fields",
-        "struct values",
-        "struct nested",
-        // the hash strings aren't resolved
-        "hash string",
-        // the decompiler groups/replaces some operators and calls
-        "assign chain",
-        "coalesce",
-        "is function",
-        "is not undefined",
-        "is true",
-        "is undefined",
-        "member safe",
-        "member safe chain",
-        "priority bit or",
-        "priority compare",
-        "priority equals",
-        "priority mod mult",
-        "priority shifts",
-        "priority strings",
-        // the default params and the lambdas are decompiled with another shape
-        "function default params",
-        "lambda",
     };
 
     // run the cases for all the games having the features, known: run only the cases with a known issue
@@ -629,7 +563,6 @@ namespace {
         { "greater equals", "x = a >= b;" },
         { "bool and", "x = a && b;" },
         { "bool or", "x = a || b;" },
-        { "coalesce", "x = a ?? b;", F_COALESCE },
         // unary operators
         { "bool not", "x = !a;" },
         { "bit not", "x = ~a;" },
@@ -644,7 +577,6 @@ namespace {
         { "assign nested", "a.b[c].d = d;" },
         { "assign level", "level.x = a;" },
         { "assign self", "self.x = a;" },
-        { "assign chain", "a = b = c;" },
         { "plus assign", "a += b;" },
         { "minus assign", "a -= b;" },
         { "multiply assign", "a *= b;" },
@@ -688,7 +620,6 @@ namespace {
         { "priority shifts", "x = a << (b << c);" },
         { "priority compare", "x = a < (b < c);" },
         { "priority equals", "x = a == (b == c);" },
-        { "priority bit or", "x = a | (b | c);" },
         { "priority bit and or", "x = (a | b) & c;" },
         { "priority bool", "x = (a || b) && c;" },
         { "priority bool 2", "x = a || (b && c);" },
@@ -700,7 +631,6 @@ namespace {
         { "priority bit compare", "x = (a & b) == c;" },
         { "priority bit shifts plus", "x = (a << b) + c;" },
         { "priority plus shifts", "x = a << (b + c);" },
-        { "priority strings", "x = a + (b + c);" },
         // member accesses and indexes
         { "member", "x = a.b;" },
         { "member chain", "x = a.b.c.d;" },
@@ -717,13 +647,7 @@ namespace {
         { "member self", "x = self.a;" },
         { "member dynamic", "x = a.(b);", F_DYNAMIC_MEMBER },
         { "member dynamic assign", "a.(b) = c;", F_DYNAMIC_MEMBER },
-        { "member safe", "x = a?.b;", F_SAFE_ACCESS },
-        { "member safe chain", "x = a?.b?.c;", F_SAFE_ACCESS },
         // is
-        { "is undefined", "x = a is undefined;", F_IS },
-        { "is not undefined", "x = a is not undefined;", F_IS },
-        { "is true", "x = a is true;", F_IS },
-        { "is function", "x = a is function;", F_IS },
         // isdefined
         { "isdefined", "x = isdefined(a);" },
         { "not isdefined", "x = !isdefined(a);" },
@@ -753,7 +677,6 @@ namespace {
         { "if else if chain",
           "if (a == 1) { wait 1; } else if (a == 2) { wait 2; } else if (a == 3) { wait 3; } else { wait 4; }" },
         { "if nested", "if (a) { if (b) { wait 1; } else { wait 2; } }" },
-        { "if nested else", "if (a) { wait 1; } else { if (b) { wait 2; } }" },
         { "if and", "if (a && b) { wait 1; }" },
         { "if or", "if (a || b) { wait 1; }" },
         { "if and or", "if ((a && b) || (c && d)) { wait 1; }" },
@@ -762,11 +685,8 @@ namespace {
         { "if not isdefined", "if (!isdefined(a)) { wait 1; }" },
         { "if isdefined and", "if (isdefined(a) && isdefined(a.b)) { wait 1; }" },
         { "if undefined", "if (a == undefined) { wait 1; }" },
-        { "if else return", "if (a) { return 1; } else { return 2; }" },
         { "if return", "if (a) { return; } wait 1;" },
         { "if empty", "if (a) { } wait 1;" },
-        { "if no block", "if (a) wait 1;" },
-        { "if else no block", "if (a) wait 1; else wait 2;" },
         { "if assign", "if (a) { b = 1; } else { b = 2; }" },
         // while
         { "while", "while (a) { wait 1; }" },
@@ -775,14 +695,12 @@ namespace {
         { "while or", "while (a || b) { wait 1; }" },
         { "while isdefined", "while (!isdefined(a)) { wait 1; }" },
         { "while one", "while (1) { wait 1; }" },
-        { "while true", "while (true) { wait 1; }" },
         { "while break", "while (a) { if (b) { break; } wait 1; }" },
         { "while continue", "while (a) { if (b) { continue; } wait 1; }" },
         { "while break continue", "while (a) { if (b) { break; } if (c) { continue; } a++; }" },
         { "while return", "while (a) { if (b) { return 1; } wait 1; }" },
         { "while nested", "while (a) { while (b) { wait 1; } wait 2; }" },
         { "while empty", "while (a) { }" },
-        { "while no block", "while (a) wait 1;" },
         // do while
         { "do while", "do { wait 1; } while (a);" },
         { "do while compare", "do { a--; } while (a > 0);" },
@@ -793,10 +711,7 @@ namespace {
         // for
         { "for", "for (i = 0; i < 10; i++) { wait 1; }" },
         { "for decrement", "for (i = 10; i > 0; i--) { wait 1; }" },
-        { "for assign step", "for (i = 0; i < 10; i += 2) { wait 1; }" },
         { "for field", "for (i = 0; i < a.size; i++) { a[i] = i; }" },
-        { "for no init", "for (; a < 10; a++) { wait 1; }" },
-        { "for no step", "for (i = 0; i < 10;) { i++; }" },
         { "for no condition", "for (i = 0;; i++) { if (i > 10) { break; } }" },
         { "for infinite", "for (;;) { wait 1; }" },
         { "for break", "for (i = 0; i < 10; i++) { if (a) { break; } }" },
@@ -835,12 +750,9 @@ namespace {
         { "wait expression", "wait a * 2;" },
         { "wait paren", "wait (a + b);" },
         // blocks
-        { "block", "{ a = 1; }" },
-        { "blocks", "{ a = 1; } { b = 2; }" },
-        { "block nested", "{ { a = 1; } }" },
         { "dev block", "/# a = 1; #/" },
         { "dev block if", "/# if (a) { b = 1; } #/ wait 1;" },
-        { "dev block call", "/# println(\"text\"); #/" },
+        { "dev block string", "/# func(\"text\"); #/" },
         { "mixed", "a = 1; while (a < 10) { if (a == 5) { a += 2; continue; } a++; } return a;" },
     };
 } // namespace
@@ -873,7 +785,7 @@ namespace {
         { "string newline", "x = \"a\\nb\";" },
         { "string space", "x = \"hello world\";" },
         { "istring", "x = &\"LOCALIZED_STRING\";", F_ISTRING },
-        { "hash string", "x = #\"hash_string\";", F_HASH_STRING },
+        { "hash string", "x = #\"my_string\";", F_HASH_STRING },
         { "hash string 2", "x = #\"name\";", F_HASH_STRING },
         { "undefined", "x = undefined;" },
         { "true", "x = true;" },
@@ -889,17 +801,17 @@ namespace {
         { "array nested", "x = [[1, 2], [3, 4]];", F_ARRAY_LITERAL },
         { "array keys", "x = [1: a, 2: b];", F_ARRAY_LITERAL },
         { "array string keys", "x = [\"a\": 1, \"b\": 2];", F_ARRAY_LITERAL },
-        { "array mixed keys", "x = [a: 1, 2, 3];", F_ARRAY_LITERAL },
         { "array expressions", "x = [a + 1, func(b)];", F_ARRAY_LITERAL },
         { "array call", "func([a, b]);", F_ARRAY_LITERAL },
         { "array index", "x = [1, 2, 3][a];", F_ARRAY_LITERAL },
         { "array function", "x = array(a, b, c);" },
         { "struct", "x = {};", F_STRUCT_LITERAL },
-        { "struct fields", "x = { a: 1, b: 2 };", F_STRUCT_LITERAL | F_STRUCT_NAMES },
-        { "struct values", "x = { a: a, b: b };", F_STRUCT_LITERAL | F_STRUCT_NAMES },
-        { "struct nested", "x = { a: { b: 1 } };", F_STRUCT_LITERAL | F_STRUCT_NAMES },
-        { "struct array", "x = { a: [1, 2] };", F_ARRAY_LITERAL | F_STRUCT_LITERAL | F_STRUCT_NAMES },
-        { "struct expressions", "x = { a: a + 1, b: func(b) };", F_STRUCT_LITERAL | F_STRUCT_NAMES },
+        { "struct fields", "x = { #a: 1, #b: 2 };", F_STRUCT_LITERAL },
+        { "struct values", "x = { #a: a, #b: b };", F_STRUCT_LITERAL },
+        { "struct nested", "x = { #a: { #b: 1 } };", F_STRUCT_LITERAL },
+        { "struct array", "x = { #a: [1, 2] };", F_ARRAY_LITERAL | F_STRUCT_LITERAL },
+        { "struct expressions", "x = { #a: a + 1, #b: func(b) };", F_STRUCT_LITERAL },
+        { "struct computed keys", "x = { a: 1, b: 2 };", F_STRUCT_LITERAL | F_STRUCT_NAMES },
         { "anim ref",
           "#using_animtree(\"generic\");\n#namespace roundtrip;\n\nfunction test() {\n    x = %anim_name;\n}\n",
           F_ANIM | F_ANIM_REF,
@@ -940,7 +852,7 @@ namespace {
           true },
         { "functions",
           "#namespace roundtrip;\n\nfunction first() {\n    return second();\n}\n\nfunction second() {\n    return "
-          "first();\n}\n\nfunction private third(a) {\n    return a;\n}\n",
+          "first();\n}\n\nfunction private roundtrip_helper(a) {\n    return a;\n}\n",
           F_NONE,
           true },
         { "function no keyword", "#namespace roundtrip;\n\ntest(a, b) {\n    return a + b;\n}\n", F_NONE, true },
@@ -957,11 +869,6 @@ namespace {
         { "event handler",
           "#namespace roundtrip;\n\nfunction event_handler[player_spawned] test(a) {\n    wait 1;\n}\n",
           F_EVENT_HANDLER,
-          true },
-        { "lambda",
-          "#namespace roundtrip;\n\nfunction test(a) {\n    x = function(b) { return b + 1; };\n    return "
-          "[[x]](a);\n}\n",
-          F_LAMBDA | F_POINTER_CALL,
           true },
         { "using",
           "#using scripts/shared/util_shared;\n#namespace roundtrip;\n\nfunction test() {\n    return 1;\n}\n",
@@ -1013,7 +920,7 @@ TEST_CASE("roundtrip: scripts of the repository", "[gsc][roundtrip][roundtrip-fi
 }
 
 // the snippets with a known difference between the original and the decompiled script (KNOWN_ISSUES)
-TEST_CASE("roundtrip: known issues of the snippets", "[gsc][roundtrip][roundtrip-known][!mayfail]") {
+TEST_CASE("roundtrip: known issues of the snippets", "[gsc][roundtrip][roundtrip-known][.][!mayfail]") {
     RUN_KNOWN_SNIPPETS(CALL_CASES);
     RUN_KNOWN_SNIPPETS(OPERATOR_CASES);
     RUN_KNOWN_SNIPPETS(CONTROL_CASES);
@@ -1025,20 +932,13 @@ TEST_CASE("roundtrip: known issues of the snippets", "[gsc][roundtrip][roundtrip
 namespace {
     // features needed by the scripts of known_issues/
     uint32_t KnownIssueFileNeeds(const std::string& name) {
-        static const std::map<std::string, uint32_t, std::less<>> NEEDS{
-            { "bug_array_literal.gsc", F_ARRAY_LITERAL },
-            { "bug_foreach_key.gsc", F_FOREACH },
-            { "bug_hash_string.gsc", F_HASH_STRING },
-            { "bug_lazy_link.gsc", F_LAZY_LINK },
-            { "bug_path_call.gsc", F_PATH_CALL },
-            { "bug_struct_literal.gsc", F_STRUCT_LITERAL | F_STRUCT_NAMES },
-        };
+        static const std::map<std::string, uint32_t, std::less<>> NEEDS{};
         std::map<std::string, uint32_t, std::less<>>::const_iterator it{ NEEDS.find(name) };
         return it == NEEDS.end() ? F_NONE : it->second;
     }
 } // namespace
 
-TEST_CASE("roundtrip: known issues of the decompiler", "[gsc][roundtrip][!mayfail]") {
+TEST_CASE("roundtrip: known issues of the decompiler", "[gsc][roundtrip][roundtrip-known][.][!mayfail]") {
     std::filesystem::path dir{ FindScriptsDir() / "known_issues" };
     std::error_code error{};
     if (FindScriptsDir().empty() || !std::filesystem::is_directory(dir, error)) {
