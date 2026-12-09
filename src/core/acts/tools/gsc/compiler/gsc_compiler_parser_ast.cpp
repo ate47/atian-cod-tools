@@ -888,8 +888,22 @@ namespace tool::gsc::compiler {
                 AddOp(fobj, arr, OPCODE_CreateArray);
 
                 bool ok{ true };
+                size_t count{ arr->items.size() };
+
+                // the implicit keys are given in the order of the source
+                std::vector<size_t> implicitKeys(count);
                 size_t currentKey{};
-                for (const AstKeyValue& item : arr->items) {
+                for (size_t i = 0; i < count; i++) {
+                    if (!arr->items[i].key) {
+                        implicitKeys[i] = currentKey++;
+                    }
+                }
+
+                // some vms are adding the elements in the reverse order
+                bool inv{ obj.vmInfo->HasFlag(VmFlags::VMF_INV_ADD_TO_OBJECT) };
+                for (size_t idx = 0; idx < count; idx++) {
+                    size_t i{ inv ? count - 1 - idx : idx };
+                    const AstKeyValue& item{ arr->items[i] };
                     if (item.key) {
                         // value, key
                         ok = CompileExpr(item.value.get(), fobj, true) && ok;
@@ -897,7 +911,7 @@ namespace tool::gsc::compiler {
                     } else {
                         ok = CompileExpr(item.value.get(), fobj, true) && ok;
                         // push current key
-                        fobj.AddNode(LineOf(item.value.get()), obj.BuildAscmNodeData((int64_t)currentKey++));
+                        fobj.AddNode(LineOf(item.value.get()), obj.BuildAscmNodeData((int64_t)implicitKeys[i]));
                     }
 
                     AddOp(fobj, item.value.get(), OPCODE_AddToArray);
@@ -913,7 +927,11 @@ namespace tool::gsc::compiler {
                 AddOp(fobj, str, OPCODE_CreateStruct);
 
                 bool ok{ true };
-                for (const AstKeyValue& item : str->items) {
+                size_t count{ str->items.size() };
+                // some vms are adding the elements in the reverse order
+                bool inv{ obj.vmInfo->HasFlag(VmFlags::VMF_INV_ADD_TO_OBJECT) };
+                for (size_t idx = 0; idx < count; idx++) {
+                    const AstKeyValue& item{ str->items[inv ? count - 1 - idx : idx] };
                     ok = CompileExpr(item.value.get(), fobj, true) && ok;
 
                     // the keys with the script hash type are names, the other ones are expressions
