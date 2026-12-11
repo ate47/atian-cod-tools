@@ -81,18 +81,20 @@ namespace tool::gsc::opcode {
                 0,
                 0
             );
-            t10f->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64A(str); });
-            t10f->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str) {
-                return hash::HashIWDVar(str);
+            t10f->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64A(str, start) : hash::Hash64A(str);
             });
-            t10f->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str) {
-                return hash::HashIWAsset(str);
+            t10f->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashIWDVar(str, start);
             });
-            t10f->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str) {
-                return hash::HashX32(str);
+            t10f->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::HashIWAsset(str, start) : hash::HashIWAsset(str);
             });
-            t10f->RegisterVMHashOPCode('s', OPCODE_T10_GetScrHash, 8, [](const char* str) {
-                return hash::HashT10ScrSP(str);
+            t10f->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str, uint64_t start) {
+                return start ? hash::HashX32(str, start) : hash::HashX32(str);
+            });
+            t10f->RegisterVMHashOPCode('s', OPCODE_T10_GetScrHash, 8, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT10ScrSP(str);
             });
             t10f->RegisterDevCall(
                 "assert",

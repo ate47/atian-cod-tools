@@ -1,6 +1,6 @@
 #pragma once
 
-#include <tools/gsc/compiler/gsc_compiler_grammar.hpp>
+#include <tools/gsc/compiler/gsc_compiler_grammar_legacy.hpp>
 
 namespace tool::gsc::compiler {
     class CompileObject;

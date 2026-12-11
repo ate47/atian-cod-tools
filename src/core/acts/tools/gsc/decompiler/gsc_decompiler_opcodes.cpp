@@ -2973,17 +2973,14 @@ namespace tool::gsc::opcode {
 
                 // node->AddParam();
 
-                if (context.m_stack.size()) {
+                while (context.m_stack.size()) {
                     if (context.PeekASMCNode()->m_type == TYPE_PRECODEPOS) {
                         // clear PreScriptCall
                         delete context.PopASMCNode();
-                    } else {
-                        node->AddParam(context.PopASMCNode());
-                        if (context.m_stack.size() && context.PeekASMCNode()->m_type == TYPE_PRECODEPOS) {
-                            // clear PreScriptCall
-                            delete context.PopASMCNode();
-                        }
+                        break;
                     }
+
+                    node->AddParam(context.PopASMCNode());
                 }
 
                 context.PushASMCNode(node);
@@ -4859,10 +4856,20 @@ namespace tool::gsc::opcode {
             const OPCodeInfopushopn opBit_Xor{
                 OPCODE_Bit_Xor, "Bit_Xor", 2, "^", TYPE_OPERATION_MERGE, PRIORITY_BIT_XOR
             };
-            const OPCodeInfopushopn opGreaterThan{ OPCODE_GreaterThan, "GreaterThan", 2,     ">",   TYPE_OPERATION2,
-                                                   PRIORITY_COMPARE,   false,         false, false, true };
-            const OPCodeInfopushopn opLessThan{ OPCODE_LessThan,  "LessThan", 2,     "<",   TYPE_OPERATION2,
-                                                PRIORITY_COMPARE, false,      false, false, true };
+            const OPCodeInfopushopn opGreaterThan{ OPCODE_GreaterThan,
+                                                   "GreaterThan",
+                                                   2,
+                                                   ">",
+                                                   TYPE_OPERATION2,
+                                                   PRIORITY_COMPARE,
+                                                   false,
+                                                   false,
+                                                   false,
+                                                   true,
+                                                   false };
+            const OPCodeInfopushopn opLessThan{
+                OPCODE_LessThan, "LessThan", 2, "<", TYPE_OPERATION2, PRIORITY_COMPARE, false, false, false, true, false
+            };
             const OPCodeInfopushopn opGreaterThanOrEqualTo{ OPCODE_GreaterThanOrEqualTo,
                                                             "GreaterThanOrEqualTo",
                                                             2,
@@ -4872,7 +4879,8 @@ namespace tool::gsc::opcode {
                                                             false,
                                                             false,
                                                             false,
-                                                            true };
+                                                            true,
+                                                            false };
             const OPCodeInfopushopn opLessThanOrEqualTo{ OPCODE_LessThanOrEqualTo,
                                                          "LessThanOrEqualTo",
                                                          2,
@@ -4882,11 +4890,30 @@ namespace tool::gsc::opcode {
                                                          false,
                                                          false,
                                                          false,
-                                                         true };
-            const OPCodeInfopushopn opShiftRight{ OPCODE_ShiftRight,    "ShiftRight",       2, ">>",
-                                                  TYPE_OPERATION_MERGE, PRIORITY_BIT_SHIFTS };
-            const OPCodeInfopushopn opShiftLeft{ OPCODE_ShiftLeft,     "ShiftLeft",        2, "<<",
-                                                 TYPE_OPERATION_MERGE, PRIORITY_BIT_SHIFTS };
+                                                         true,
+                                                         false };
+            const OPCodeInfopushopn opShiftRight{ OPCODE_ShiftRight,
+                                                  "ShiftRight",
+                                                  2,
+                                                  ">>",
+                                                  TYPE_OPERATION_MERGE,
+                                                  PRIORITY_BIT_SHIFTS,
+                                                  false,
+                                                  false,
+                                                  false,
+                                                  false,
+                                                  false };
+            const OPCodeInfopushopn opShiftLeft{ OPCODE_ShiftLeft,
+                                                 "ShiftLeft",
+                                                 2,
+                                                 "<<",
+                                                 TYPE_OPERATION_MERGE,
+                                                 PRIORITY_BIT_SHIFTS,
+                                                 false,
+                                                 false,
+                                                 false,
+                                                 false,
+                                                 false };
 
             const OPCodeInfopushopn opPlus{ OPCODE_Plus, "Plus", 2, "+", TYPE_OPERATION_MERGE, PRIORITY_PLUS };
             const OPCodeInfopushopn opMinus{ OPCODE_Minus,  "Minus", 2,     "-",   TYPE_OPERATION_MERGE,
@@ -4901,10 +4928,19 @@ namespace tool::gsc::opcode {
             const OPCodeInfopushopn opMultiply{
                 OPCODE_Multiply, "Multiply", 2, "*", TYPE_OPERATION_MERGE, PRIORITY_MULT
             };
-            const OPCodeInfopushopn opEqual{ OPCODE_Equal,    "Equal", 2,     "==",  TYPE_OPERATION2,
-                                             PRIORITY_EQUALS, false,   false, false, true };
-            const OPCodeInfopushopn opSuperEqual{ OPCODE_SuperEqual, "SuperEqual", 2,     "===", TYPE_OPERATION2,
-                                                  PRIORITY_EQUALS,   false,        false, false, true };
+            const OPCodeInfopushopn opEqual{ OPCODE_Equal, "Equal", 2,    "==", TYPE_OPERATION2, PRIORITY_EQUALS, false,
+                                             false,        false,   true, false };
+            const OPCodeInfopushopn opSuperEqual{ OPCODE_SuperEqual,
+                                                  "SuperEqual",
+                                                  2,
+                                                  "===",
+                                                  TYPE_OPERATION2,
+                                                  PRIORITY_EQUALS,
+                                                  false,
+                                                  false,
+                                                  false,
+                                                  true,
+                                                  false };
             const OPCodeInfopushopn opT10_GreaterThanOrSuperEqualTo{ OPCODE_T10_GreaterThanOrSuperEqualTo,
                                                                      "T10_GreaterThanOrSuperEqualTo",
                                                                      2,
@@ -4914,7 +4950,8 @@ namespace tool::gsc::opcode {
                                                                      false,
                                                                      false,
                                                                      false,
-                                                                     true };
+                                                                     true,
+                                                                     false };
             const OPCodeInfopushopn opT10_LowerThanOrSuperEqualTo{ OPCODE_T10_LowerThanOrSuperEqualTo,
                                                                    "T10_LowerThanOrSuperEqualTo",
                                                                    2,
@@ -4924,13 +4961,22 @@ namespace tool::gsc::opcode {
                                                                    false,
                                                                    false,
                                                                    false,
-                                                                   true };
-            const OPCodeInfopushopn opNotEqual{ OPCODE_NotEqual, "NotEqual", 2,     "!=",  TYPE_OPERATION2,
-                                                PRIORITY_EQUALS, false,      false, false, true };
-            const OPCodeInfopushopn opSuperNotEqual{
-                OPCODE_SuperNotEqual, "SuperNotEqual", 2,     "!==", TYPE_OPERATION2,
-                PRIORITY_EQUALS,      false,           false, false, true
+                                                                   true,
+                                                                   false };
+            const OPCodeInfopushopn opNotEqual{
+                OPCODE_NotEqual, "NotEqual", 2, "!=", TYPE_OPERATION2, PRIORITY_EQUALS, false, false, false, true, false
             };
+            const OPCodeInfopushopn opSuperNotEqual{ OPCODE_SuperNotEqual,
+                                                     "SuperNotEqual",
+                                                     2,
+                                                     "!==",
+                                                     TYPE_OPERATION2,
+                                                     PRIORITY_EQUALS,
+                                                     false,
+                                                     false,
+                                                     false,
+                                                     true,
+                                                     false };
 
             const OPCodeInfopushopn opBoolComplement{ OPCODE_BoolComplement, "BoolComplement", 1,   "~",
                                                       TYPE_OPERATION1,       PRIORITY_UNARY,   true };

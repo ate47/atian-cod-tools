@@ -56,7 +56,7 @@ namespace tool::gsc::vm {
                         // use all the known hashes for this VM
                         for (auto& [k, func] : ctx.m_vmInfo->hashesFunc) {
                             try {
-                                int64_t hash = func.hashFunc(str);
+                                int64_t hash = func(str);
 
                                 if (hash) {
                                     if (ctx.opt.m_header) {

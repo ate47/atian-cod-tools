@@ -68,6 +68,11 @@ namespace tool::gsc::ast {
     void AstConstExpr::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(value, visitor); }
     std::string AstConstExpr::ToString() const { return std::format("AstConstExpr({})", name); }
 
+    void AstStaticAssert::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(condition, visitor); }
+    std::string AstStaticAssert::ToString() const {
+        return message.empty() ? "AstStaticAssert" : std::format("AstStaticAssert({})", Quote(message));
+    }
+
     void AstClassDef::VisitChildren(AbstractAstNodeVisitor& visitor) {
         for (const AstClassVar& var : vars) {
             VisitNode(var.defaultValue, visitor);
@@ -222,14 +227,11 @@ namespace tool::gsc::ast {
 
     void AstHashString::VisitChildren(AbstractAstNodeVisitor& visitor) {}
     std::string AstHashString::ToString() const {
-        if (typeName.empty()) {
+        if (!hash) {
             return std::format("AstHashString({}, {})", typeChar, Quote(value));
         }
-        return std::format("AstHashString({}, {})", typeName, Quote(value));
+        return std::format("AstHashString({}, {}, 0x{:x})", typeChar, Quote(value), hash);
     }
-
-    void AstScrHash::VisitChildren(AbstractAstNodeVisitor& visitor) {}
-    std::string AstScrHash::ToString() const { return std::format("AstScrHash(#{})", name); }
 
     void AstAnimTree::VisitChildren(AbstractAstNodeVisitor& visitor) {}
     std::string AstAnimTree::ToString() const { return std::format("AstAnimTree(${})", name); }
@@ -367,5 +369,38 @@ namespace tool::gsc::ast {
         VisitNode(index, visitor);
     }
     std::string AstIndex::ToString() const { return "AstIndex"; }
+
+    void AstConstEval::VisitChildren(AbstractAstNodeVisitor& visitor) { VisitNode(value, visitor); }
+    std::string AstConstEval::ToString() const { return "AstConstEval"; }
+
+    /*
+     * Scopes
+     */
+
+    AstSymbol* AstScope::Find(const std::string& key) const {
+        std::unordered_map<std::string, AstSymbol*>::const_iterator it{ m_byName.find(key) };
+        return it == m_byName.end() ? nullptr : it->second;
+    }
+
+    AstSymbol* AstScope::Declare(
+        const std::string& key, AstSymbolKind kind, const std::string& name, const Location& decl, const AstNode* node
+    ) {
+        AstSymbol* existing{ Find(key) };
+        if (existing) {
+            return existing;
+        }
+        AstSymbol* symbol{ CreateUnnamed(kind, name, decl) };
+        symbol->node = node;
+        m_byName[key] = symbol;
+        return symbol;
+    }
+
+    AstSymbol* AstScope::CreateUnnamed(AstSymbolKind kind, const std::string& name, const Location& decl) {
+        std::unique_ptr<AstSymbol>& symbol{ m_symbols.emplace_back(std::make_unique<AstSymbol>()) };
+        symbol->kind = kind;
+        symbol->name = name;
+        symbol->decl = decl;
+        return symbol.get();
+    }
 
 } // namespace tool::gsc::ast

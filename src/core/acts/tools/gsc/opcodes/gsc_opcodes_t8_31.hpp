@@ -24,8 +24,12 @@ namespace tool::gsc::opcode {
             vt831->RegisterVMGlobalVariable("world");
             vt831->RegisterVMGlobalVariable("sharedstructs");
             vt831->RegisterVMGlobalVariable("memory");
-            vt831->RegisterVMHashOPCode('#', OPCODE_GetHash32, 4, [](const char* str) { return hash::HashT7(str); });
-            vt831->RegisterVMHashOPCode('s', OPCODE_GetHash32, 4, [](const char* str) { return hash::HashT7(str); });
+            vt831->RegisterVMHashOPCode('#', OPCODE_GetHash32, 4, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT7(str);
+            });
+            vt831->RegisterVMHashOPCode('s', OPCODE_GetHash32, 4, [](const char* str, uint64_t start) {
+                return start ? 0 : hash::HashT7(str);
+            });
             vt831->RegisterDevCall("assert", "assertmsg", "errormsg", "throw", "println");
             vt831->RegisterDatatype("functionptr", "string", "array", "weapon", "int", "float", "vec");
             vt831->RegisterDatatypeRenamed("function", "functionptr");

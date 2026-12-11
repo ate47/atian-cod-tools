@@ -732,19 +732,33 @@ namespace tool::gsc::opcode {
                     }
                 }
 
-                if (!jump->m_operand || jump->m_operand->m_type != TYPE_FUNC_IS_DEFINED) {
+                if (!jump->m_operand) {
                     break; // not jumpif(isdefined(??))
                 }
 
-                auto* isDefinedFunc = static_cast<ASMContextNodeFunctionOperator*>(jump->m_operand);
+                // isdefined(x) can come from EvalLocalVariableDefined (function operator) or from the IsDefined
+                // opcode (call operator with one operand)
+                ASMContextNode* isDefinedOperand{};
+                if (jump->m_operand->m_type == TYPE_FUNC_IS_DEFINED) {
+                    isDefinedOperand = static_cast<ASMContextNodeFunctionOperator*>(jump->m_operand)->m_operand;
+                } else if (jump->m_operand->m_type == TYPE_FUNC_IS_DEFINED_OP) {
+                    ASMContextNodeMultOp* isDefinedOp{ static_cast<ASMContextNodeMultOp*>(jump->m_operand) };
+                    if (isDefinedOp->m_operands.size() == 1) {
+                        isDefinedOperand = isDefinedOp->m_operands[0];
+                    }
+                }
 
-                if (isDefinedFunc->m_operand->m_type != TYPE_IDENTIFIER || set->m_left->m_type != TYPE_IDENTIFIER ||
+                if (!isDefinedOperand) {
+                    break; // not jumpif(isdefined(??))
+                }
+
+                if (isDefinedOperand->m_type != TYPE_IDENTIFIER || set->m_left->m_type != TYPE_IDENTIFIER ||
                     !set->m_right) {
                     break; // not isdefined(param_name) or not param_name = ...
                 }
                 uint64_t name = static_cast<ASMContextNodeIdentifier*>(set->m_left)->m_value;
 
-                if (static_cast<ASMContextNodeIdentifier*>(isDefinedFunc->m_operand)->m_value != name) {
+                if (static_cast<ASMContextNodeIdentifier*>(isDefinedOperand)->m_value != name) {
                     break; // not the same name value
                 }
 

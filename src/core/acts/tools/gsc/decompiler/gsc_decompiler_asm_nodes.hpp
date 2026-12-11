@@ -882,7 +882,7 @@ namespace tool::gsc::opcode {
             ASMContextNode* operand2, bool isBoolValue, bool isAssociative, ASMContextNodeType type = TYPE_UNDEFINED
         )
             : ASMContextNode(priority, type), m_description(description), m_operand1(operand1), m_operand2(operand2),
-              m_isBoolValue(isBoolValue) {}
+              m_isBoolValue(isBoolValue), m_isAssociative(isAssociative) {}
         ~ASMContextNodeOp2() {
             delete m_operand1;
             delete m_operand2;
@@ -898,6 +898,20 @@ namespace tool::gsc::opcode {
                 m_isAssociative,
                 m_type
             );
+        }
+
+        // the right operand needs parenthesis if its priority is lower, or if it is the same and the operator isn't
+        // associative with it: a - (b - c), a * (b % c), a << (b << c). Only the same associative operator can be
+        // chained: a + (b + c) = a + b + c
+        bool NeedsRightParenthesis() const {
+            if (m_operand2->m_priority != m_priority) {
+                return m_operand2->m_priority < m_priority;
+            }
+            if (!m_isAssociative) {
+                return true;
+            }
+            const ASMContextNodeOp2* right{ dynamic_cast<const ASMContextNodeOp2*>(m_operand2) };
+            return right && std::strcmp(right->m_description, m_description) != 0;
         }
 
         void Dump(std::ostream& out, DecompContext& ctx) const override {
@@ -917,7 +931,7 @@ namespace tool::gsc::opcode {
 
             out << " " << m_description << " ";
 
-            if (m_operand2->m_priority < m_priority || (m_operand2->m_priority == m_priority && !m_isAssociative)) {
+            if (NeedsRightParenthesis()) {
                 out << "(";
                 if (ctx.opt.m_formatter->HasFlag(tool::gsc::formatter::FFL_SPACE_BEFOREAFTER_PARAMS)) {
                     out << " ";

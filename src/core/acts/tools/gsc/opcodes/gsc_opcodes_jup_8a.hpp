@@ -76,15 +76,21 @@ namespace tool::gsc::opcode {
                 0,
                 0
             );
-            v8a->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64(str); });
-            v8a->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str) {
-                return hash::HashIWDVar(str);
+            v8a->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64(str, start) : hash::Hash64(str);
             });
-            v8a->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str) {
-                return hash::HashIWAsset(str);
+            v8a->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashIWDVar(str, start);
             });
-            v8a->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str) { return hash::HashX32(str); });
-            v8a->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str) { return hash::HashJupScr(str); });
+            v8a->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::HashIWAsset(str, start) : hash::HashIWAsset(str);
+            });
+            v8a->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str, uint64_t start) {
+                return start ? hash::HashX32(str, start) : hash::HashX32(str);
+            });
+            v8a->RegisterVMHashOPCode('s', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::HashJupScr(str, start) : hash::HashJupScr(str);
+            });
             v8a->RegisterDevCall("assert", "assertmsg", "assertex", "println");
             v8a->RegisterDatatype(
                 "builtinfunction",

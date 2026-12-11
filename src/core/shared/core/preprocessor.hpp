@@ -33,7 +33,10 @@ namespace core::preprocessor {
         bool devBlockAsComment{};
         bool noDefineExpr{};
         size_t currentDepth{};
+        // directory used to find the files of the #insert
         std::filesystem::path cwd{ std::filesystem::current_path() };
+        // other directories used to find the files of the #insert if the file isn't in the cwd (in this order)
+        std::vector<std::filesystem::path> insertSearchPaths{};
 
         bool AddDefineConfig(const std::string& config);
 

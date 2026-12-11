@@ -7,7 +7,7 @@ prog: (
 		// function blocks
 		| function 
 		// object info
-		| include | precache | using_animtree | namespace | filenamespace | constexpr 
+		| include | precache | using_animtree | namespace | filenamespace | constexpr | static_assert
 		// class definitions (bo3 and later)
 		| class_def
 	)* EOF;
@@ -18,6 +18,7 @@ precache: '#precache' '(' STRING ',' STRING ')' ';';
 namespace: '#namespace' IDENTIFIER ';';
 filenamespace: '#file' (IDENTIFIER | PATH) ';';
 constexpr: ('#constexpr' | '#define') IDENTIFIER '=' expression ';';
+static_assert: '#static_assert' '(' expression (',' STRING )? ')' ';';
 
 class_def: 'class' IDENTIFIER (':' IDENTIFIER (',' IDENTIFIER)* )? '{' (class_var | function)* '}';
 class_var: ('var' IDENTIFIER ('=' expression)? ';');
@@ -68,7 +69,9 @@ statement_foreach:
 
 statement_if: 'if' '(' expression ')' statement ('else' statement)?;
 statement_switch: 'switch' '(' expression ')' '{' (('case' const_expr | 'default') ':' (statement)*)+'}';
-statement_inst: (expression | operator_inst | statement_dowhile | function_call_exp | nop_def | devop_def | array_unpack) ';';
+// a function call is an expression
+// array_unpack is first: '[a, b] = c' is also an assignment to an array expression
+statement_inst: (array_unpack | expression | operator_inst | statement_dowhile | nop_def | devop_def) ';';
 
 // dev ops and nops for special supports
 nop_def: ('nop' | 'Nop') ('(' number ')')?;
@@ -85,28 +88,27 @@ operator_inst: BUILTIN (IDENTIFIER | expression)?;
 // iw format to unpack arrays into variables, e.g. [a,b,c] = myArray
 array_unpack: '[' IDENTIFIER (',' IDENTIFIER)* ']' '=' expression;
 
+// The assignment target (left side) is checked by the AST builder (identifier, member or index), parsing any expression
+// as the left side avoids to look at all the tokens of the left side to find the '=' (see gsc_compiler_ast.cpp).
 expression:
-	set_expression
-	| expression0 '?' expression ':' expression
-	| expression0
+	expression0 (
+		(
+			'='
+			| '+='
+			| '-='
+			| '/='
+			| '*='
+			| '%='
+			| '&='
+			| '|='
+			| '^='
+			| '<<='
+			| '>>='
+			| '~='
+		) expression
+		| '?' expression ':' expression
+	)?
 	;
-
-set_expression:
-	left_value (
-		'='
-		| '+='
-		| '-='
-		| '/='
-		| '*='
-		| '%='
-		| '&='
-		| '|='
-		| '^='
-		| '<<='
-		| '>>='
-		| '~='
-	) expression
-;
 
 expression0: expression0 '??' expression1 | expression1;
 expression1: expression1 '||' expression2 | expression2;
@@ -124,29 +126,24 @@ expression8: expression8 ('<' | '<=') expression9 | expression9;
 expression9: expression9 ('<<' | '>>') expression10 | expression10;
 expression10: expression10 ('+' | '-') expression11 | expression11;
 expression11: expression11 ('*' | '/' | '%') expression12 | expression12;
-expression12: ('!' | '~') expression13 | ('++' | '--') left_value | left_value ('++' | '--') | is_expression | expression13;
-expression13: function_call_exp | expression14;
-expression14: const_expr | expression15 | left_value;
+expression12:
+	('!' | '~') expression13
+	| ('++' | '--') expression13
+	| expression13 (('++' | '--') | 'is' ('not')? (IDENTIFIER | BOOL_VALUE | 'function' | UNDEFINED_VALUE))?
+	;
+
+// Member accesses, indexes and calls, the call can use an object ('self thread func()') and be chained. All the
+// alternatives are decided with the next token, the kind of expression (value, call) is given by the tree.
+expression13:
+	expression13 ('.' | '?.') (idf | ('(' expression ')'))
+	| expression13 '[' expression ']'
+	| expression13 ('thread' | 'childthread' | 'threadendon' | 'builtin')? function_component '(' expression_list ')'
+	| ('thread' | 'childthread' | 'threadendon' | 'builtin')? function_component '(' expression_list ')'
+	| expression15
+	| const_expr
+	;
+
 expression15: ('(' expression ')');
-
-is_expression: expression13 'is' ('not')? (IDENTIFIER | BOOL_VALUE | 'function' | UNDEFINED_VALUE);
-
-function_call_exp:
-	function_call 
-	| expression14 ('thread' | 'childthread' | 'threadendon' | 'builtin')? function_component '(' expression_list ')';
-
-
-function_call: 
-	('thread' | 'childthread' | 'threadendon'  | 'builtin')? function_component '(' expression_list ')'
-	| (const_expr | expression15 ) ('thread' | 'childthread' | 'threadendon'  | 'builtin')? function_component '(' expression_list ')'
-    | function_call ('thread' | 'childthread' | 'threadendon'  | 'builtin')? function_component '(' expression_list ')';
-
-left_value:
-	idf
-	| left_value ('.' | '?.') (idf | ('(' expression ')'))
-	| left_value '[' expression ']'
-	| (function_call | const_expr | expression15) ('.' | '?.') (idf | ('(' expression ')'))
-	| (function_call | const_expr | expression15) '[' expression ']';
 
 const_expr:
 	  class_init
@@ -154,6 +151,7 @@ const_expr:
 	| struct_def 
 	| function
 	| const_expr_static
+	| constexpr_expr
 	| UNDEFINED_VALUE
 	| function_ref
 	| anim_ref
@@ -172,12 +170,22 @@ const_expr_static:
 	| ANIMTREE_IDENTIFIER
 	;
 
+constexpr_expr: 'constexpr' '(' expression ')';
+
 function_ref:
 	'&' (IDENTIFIER '::')? IDENTIFIER
 	// lazy link reference
 	| '@' IDENTIFIER '<' PATH '>' '::' IDENTIFIER
-	| '&' left_value
+	| '&' ref_target
     ;
+
+// target of a reference to a function pointer: &self.func, &array[0]
+ref_target:
+	ref_target ('.' | '?.') (idf | ('(' expression ')'))
+	| ref_target '[' expression ']'
+	| idf
+	| expression15
+	;
 
 // %str -> using_animtree %tree::str -> self define
 anim_ref: '%' IDENTIFIER ('::' IDENTIFIER) ?;

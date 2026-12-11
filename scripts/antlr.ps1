@@ -2,6 +2,8 @@ param(
     [switch]
     $gsc,
     [switch]
+    $gscLegacy,
+    [switch]
     $ddl,
     [switch]
     $adl
@@ -35,6 +37,15 @@ try {
         Move-Item .antlr4\grammar\*.h src\core\acts\tools\gsc\compiler\grammar -Force
     }
     
+    if ($gscLegacy) {
+        # copy of the grammar used by the parse tree compiler (CompileGsc)
+        java -jar scripts/antlr4.jar -o .antlr4 -Dlanguage=Cpp .\grammar\gscLegacy.g4 -no-listener -visitor -Werror
+        AddPrecompHeader
+        New-Item -ItemType Directory src\core\acts\tools\gsc\compiler\grammar_legacy -ErrorAction Ignore > $null
+        Move-Item .antlr4\grammar\*.cpp src\core\acts\tools\gsc\compiler\grammar_legacy -Force
+        Move-Item .antlr4\grammar\*.h src\core\acts\tools\gsc\compiler\grammar_legacy -Force
+    }
+
     if ($ddl) {
         java -jar scripts/antlr4.jar -o .antlr4 -Dlanguage=Cpp .\grammar\ddl.g4 -no-listener -visitor -Werror
         AddPrecompHeader

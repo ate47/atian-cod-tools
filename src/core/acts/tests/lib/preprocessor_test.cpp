@@ -332,9 +332,32 @@ TEST_CASE("preprocessor: #insert", "[lib][preprocessor]") {
         std::string str{ "#insert inc.gsh;\nx = V;" };
         REQUIRE(Apply(opt, str, messages));
         CHECK(opt.defines.contains("V"));
-        // the inserted text is removed (only the defines are kept), and the inserted new lines are replaced by spaces
-        CHECK(Squash(str) == "x = 7;");
+        // the inserted text is kept (the defines are applied), and the inserted new lines are replaced by spaces
+        CHECK(Squash(str) == "foo x = 7;");
         CHECK(CountLines(str) == 1);
+    }
+
+    SECTION("the inserted text is kept") {
+        dir.Write("inc.gsh", "#constexpr C = 5;\n// a comment\n#define V 7\n");
+        std::string str{ "#insert inc.gsh;\n#static_assert(C == V);" };
+        REQUIRE(Apply(opt, str, messages));
+        CHECK(Squash(str) == "#constexpr C = 5; #static_assert(C == 7);");
+        CHECK(CountLines(str) == 1);
+    }
+
+    SECTION("the other search paths are used if the file isn't in the cwd") {
+        dir.Write("other/inc.gsh", "#constexpr C = 5;");
+        opt.insertSearchPaths.push_back(dir / "other");
+
+        std::string str{ "#insert inc.gsh;" };
+        REQUIRE(Apply(opt, str, messages));
+        CHECK(Squash(str) == "#constexpr C = 5;");
+
+        // the cwd is used first
+        dir.Write("inc.gsh", "#constexpr D = 6;");
+        str = "#insert inc.gsh;";
+        REQUIRE(Apply(opt, str, messages));
+        CHECK(Squash(str) == "#constexpr D = 6;");
     }
 
     SECTION("the file is read from a sub directory") {
@@ -346,7 +369,7 @@ TEST_CASE("preprocessor: #insert", "[lib][preprocessor]") {
 
         str = "#insert sub/inc.gsh;\nafter";
         REQUIRE(Apply(opt, str, messages));
-        CHECK(Squash(str) == "after");
+        CHECK(Squash(str) == "inserted after");
     }
 
     SECTION("missing file") {

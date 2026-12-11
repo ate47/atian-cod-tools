@@ -162,7 +162,7 @@ namespace tool::gsc::compiler {
         uint64_t val;
 
         if (!hash::TryHashPattern(ss, val)) {
-            val = func->hashFunc(ss);
+            val = (*func)(ss);
             if (!val) {
                 obj.info.PrintLineMessage(
                     core::logs::LVL_ERROR,
@@ -338,6 +338,7 @@ namespace tool::gsc::compiler {
                 );
                 return false;
             }
+            case gscParser::RuleConstexpr_expr:
             case gscParser::RuleConst_expr:
             case gscParser::RuleConst_expr_static:
             case gscParser::RuleNumber:
@@ -2376,6 +2377,23 @@ namespace tool::gsc::compiler {
                 }
                 return true;
             }
+            case gscParser::RuleConstexpr_expr: {
+                // constexpr(value), the value should be a constant number
+                bool extracted;
+                int64_t value = obj.NumberNodeValue(rule->children[2], false, &extracted);
+                if (!extracted) {
+                    obj.info.PrintLineMessage(
+                        core::logs::LVL_ERROR,
+                        rule->children[2],
+                        "The value of constexpr() isn't a constant number"
+                    );
+                    return false;
+                }
+                if (expressVal) {
+                    fobj.AddNode(rule, obj.BuildAscmNodeData(value));
+                }
+                return true;
+            }
             case gscParser::RuleConst_expr:
             case gscParser::RuleConst_expr_static:
             case gscParser::RuleNumber:
@@ -3888,6 +3906,36 @@ namespace tool::gsc::compiler {
         return true;
     }
 
+    // #static_assert(condition, "message");, the condition should be a constant number
+    static bool ParseStaticAssert(RuleContext* assertion, CompileObject& obj) {
+        bool extracted;
+        int64_t value = obj.NumberNodeValue(assertion->children[2], false, &extracted);
+
+        if (!extracted) {
+            obj.info.PrintLineMessage(
+                core::logs::LVL_ERROR,
+                assertion->children[2],
+                "The condition of the static assert isn't a constant number"
+            );
+            return false;
+        }
+
+        if (!value) {
+            std::string message{};
+            if (assertion->children.size() > 5) {
+                message = ParseString(dynamic_cast<TerminalNode*>(assertion->children[4]));
+            }
+            obj.info.PrintLineMessage(
+                core::logs::LVL_ERROR,
+                assertion,
+                message.empty() ? std::string{ "Static assertion failed" }
+                                : std::format("Static assertion failed: {}", message)
+            );
+            return false;
+        }
+        return true;
+    }
+
     bool ParseProg(gscParser::ProgContext* prog, gscParser& parser, CompileObject& obj) {
         if (prog->getTreeType() == TREE_ERROR) {
             obj.info.PrintLineMessage(core::logs::LVL_ERROR, prog, "Bad prog context");
@@ -3979,6 +4027,11 @@ namespace tool::gsc::compiler {
                 break;
             case gscParser::RuleConstexpr:
                 if (!ParseConstExpr(rule, parser, obj)) {
+                    return false;
+                }
+                break;
+            case gscParser::RuleStatic_assert:
+                if (!ParseStaticAssert(rule, obj)) {
                     return false;
                 }
                 break;

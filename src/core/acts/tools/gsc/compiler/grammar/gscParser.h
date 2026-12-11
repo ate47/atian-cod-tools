@@ -27,32 +27,30 @@ public:
     T__74 = 75, T__75 = 76, T__76 = 77, T__77 = 78, T__78 = 79, T__79 = 80, 
     T__80 = 81, T__81 = 82, T__82 = 83, T__83 = 84, T__84 = 85, T__85 = 86, 
     T__86 = 87, T__87 = 88, T__88 = 89, T__89 = 90, T__90 = 91, T__91 = 92, 
-    T__92 = 93, T__93 = 94, T__94 = 95, NEWLINE = 96, WHITESPACE = 97, INTEGER10 = 98, 
-    INTEGER16 = 99, INTEGER8 = 100, INTEGER2 = 101, FLOATVAL = 102, BUILTIN = 103, 
-    BOOL_VALUE = 104, UNDEFINED_VALUE = 105, IDENTIFIER = 106, SCR_HASH = 107, 
-    ANIMTREE_IDENTIFIER = 108, PATH = 109, STRING = 110, ISTRING = 111, 
-    HASHSTRING = 112
+    T__92 = 93, T__93 = 94, T__94 = 95, T__95 = 96, T__96 = 97, NEWLINE = 98, 
+    WHITESPACE = 99, INTEGER10 = 100, INTEGER16 = 101, INTEGER8 = 102, INTEGER2 = 103, 
+    FLOATVAL = 104, BUILTIN = 105, BOOL_VALUE = 106, UNDEFINED_VALUE = 107, 
+    IDENTIFIER = 108, SCR_HASH = 109, ANIMTREE_IDENTIFIER = 110, PATH = 111, 
+    STRING = 112, ISTRING = 113, HASHSTRING = 114
   };
 
   enum {
     RuleProg = 0, RuleInclude = 1, RuleUsing_animtree = 2, RulePrecache = 3, 
-    RuleNamespace = 4, RuleFilenamespace = 5, RuleConstexpr = 6, RuleClass_def = 7, 
-    RuleClass_var = 8, RuleFunction = 9, RuleDetour_info = 10, RuleParam_list = 11, 
-    RuleParam_val = 12, RuleExpression_list = 13, RuleStatement_block = 14, 
-    RuleStatement = 15, RuleStatement_dev_block = 16, RuleStatement_for = 17, 
-    RuleStatement_while = 18, RuleStatement_dowhile = 19, RuleStatement_foreach = 20, 
-    RuleStatement_if = 21, RuleStatement_switch = 22, RuleStatement_inst = 23, 
-    RuleNop_def = 24, RuleDevop_def = 25, RuleFunction_component = 26, RuleOperator_inst = 27, 
-    RuleArray_unpack = 28, RuleExpression = 29, RuleSet_expression = 30, 
-    RuleExpression0 = 31, RuleExpression1 = 32, RuleExpression2 = 33, RuleExpression3 = 34, 
-    RuleExpression4 = 35, RuleExpression5 = 36, RuleExpression6 = 37, RuleExpression7 = 38, 
-    RuleExpression8 = 39, RuleExpression9 = 40, RuleExpression10 = 41, RuleExpression11 = 42, 
-    RuleExpression12 = 43, RuleExpression13 = 44, RuleExpression14 = 45, 
-    RuleExpression15 = 46, RuleIs_expression = 47, RuleFunction_call_exp = 48, 
-    RuleFunction_call = 49, RuleLeft_value = 50, RuleConst_expr = 51, RuleConst_expr_static = 52, 
-    RuleFunction_ref = 53, RuleAnim_ref = 54, RuleData_ref = 55, RuleNumber = 56, 
-    RuleVector_value = 57, RuleArray_def = 58, RuleStruct_def = 59, RuleClass_init = 60, 
-    RuleIdf = 61
+    RuleNamespace = 4, RuleFilenamespace = 5, RuleConstexpr = 6, RuleStatic_assert = 7, 
+    RuleClass_def = 8, RuleClass_var = 9, RuleFunction = 10, RuleDetour_info = 11, 
+    RuleParam_list = 12, RuleParam_val = 13, RuleExpression_list = 14, RuleStatement_block = 15, 
+    RuleStatement = 16, RuleStatement_dev_block = 17, RuleStatement_for = 18, 
+    RuleStatement_while = 19, RuleStatement_dowhile = 20, RuleStatement_foreach = 21, 
+    RuleStatement_if = 22, RuleStatement_switch = 23, RuleStatement_inst = 24, 
+    RuleNop_def = 25, RuleDevop_def = 26, RuleFunction_component = 27, RuleOperator_inst = 28, 
+    RuleArray_unpack = 29, RuleExpression = 30, RuleExpression0 = 31, RuleExpression1 = 32, 
+    RuleExpression2 = 33, RuleExpression3 = 34, RuleExpression4 = 35, RuleExpression5 = 36, 
+    RuleExpression6 = 37, RuleExpression7 = 38, RuleExpression8 = 39, RuleExpression9 = 40, 
+    RuleExpression10 = 41, RuleExpression11 = 42, RuleExpression12 = 43, 
+    RuleExpression13 = 44, RuleExpression15 = 45, RuleConst_expr = 46, RuleConst_expr_static = 47, 
+    RuleConstexpr_expr = 48, RuleFunction_ref = 49, RuleRef_target = 50, 
+    RuleAnim_ref = 51, RuleData_ref = 52, RuleNumber = 53, RuleVector_value = 54, 
+    RuleArray_def = 55, RuleStruct_def = 56, RuleClass_init = 57, RuleIdf = 58
   };
 
   explicit gscParser(antlr4::TokenStream *input);
@@ -79,6 +77,7 @@ public:
   class NamespaceContext;
   class FilenamespaceContext;
   class ConstexprContext;
+  class Static_assertContext;
   class Class_defContext;
   class Class_varContext;
   class FunctionContext;
@@ -102,7 +101,6 @@ public:
   class Operator_instContext;
   class Array_unpackContext;
   class ExpressionContext;
-  class Set_expressionContext;
   class Expression0Context;
   class Expression1Context;
   class Expression2Context;
@@ -117,15 +115,12 @@ public:
   class Expression11Context;
   class Expression12Context;
   class Expression13Context;
-  class Expression14Context;
   class Expression15Context;
-  class Is_expressionContext;
-  class Function_call_expContext;
-  class Function_callContext;
-  class Left_valueContext;
   class Const_exprContext;
   class Const_expr_staticContext;
+  class Constexpr_exprContext;
   class Function_refContext;
+  class Ref_targetContext;
   class Anim_refContext;
   class Data_refContext;
   class NumberContext;
@@ -154,6 +149,8 @@ public:
     FilenamespaceContext* filenamespace(size_t i);
     std::vector<ConstexprContext *> constexpr_();
     ConstexprContext* constexpr_(size_t i);
+    std::vector<Static_assertContext *> static_assert_();
+    Static_assertContext* static_assert_(size_t i);
     std::vector<Class_defContext *> class_def();
     Class_defContext* class_def(size_t i);
 
@@ -245,6 +242,20 @@ public:
   };
 
   ConstexprContext* constexpr_();
+
+  class  Static_assertContext : public antlr4::ParserRuleContext {
+  public:
+    Static_assertContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    ExpressionContext *expression();
+    antlr4::tree::TerminalNode *STRING();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  Static_assertContext* static_assert_();
 
   class  Class_defContext : public antlr4::ParserRuleContext {
   public:
@@ -497,13 +508,12 @@ public:
   public:
     Statement_instContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
+    Array_unpackContext *array_unpack();
     ExpressionContext *expression();
     Operator_instContext *operator_inst();
     Statement_dowhileContext *statement_dowhile();
-    Function_call_expContext *function_call_exp();
     Nop_defContext *nop_def();
     Devop_defContext *devop_def();
-    Array_unpackContext *array_unpack();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -588,7 +598,6 @@ public:
   public:
     ExpressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
-    Set_expressionContext *set_expression();
     Expression0Context *expression0();
     std::vector<ExpressionContext *> expression();
     ExpressionContext* expression(size_t i);
@@ -599,20 +608,6 @@ public:
   };
 
   ExpressionContext* expression();
-
-  class  Set_expressionContext : public antlr4::ParserRuleContext {
-  public:
-    Set_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    Left_valueContext *left_value();
-    ExpressionContext *expression();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Set_expressionContext* set_expression();
 
   class  Expression0Context : public antlr4::ParserRuleContext {
   public:
@@ -787,8 +782,9 @@ public:
     Expression12Context(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
     Expression13Context *expression13();
-    Left_valueContext *left_value();
-    Is_expressionContext *is_expression();
+    antlr4::tree::TerminalNode *IDENTIFIER();
+    antlr4::tree::TerminalNode *BOOL_VALUE();
+    antlr4::tree::TerminalNode *UNDEFINED_VALUE();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -801,8 +797,13 @@ public:
   public:
     Expression13Context(antlr4::ParserRuleContext *parent, size_t invokingState);
     virtual size_t getRuleIndex() const override;
-    Function_call_expContext *function_call_exp();
-    Expression14Context *expression14();
+    Function_componentContext *function_component();
+    Expression_listContext *expression_list();
+    Expression15Context *expression15();
+    Const_exprContext *const_expr();
+    Expression13Context *expression13();
+    IdfContext *idf();
+    ExpressionContext *expression();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -810,22 +811,7 @@ public:
   };
 
   Expression13Context* expression13();
-
-  class  Expression14Context : public antlr4::ParserRuleContext {
-  public:
-    Expression14Context(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    Const_exprContext *const_expr();
-    Expression15Context *expression15();
-    Left_valueContext *left_value();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Expression14Context* expression14();
-
+  Expression13Context* expression13(int precedence);
   class  Expression15Context : public antlr4::ParserRuleContext {
   public:
     Expression15Context(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -839,73 +825,6 @@ public:
 
   Expression15Context* expression15();
 
-  class  Is_expressionContext : public antlr4::ParserRuleContext {
-  public:
-    Is_expressionContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    Expression13Context *expression13();
-    antlr4::tree::TerminalNode *IDENTIFIER();
-    antlr4::tree::TerminalNode *BOOL_VALUE();
-    antlr4::tree::TerminalNode *UNDEFINED_VALUE();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Is_expressionContext* is_expression();
-
-  class  Function_call_expContext : public antlr4::ParserRuleContext {
-  public:
-    Function_call_expContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    Function_callContext *function_call();
-    Expression14Context *expression14();
-    Function_componentContext *function_component();
-    Expression_listContext *expression_list();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Function_call_expContext* function_call_exp();
-
-  class  Function_callContext : public antlr4::ParserRuleContext {
-  public:
-    Function_callContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    Function_componentContext *function_component();
-    Expression_listContext *expression_list();
-    Const_exprContext *const_expr();
-    Expression15Context *expression15();
-    Function_callContext *function_call();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Function_callContext* function_call();
-  Function_callContext* function_call(int precedence);
-  class  Left_valueContext : public antlr4::ParserRuleContext {
-  public:
-    Left_valueContext(antlr4::ParserRuleContext *parent, size_t invokingState);
-    virtual size_t getRuleIndex() const override;
-    IdfContext *idf();
-    Function_callContext *function_call();
-    Const_exprContext *const_expr();
-    Expression15Context *expression15();
-    ExpressionContext *expression();
-    Left_valueContext *left_value();
-
-
-    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
-   
-  };
-
-  Left_valueContext* left_value();
-  Left_valueContext* left_value(int precedence);
   class  Const_exprContext : public antlr4::ParserRuleContext {
   public:
     Const_exprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -915,6 +834,7 @@ public:
     Struct_defContext *struct_def();
     FunctionContext *function();
     Const_expr_staticContext *const_expr_static();
+    Constexpr_exprContext *constexpr_expr();
     antlr4::tree::TerminalNode *UNDEFINED_VALUE();
     Function_refContext *function_ref();
     Anim_refContext *anim_ref();
@@ -948,6 +868,19 @@ public:
 
   Const_expr_staticContext* const_expr_static();
 
+  class  Constexpr_exprContext : public antlr4::ParserRuleContext {
+  public:
+    Constexpr_exprContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    ExpressionContext *expression();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  Constexpr_exprContext* constexpr_expr();
+
   class  Function_refContext : public antlr4::ParserRuleContext {
   public:
     Function_refContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -955,7 +888,7 @@ public:
     std::vector<antlr4::tree::TerminalNode *> IDENTIFIER();
     antlr4::tree::TerminalNode* IDENTIFIER(size_t i);
     antlr4::tree::TerminalNode *PATH();
-    Left_valueContext *left_value();
+    Ref_targetContext *ref_target();
 
 
     virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
@@ -964,6 +897,22 @@ public:
 
   Function_refContext* function_ref();
 
+  class  Ref_targetContext : public antlr4::ParserRuleContext {
+  public:
+    Ref_targetContext(antlr4::ParserRuleContext *parent, size_t invokingState);
+    virtual size_t getRuleIndex() const override;
+    IdfContext *idf();
+    Expression15Context *expression15();
+    Ref_targetContext *ref_target();
+    ExpressionContext *expression();
+
+
+    virtual std::any accept(antlr4::tree::ParseTreeVisitor *visitor) override;
+   
+  };
+
+  Ref_targetContext* ref_target();
+  Ref_targetContext* ref_target(int precedence);
   class  Anim_refContext : public antlr4::ParserRuleContext {
   public:
     Anim_refContext(antlr4::ParserRuleContext *parent, size_t invokingState);
@@ -1094,8 +1043,8 @@ public:
   bool expression9Sempred(Expression9Context *_localctx, size_t predicateIndex);
   bool expression10Sempred(Expression10Context *_localctx, size_t predicateIndex);
   bool expression11Sempred(Expression11Context *_localctx, size_t predicateIndex);
-  bool function_callSempred(Function_callContext *_localctx, size_t predicateIndex);
-  bool left_valueSempred(Left_valueContext *_localctx, size_t predicateIndex);
+  bool expression13Sempred(Expression13Context *_localctx, size_t predicateIndex);
+  bool ref_targetSempred(Ref_targetContext *_localctx, size_t predicateIndex);
 
   // By default the static state used to implement the parser is lazily initialized during the first
   // call to the constructor. You can call this function if you wish to initialize the static state

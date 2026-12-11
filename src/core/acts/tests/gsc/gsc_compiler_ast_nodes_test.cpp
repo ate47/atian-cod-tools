@@ -397,29 +397,58 @@ TEST_CASE("AstIString", "[gsc][ast][nodes]") {
     CHECK(str.value == "LOC_TEST");
 }
 
-TEST_CASE("AstHashString: char and named types", "[gsc][ast][nodes]") {
+TEST_CASE("AstHashString: the type is mapped to a char", "[gsc][ast][nodes]") {
     AstParseResult res{};
 
+    // # is the x64 type
     const AstHashString& basic{ As<AstHashString>(ParseExpression(res, R"(#"my_hash")")) };
-    CHECK(basic.typeChar == '#');
-    CHECK(basic.typeName.empty());
+    CHECK(basic.typeChar == 'x');
     CHECK(basic.value == "my_hash");
+    // computed by the optimizer, it needs the VM
+    CHECK(basic.hash == 0);
+    CHECK(basic.ToString() == "AstHashString(x, \"my_hash\")");
 
     const AstHashString& typed{ As<AstHashString>(ParseExpression(res, R"(r"my_res")")) };
     CHECK(typed.typeChar == 'r');
     CHECK(typed.value == "my_res");
 
-    const AstHashString& named{ As<AstHashString>(ParseExpression(res, R"(#hash"my_name")")) };
-    CHECK(named.typeChar == 0);
-    CHECK(named.typeName == "hash");
+    const AstHashString& named{ As<AstHashString>(ParseExpression(res, R"(#scr"my_name")")) };
+    CHECK(named.typeChar == 's');
     CHECK(named.value == "my_name");
+
+    const AstHashString& dvar{ As<AstHashString>(ParseExpression(res, R"(#dvar"my_dvar")")) };
+    CHECK(dvar.typeChar == 'd');
+
+    const AstHashString& asset{ As<AstHashString>(ParseExpression(res, R"(%"my_asset")")) };
+    CHECK(asset.typeChar == 'a');
 }
 
-TEST_CASE("AstScrHash", "[gsc][ast][nodes]") {
+TEST_CASE("AstHashString: #name is a script hash", "[gsc][ast][nodes]") {
     AstParseResult res{};
-    const AstScrHash& hash{ As<AstScrHash>(ParseExpression(res, "#my_name")) };
-    CHECK(hash.name == "my_name");
-    CHECK(hash.ToString() == "AstScrHash(#my_name)");
+    const AstHashString& hash{ As<AstHashString>(ParseExpression(res, "#my_name")) };
+    CHECK(hash.typeChar == 's');
+    CHECK(hash.value == "my_name");
+    CHECK(hash.ToString() == "AstHashString(s, \"my_name\")");
+
+    // same node as s"my_name"
+    const AstHashString& same{ As<AstHashString>(ParseExpression(res, R"(s"my_name")")) };
+    CHECK(same.typeChar == 's');
+    CHECK(same.value == "my_name");
+}
+
+TEST_CASE("AstHashString: the hash is only in the description if it is computed", "[gsc][ast][nodes]") {
+    AstHashString node{};
+    node.typeChar = 'x';
+    node.value = "abc";
+    CHECK(node.ToString() == "AstHashString(x, \"abc\")");
+
+    node.hash = 0xabc;
+    CHECK(node.ToString() == "AstHashString(x, \"abc\", 0xabc)");
+}
+
+TEST_CASE("AstHashString: an unknown type is an error", "[gsc][ast][nodes]") {
+    AstParseResult res{ ParseGscAst("function f() {\n    a = #unknown_type\"str\";\n}\n") };
+    CHECK(res.HasErrors());
 }
 
 TEST_CASE("AstAnimTree", "[gsc][ast][nodes]") {
@@ -462,7 +491,8 @@ TEST_CASE("AstStruct", "[gsc][ast][nodes]") {
     AstParseResult res{};
     const AstStruct& str{ As<AstStruct>(ParseExpression(res, "{ #a: 1, b: 2 }")) };
     REQUIRE(str.items.size() == 2);
-    CHECK(As<AstScrHash>(str.items[0].key).name == "a");
+    CHECK(As<AstHashString>(str.items[0].key).typeChar == 's');
+    CHECK(As<AstHashString>(str.items[0].key).value == "a");
     CHECK(As<AstInteger>(str.items[0].value).value == 1);
     CHECK(As<AstIdentifier>(str.items[1].key).name == "b");
     CHECK(As<AstInteger>(str.items[1].value).value == 2);
@@ -788,4 +818,56 @@ function private foo(a, b = [1, 2]) {
     CHECK(visitor.Count(AST_OPERATOR) == 2);
     CHECK(visitor.Count(AST_ERROR_EXPR) == 0);
     CHECK(visitor.Count(AST_ERROR_STMT) == 0);
+}
+
+TEST_CASE("Location: operator< orders by start then by end", "[gsc][ast]") {
+    Location a{ 1, 5, 1, 8 };
+    Location sameStartLongerEnd{ 1, 5, 2, 0 };
+    Location laterColumn{ 1, 6, 1, 7 };
+    Location laterLine{ 2, 0, 2, 1 };
+
+    CHECK(a < sameStartLongerEnd);
+    CHECK(sameStartLongerEnd < laterColumn);
+    CHECK(laterColumn < laterLine);
+    CHECK(a < laterLine);
+    CHECK_FALSE(laterLine < a);
+    CHECK_FALSE(a < a);
+}
+
+TEST_CASE("AstStaticAssert", "[gsc][ast][nodes]") {
+    AstParseResult res{ ParseOk("#static_assert(1 == 1);\n#static_assert(2 > 1, \"a message\");\n") };
+    REQUIRE(res.prog->items.size() == 2);
+
+    const AstStaticAssert& plain{ As<AstStaticAssert>(res.prog->items[0]) };
+    CHECK(plain.message.empty());
+    CHECK(plain.ToString() == "AstStaticAssert");
+    CHECK(As<AstBinary>(plain.condition).op == BINOP_EQ);
+
+    const AstStaticAssert& withMessage{ As<AstStaticAssert>(res.prog->items[1]) };
+    CHECK(withMessage.message == "a message");
+    CHECK(withMessage.messageLoc.line == 2);
+    CHECK(withMessage.ToString() == "AstStaticAssert(\"a message\")");
+    CHECK(As<AstBinary>(withMessage.condition).op == BINOP_GT);
+
+    // the children are the condition
+    CollectVisitor collect{ Collect(withMessage) };
+    CHECK(collect.Count(AST_BINARY) == 1);
+    CHECK(collect.Count(AST_INTEGER) == 2);
+}
+
+TEST_CASE("AstConstEval", "[gsc][ast][nodes]") {
+    AstParseResult res{};
+    const AstConstEval& eval{ As<AstConstEval>(ParseExpression(res, "constexpr(1 + 2)")) };
+    CHECK(eval.ToString() == "AstConstEval");
+    CHECK(As<AstBinary>(eval.value).op == BINOP_ADD);
+
+    // the children are the value
+    CollectVisitor collect{ Collect(eval) };
+    CHECK(collect.Count(AST_BINARY) == 1);
+    CHECK(collect.Count(AST_INTEGER) == 2);
+
+    // in a condition
+    const AstBlock& body{ ParseStatements(res, "    if (constexpr(A == 2)) {\n    }") };
+    const AstIf& cond{ As<AstIf>(body.stmts[0]) };
+    CHECK(cond.cond->Is<AstConstEval>());
 }

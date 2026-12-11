@@ -39,12 +39,11 @@ namespace tool::gsc::compiler {
     )
         : config(config), type(file), info(nfo), vmInfo(config.GetVm()), gscHandler(gscHandler) {
         fileName = vmInfo->HashPath(config.name);
+        AddHash(config.name);
         const char* fns = config.fileName;
         if (fns && *fns) {
             fileNameSpace = vmInfo->HashFilePath(fns);
-            if (config.hashes) {
-                config.hashes->insert(fns);
-            }
+            AddHash(fns);
         }
 
         currentNamespace = fileNameSpace;
@@ -66,7 +65,7 @@ namespace tool::gsc::compiler {
     StringObject& CompileObject::RegisterString(const std::string& str) { return RegisterString(str.data()); }
 
     void CompileObject::AddHash(const char* str) {
-        if (!hash::HashPattern(str)) {
+        if (str && !hash::HashPattern(str)) {
             hashes.insert(str);
             hashutils::Add(str);
             if (config.hashes)
@@ -131,6 +130,9 @@ namespace tool::gsc::compiler {
             switch (rule->getRuleIndex()) {
             case gscParser::RuleExpression15:
                 return FloatNumberNodeValue(rule->children[1], error);
+            case gscParser::RuleConstexpr_expr:
+                // constexpr(value)
+                return FloatNumberNodeValue(rule->children[2], error);
             case gscParser::RuleExpression:
             case gscParser::RuleExpression0:
             case gscParser::RuleExpression1:
@@ -220,6 +222,9 @@ namespace tool::gsc::compiler {
             switch (rule->getRuleIndex()) {
             case gscParser::RuleExpression15:
                 return NumberNodeValue(rule->children[1], error, extracted);
+            case gscParser::RuleConstexpr_expr:
+                // constexpr(value)
+                return NumberNodeValue(rule->children[2], error, extracted);
             case gscParser::RuleExpression:
             case gscParser::RuleExpression0:
             case gscParser::RuleExpression1:
@@ -483,7 +488,7 @@ namespace tool::gsc::compiler {
             const char* ss{ ph.str.data() };
 
             if (!hash::TryHashPattern(ss, output)) {
-                output = func->hashFunc(ss);
+                output = (*func)(ss);
                 if (!output) {
                     info.PrintLineMessage(
                         core::logs::LVL_ERROR,
@@ -515,7 +520,7 @@ namespace tool::gsc::compiler {
             const char* ss = key.c_str();
 
             if (!hash::TryHashPattern(ss, output)) {
-                output = ith->second.hashFunc(ss);
+                output = ith->second(ss);
                 if (!output) {
                     info.PrintLineMessage(
                         core::logs::LVL_ERROR,
@@ -879,9 +884,11 @@ namespace tool::gsc::compiler {
                 *lis = strobj.location;
             }
 
-            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+            if (!config.noStringHeader) {
+                auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-            utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+            }
 
             utils::WriteString(data, key.c_str());
             // add bytes to the string
@@ -919,14 +926,19 @@ namespace tool::gsc::compiler {
         for (auto& [key, atree] : animtrees) {
             atree.location = (uint32_t)data.size();
 
-            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+            if (!config.noStringHeader) {
+                auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-            utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+            }
             utils::WriteString(data, key.c_str());
 
             for (auto& [anim, ref] : atree.anims) {
                 ref.location = (uint32_t)data.size();
-                utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                if (!config.noStringHeader) {
+                    auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(anim.length());
+                    utils::WriteValue(data, (void*)strHeader, strHeaderSize);
+                }
                 utils::WriteString(data, anim.c_str());
             }
         }
@@ -1165,7 +1177,7 @@ namespace tool::gsc::compiler {
                     crcOp = utils::Aligned<uint32_t>(crcOp);
                 }
 
-                LOG_INFO("crc: {} 0x{:x}", checksum, checksum);
+                LOG_DEBUG("crc: {} 0x{:x}", checksum, checksum);
                 if (checksum < 0) {
                     *(uint32_t*)crcOp = (uint32_t)(-checksum);
                 } else {
@@ -1312,9 +1324,11 @@ namespace tool::gsc::compiler {
                             *lis = strobj.location;
                         }
 
-                        auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+                        if (!config.noStringHeader) {
+                            auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
 
-                        utils::WriteValue(dbgdata, (void*)strHeader, strHeaderSize);
+                            utils::WriteValue(dbgdata, (void*)strHeader, strHeaderSize);
+                        }
 
                         utils::WriteString(dbgdata, key.c_str());
                         // add bytes to the string

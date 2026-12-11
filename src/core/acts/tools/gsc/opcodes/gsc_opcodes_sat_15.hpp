@@ -82,21 +82,23 @@ namespace tool::gsc::opcode {
                 0,
                 0
             );
-            t1015->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str) { return hash::Hash64A(str); });
-            t1015->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str) {
-                return hash::HashIWDVar(str);
+            t1015->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::Hash64A(str, start) : hash::Hash64A(str);
             });
-            t1015->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str) {
-                return hash::HashIWAsset(str);
+            t1015->RegisterVMHashOPCode('@', OPCODE_IW_GetDVarHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashIWDVar(str, start);
             });
-            t1015->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str) {
-                return hash::HashX32(str);
+            t1015->RegisterVMHashOPCode('%', OPCODE_IW_GetResourceHash, 8, [](const char* str, uint64_t start) {
+                return start ? hash::HashIWAsset(str, start) : hash::HashIWAsset(str);
             });
-            t1015->RegisterVMHashOPCode('s', OPCODE_T10_GetScrHash, 8, [](const char* str) {
-                return hash::HashT10Scr(str);
+            t1015->RegisterVMHashOPCode('t', OPCODE_IW_GetTagHash, 4, [](const char* str, uint64_t start) {
+                return start ? hash::HashX32(str, start) : hash::HashX32(str);
             });
-            t1015->RegisterVMHashOPCode('o', OPCODE_SAT_GetOmnVarHash, 8, [](const char* str) {
-                return hash::HashT10OmnVar(str);
+            t1015->RegisterVMHashOPCode('s', OPCODE_T10_GetScrHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashT10Scr(str, start);
+            });
+            t1015->RegisterVMHashOPCode('o', OPCODE_SAT_GetOmnVarHash, 8, [](const char* str, uint64_t start) {
+                return hash::HashT10OmnVar(str, start);
             });
             t1015->RegisterDevCall(
                 "assert",

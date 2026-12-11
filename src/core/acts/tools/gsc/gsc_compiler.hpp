@@ -22,6 +22,8 @@ namespace tool::gsc::compiler {
         bool useModToolOpCodes{};
         // use the AST compiler (gsc_compiler2) instead of the parse tree compiler
         bool useAstCompiler{};
+        bool noStringHeader{};
+        bool noOptimizer{};
         std::vector<byte>* dbgoutput{};
         core::preprocessor::PreProcessorOption processorOpt{};
         std::string* preprocOutput{};
