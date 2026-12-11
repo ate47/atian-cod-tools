@@ -228,8 +228,8 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::IW9H_ASSET_STRINGTABLE,
-                                                                      sizeof(StringTable) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::IW9H_ASSET_STRINGTABLE, sizeof(StringTable)
+    };
 
 } // namespace

@@ -334,7 +334,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
-                                                                     bo6::T10HashAssetType::T10H_ASSET_DDL,
-                                                                     sizeof(DDL) };
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
+                                                                            bo6::T10HashAssetType::T10H_ASSET_DDL,
+                                                                            sizeof(DDL) };
 } // namespace

@@ -34,5 +34,5 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_WEAPONFRONTEND };
+    static utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_WEAPONFRONTEND };
 } // namespace

@@ -12,7 +12,9 @@
 #include "main_ui.hpp"
 #include <tools/compatibility/acti_crypto_keys.hpp>
 #include <tools/compatibility/acti_archive_checksums.hpp>
+#ifdef _WIN32
 #include "tools/tools_nui.hpp"
+#endif
 #include <core/config.hpp>
 #include <core/updater.hpp>
 #include <core/shared_cfg_data.hpp>
@@ -321,7 +323,7 @@ namespace {
     }
 } // namespace
 
-#ifdef ACTS_COMMON_DLL
+#if defined(ACTS_COMMON_DLL) && defined(_WIN32)
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserved) {
     return TRUE; // ignore
@@ -454,11 +456,15 @@ int MainActs(int argc, const char* argv[], void* hInstance, int nShowCmd) {
                      })());
         }
     }
+#ifdef _WIN32
     bool useCli = !hInstance && opt.type == actscli::ACTS_CLI && ([]() {
         DWORD pid;
         GetWindowThreadProcessId(GetConsoleWindow(), &pid);
         return GetCurrentProcessId() != pid;
     })();
+#else
+    bool useCli = !hInstance && opt.type == actscli::ACTS_CLI;
+#endif
 
     if (!opt.noUpdater && core::updater::FindUpdate(useCli)) {
         return 0;
@@ -473,8 +479,10 @@ int MainActs(int argc, const char* argv[], void* hInstance, int nShowCmd) {
     std::filesystem::create_directories(utils::GetProgDir() / deps::scobalula::wni::packageIndexDir);
     std::filesystem::path depsDir{ utils::GetProgDir() / "deps" };
     std::filesystem::create_directories(depsDir);
+#ifdef _WIN32
     std::wstring depsDirStr{ depsDir.wstring() };
     AddDllDirectory(depsDirStr.data());
+#endif
 
     std::filesystem::path packFilePath;
 
@@ -518,18 +526,27 @@ int MainActs(int argc, const char* argv[], void* hInstance, int nShowCmd) {
     };
     compatibility::acti::archive_checksums::LoadArchiveChecksums(archiveChecksumsFile);
 
+#ifdef _WIN32
     if (opt.type == actscli::ACTS_NUI || (hInstance && core::config::GetBool("nui.force", true))) {
         tool::nui::OpenNuiWindow();
         return tool::OK;
     }
+#else
+    if (opt.type == actscli::ACTS_NUI) {
+        LOG_ERROR("The NUI isn't available on this platform");
+        return tool::BASIC_ERROR;
+    }
+#endif
 
     if (opt.type == actscli::ACTS_UI3) {
         return RunUI3(argc, argv);
     }
 
+#ifdef _WIN32
     if (hInstance || opt.type == actscli::ACTS_NUI) {
         return tool::ui::MainActsUI((HINSTANCE)hInstance, nShowCmd); // no tool to run, life's easier if I put that here
     }
+#endif
 
     int output;
 

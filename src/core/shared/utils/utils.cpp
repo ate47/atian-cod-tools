@@ -579,7 +579,7 @@ namespace utils {
         return 0;
     }
 } // namespace utils
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedTimestamp& timestamp) {
+std::ostream& utils::operator<<(std::ostream& stream, const utils::FormattedTimestamp& timestamp) {
     std::time_t ts{ timestamp.isMillis ? timestamp.ts / 1000 : timestamp.ts };
     std::tm tm{};
     localtime_s(&tm, &ts);
@@ -592,9 +592,9 @@ std::ostream& operator<<(std::ostream& stream, const utils::FormattedTimestamp& 
     }
     return stream;
 }
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedString& fs) {
+std::ostream& utils::operator<<(std::ostream& stream, const utils::FormattedString& fs) {
     return utils::PrintFormattedString(stream, fs.str, fs.len);
 }
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedStringJson& fs) {
+std::ostream& utils::operator<<(std::ostream& stream, const utils::FormattedStringJson& fs) {
     return utils::PrintFormattedStringJson(stream, fs.str, fs.len);
 }

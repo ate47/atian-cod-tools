@@ -597,13 +597,13 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYLISTS
     };
-    utils::MapAdder<PlaylistsGlobalSettingsImplWorker, games::bo4::pool::XAssetType, Worker> implgs{
+    static utils::MapAdder<PlaylistsGlobalSettingsImplWorker, games::bo4::pool::XAssetType, Worker> implgs{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYLIST_GLOBAL_SETTINGS
     };
-    utils::MapAdder<PlaylistEventScheduleEntryImplWorker, games::bo4::pool::XAssetType, Worker> impls{
+    static utils::MapAdder<PlaylistEventScheduleEntryImplWorker, games::bo4::pool::XAssetType, Worker> impls{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYLIST_SCHEDULE
     };
 } // namespace

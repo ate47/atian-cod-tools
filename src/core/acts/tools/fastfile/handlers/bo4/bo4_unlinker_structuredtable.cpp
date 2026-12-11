@@ -151,7 +151,7 @@ namespace fastfile::handlers::bo4::scriptbundle {
         }
     };
 
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_STRUCTURED_TABLE
     };
 } // namespace fastfile::handlers::bo4::scriptbundle

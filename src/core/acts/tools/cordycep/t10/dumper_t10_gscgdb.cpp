@@ -46,6 +46,8 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_GSCGDB };
-    utils::MapAdder<AssetMapping, bo6::T10RAssetType> sp{ GetSpMap(), bo6::T10R_ASSET_GSCGDB, bo6::T10_ASSET_GSCGDB };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_GSCGDB };
+    static utils::MapAdder<AssetMapping, bo6::T10RAssetType> sp{ GetSpMap(),
+                                                                 bo6::T10R_ASSET_GSCGDB,
+                                                                 bo6::T10_ASSET_GSCGDB };
 } // namespace

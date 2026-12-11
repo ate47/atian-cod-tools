@@ -950,7 +950,7 @@ namespace {
             }
         }
     };
-    utils::MapAdder<GfxWorldWorker, games::bo4::pool::XAssetType, Worker> implgfx{
+    static utils::MapAdder<GfxWorldWorker, games::bo4::pool::XAssetType, Worker> implgfx{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_GFXWORLD
     };
 } // namespace

@@ -238,7 +238,7 @@ namespace fastfile::handlers::bo7::scriptbundle {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_SCRIPTBUNDLE,
-                                                                sizeof(ScriptBundle) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_SCRIPTBUNDLE,
+                                                                       sizeof(ScriptBundle) };
 } // namespace fastfile::handlers::bo7::scriptbundle

@@ -6,7 +6,7 @@ namespace {
     struct ProfilesData {
         byte unk0;
         byte unk1;
-        wchar_t profileName[21];
+        char16_t profileName[21];
         bool profileDefault;
         char __pad[1323];
         bool dirty;
@@ -42,7 +42,15 @@ namespace {
         out.replace_extension(".dec.dat");
         utils::WriteFile(out, profilesData, 0x55C);
 
-        LOG_INFO("Profile name: {}", utils::WStrToStr(profilesData->profileName));
+        LOG_INFO(
+            "Profile name: {}",
+            utils::WStrToStr(
+                std::wstring(
+                    profilesData->profileName,
+                    profilesData->profileName + std::char_traits<char16_t>::length(profilesData->profileName)
+                )
+            )
+        );
         LOG_INFO("dirty: {}", profilesData->dirty);
         LOG_INFO("unk0 ..... 0x{:x}", unk0);
         LOG_INFO("checksum . 0x{:x}", profilesData->checksum);

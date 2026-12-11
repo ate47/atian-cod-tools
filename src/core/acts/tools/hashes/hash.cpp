@@ -4,8 +4,10 @@
 #include <core/config.hpp>
 #include <core/hashes/hash_store.hpp>
 #include <actscli.hpp>
+#ifdef _WIN32
 #include <tools/tools_ui.hpp>
 #include <tools/tools_nui.hpp>
+#endif
 #include <tools/hashes/hash_scanner.hpp>
 #include <tools/hashes/text_expand.hpp>
 #include <tools/hashes/hash.hpp>
@@ -124,6 +126,7 @@ namespace hash {
             LOG_INFO("No collision.");
             return tool::OK;
         }
+#ifdef _WIN32
 
         struct {
             std::string hash{};
@@ -1062,6 +1065,8 @@ namespace hash {
             tool::ui::window().SetTitleFont(info.titleLabel);
         }
 
+#endif
+
         int httest(Process& proc, int argc, const char* argv[]) {
 
             const char* str = "abilities_active"; // c0eb9bd84c300f2b
@@ -1554,9 +1559,11 @@ namespace hash {
             return tool::OK;
         }
 
+#ifdef _WIN32
         ADD_TOOL_UI(hash, L"Hash", Render, Update, Resize);
         ADD_TOOL_NUI(hash, "Hash", hash_nui);
         ADD_TOOL_NUI(hashsearch, "Hash Searcher", hashsearch_nui);
+#endif
 
         ADD_TOOL(lookup, "hash", " (string)*", "lookup strings", nullptr, lookuptool);
         ADD_TOOL(expand_gen, "hash", " [count]", "expand test", nullptr, expand_gen);

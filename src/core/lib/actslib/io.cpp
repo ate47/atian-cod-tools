@@ -1,5 +1,5 @@
 #include "actslib.hpp"
-#include "io.h"
+#include "io.hpp"
 
 namespace actslib::io {
     uint8_t ReadUInt8(std::istream& is) {

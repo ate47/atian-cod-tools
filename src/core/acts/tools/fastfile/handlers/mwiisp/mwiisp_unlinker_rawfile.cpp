@@ -76,7 +76,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::IW9H_ASSET_RAWFILE,
-                                                                      sizeof(RawFile) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
+                                                                             HandlerHashedAssetType::IW9H_ASSET_RAWFILE,
+                                                                             sizeof(RawFile) };
 } // namespace

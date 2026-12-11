@@ -324,7 +324,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_UNLOCKABLE_ITEM };
-    utils::MapAdder<ImplTableWorker, XAssetType, Worker> implt{ GetWorkers(),
-                                                                XAssetType::ASSET_TYPE_UNLOCKABLE_ITEM_TABLE };
+    static utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_UNLOCKABLE_ITEM };
+    static utils::MapAdder<ImplTableWorker, XAssetType, Worker> implt{ GetWorkers(),
+                                                                       XAssetType::ASSET_TYPE_UNLOCKABLE_ITEM_TABLE };
 } // namespace

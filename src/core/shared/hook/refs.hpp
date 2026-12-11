@@ -53,5 +53,5 @@ namespace hook::refs {
         }
     };
 } // namespace hook::refs
-byte* operator"" _g(size_t val);
-byte* operator"" _a(size_t val);
+byte* operator"" _g(unsigned long long val);
+byte* operator"" _a(unsigned long long val);

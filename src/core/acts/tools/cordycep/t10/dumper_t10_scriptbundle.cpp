@@ -358,5 +358,6 @@ namespace tool::cordycep::dump::t10::scriptbundle {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_SCRIPTBUNDLE };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(),
+                                                                             bo6::T10R_ASSET_SCRIPTBUNDLE };
 } // namespace tool::cordycep::dump::t10::scriptbundle

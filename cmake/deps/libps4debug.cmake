@@ -9,7 +9,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/ps4debug/libdebug/cpp"
     FILES ${LIBPS4DEBUG_SOURCES}
 )
-target_compile_options(libps4debug PRIVATE /W0)
+target_compile_options(libps4debug PRIVATE ${ACTS_NOWARN})
 set_target_properties(libps4debug PROPERTIES
     OUTPUT_NAME "libps4debug"
     FOLDER "Dependencies"

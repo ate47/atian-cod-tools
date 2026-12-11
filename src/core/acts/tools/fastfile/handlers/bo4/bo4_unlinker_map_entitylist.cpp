@@ -89,7 +89,7 @@ namespace fastfile::handlers::bo4::map {
         }
     };
 
-    utils::MapAdder<EntityListWorker, games::bo4::pool::XAssetType, Worker> implcom{
+    static utils::MapAdder<EntityListWorker, games::bo4::pool::XAssetType, Worker> implcom{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_ENTITY_LIST
     };
 } // namespace fastfile::handlers::bo4::map

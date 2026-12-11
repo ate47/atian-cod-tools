@@ -67,5 +67,6 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, cw::XAssetType, Worker> impl{ GetWorkers(), cw::XAssetType::ASSET_TYPE_LOCALIZEENTRY };
+    static utils::MapAdder<ImplWorker, cw::XAssetType, Worker> impl{ GetWorkers(),
+                                                                     cw::XAssetType::ASSET_TYPE_LOCALIZEENTRY };
 } // namespace

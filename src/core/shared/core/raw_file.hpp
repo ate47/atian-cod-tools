@@ -81,15 +81,9 @@ namespace core::raw_file {
             return WriteString(sss.data());
         }
 
-        template<>
-        RawFileWriter& operator<<(const RFHash& t) {
-            return WriteHash(t.v);
-        }
+        RawFileWriter& operator<<(const RFHash& t) { return WriteHash(t.v); }
 
-        template<>
-        RawFileWriter& operator<<(const RFHashEsc& t) {
-            return WriteHashEscaped(t.v);
-        }
+        RawFileWriter& operator<<(const RFHashEsc& t) { return WriteHashEscaped(t.v); }
 
         std::vector<byte>& Build() {
             WriteDT(RFDT_END);

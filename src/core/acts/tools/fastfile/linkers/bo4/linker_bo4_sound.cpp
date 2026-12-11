@@ -623,7 +623,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
-                                                                      XAssetType::ASSET_TYPE_SOUND,
-                                                                      true };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_SOUND,
+                                                                             true };
 } // namespace

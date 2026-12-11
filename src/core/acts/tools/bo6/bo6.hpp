@@ -2497,8 +2497,8 @@ namespace bo6 {
     T10HashAssetType PoolId(const char* name);
     const char* PoolNameRelease(T10RAssetType type);
     T10RAssetType PoolIdRelease(const char* name);
+    std::ostream& operator<<(std::ostream& os, const T10RAssetType& obj);
 } // namespace bo6
-std::ostream& operator<<(std::ostream& os, const bo6::T10RAssetType& obj);
 
 template<>
 struct std::formatter<bo6::T10RAssetType, char> : utils::BasicFormatter<bo6::T10RAssetType> {};

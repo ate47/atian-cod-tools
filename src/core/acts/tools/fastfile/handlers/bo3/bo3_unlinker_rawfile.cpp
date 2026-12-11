@@ -29,6 +29,6 @@ namespace {
         }
     };
 
-    utils::MapAdder<RawFileWorker, bo3::pool::T7XAssetType, Worker> impl{ GetWorkers(),
-                                                                          bo3::pool::T7_ASSET_TYPE_RAWFILE };
+    static utils::MapAdder<RawFileWorker, bo3::pool::T7XAssetType, Worker> impl{ GetWorkers(),
+                                                                                 bo3::pool::T7_ASSET_TYPE_RAWFILE };
 } // namespace

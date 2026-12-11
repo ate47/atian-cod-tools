@@ -81,10 +81,20 @@ namespace acts::game_data {
         ScanData GetScan(const char* id, const char* parent = BASE_PARENT);
         // redirect a scan to a location
         void Redirect(const char* id, void* to, const char* parent = BASE_PARENT);
+        template<typename F>
+            requires(!std::is_same_v<F, void*>)
+        void Redirect(const char* id, F to, const char* parent = BASE_PARENT) {
+            Redirect(id, hook::memory::ToPtr(to), parent);
+        }
         // null a scan
         void Nulled(const char* id, const char* parent = BASE_PARENT);
         // create a detour using a scan
         void Detour(const char* id, hook::library::Detour& detour, void* to, const char* parent = BASE_PARENT);
+        template<typename F>
+            requires(!std::is_same_v<F, void*>)
+        void Detour(const char* id, hook::library::Detour& detour, F to, const char* parent = BASE_PARENT) {
+            Detour(id, detour, hook::memory::ToPtr(to), parent);
+        }
         // get a pointer
         template<typename T>
         void Get(const char* id, T* ptr, const char* parent = BASE_PARENT) {

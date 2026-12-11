@@ -327,7 +327,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::JUPH_ASSET_DDL,
-                                                                      sizeof(DDL) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
+                                                                             HandlerHashedAssetType::JUPH_ASSET_DDL,
+                                                                             sizeof(DDL) };
 } // namespace

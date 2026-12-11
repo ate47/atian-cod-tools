@@ -108,7 +108,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
                                                                 SatHashAssetType::SATH_ASSET_XMODEL,
                                                                 sizeof(XModel) };
         */

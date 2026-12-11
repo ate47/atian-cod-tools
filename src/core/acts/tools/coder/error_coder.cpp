@@ -2,8 +2,12 @@
 #include <core/config.hpp>
 #include <hook/module_mapper.hpp>
 #include "error_coder.hpp"
+#ifdef _WIN32
 #include "tools/tools_ui.hpp"
+#endif
+#ifdef _WIN32
 #include "tools/tools_nui.hpp"
+#endif
 
 namespace error_coder {
 
@@ -248,7 +252,7 @@ namespace error_coder {
         }
 
         if (alternative == ACTS_ARRAYSIZE(errdata)) {
-            throw std::exception(utils::va("Can't find error type for '%s'", code[0]));
+            throw std::runtime_error(utils::va("Can't find error type for '%s'", code[0]));
         }
 
         for (int i = 3; i >= 0; i--) {
@@ -260,7 +264,7 @@ namespace error_coder {
             const char** it{ std::find_if(begin, end, [c](const char* w) { return !_strcmpi(c, w); }) };
 
             if (it == end) {
-                throw std::exception(utils::va("Unknown word '%s'", code[i]));
+                throw std::runtime_error(utils::va("Unknown word '%s'", code[i]));
             }
 
             auto idx = it - begin;
@@ -616,6 +620,7 @@ namespace {
         tool::ui::window().SetTitleFont(info.titleLabel);
     }
 #endif
+#ifdef _WIN32
     void errenc_nui() {
         tool::nui::NuiUseDefaultWindow dw{};
         static char encodeInput[0x100]{ 0 };
@@ -805,9 +810,12 @@ namespace {
             ImGui::Text("%s", notif.data());
         }
     }
+#endif
 } // namespace
+#ifdef _WIN32
 ADD_TOOL_UI(errenc, L"T8/9 Error encoder", Render, Update, Resize);
 ADD_TOOL_NUI(errenc, "T8/9 Error", errenc_nui);
+#endif
 
 ADD_TOOL(errenc, "hash", "[error]", "encode an error", errenc);
 ADD_TOOL(errencl, "hash", "[error]", "encode an error line", errencl);

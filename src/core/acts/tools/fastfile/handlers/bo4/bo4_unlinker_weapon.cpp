@@ -796,7 +796,7 @@ namespace fastfile::handlers::bo4::weapon {
         }
     };
 
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_WEAPON
     };
 } // namespace fastfile::handlers::bo4::weapon

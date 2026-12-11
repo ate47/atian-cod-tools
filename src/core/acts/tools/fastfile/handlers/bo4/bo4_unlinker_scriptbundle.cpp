@@ -331,10 +331,10 @@ namespace fastfile::handlers::bo4::scriptbundle {
         }
     };
 
-    utils::MapAdder<ScriptBundleWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ScriptBundleWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SCRIPTBUNDLE
     };
-    utils::MapAdder<ScriptBundleListWorker, games::bo4::pool::XAssetType, Worker> impllist{
+    static utils::MapAdder<ScriptBundleListWorker, games::bo4::pool::XAssetType, Worker> impllist{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SCRIPTBUNDLELIST
     };
 } // namespace fastfile::handlers::bo4::scriptbundle

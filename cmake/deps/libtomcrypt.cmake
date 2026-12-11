@@ -9,7 +9,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/libtomcrypt"
     FILES ${LIBTOMCRYPT_SOURCES}
 )
-target_compile_options(libtomcrypt PRIVATE /W0)
+target_compile_options(libtomcrypt PRIVATE ${ACTS_NOWARN})
 set_target_properties(libtomcrypt PROPERTIES
     OUTPUT_NAME "libtomcrypt"
     FOLDER "Dependencies"

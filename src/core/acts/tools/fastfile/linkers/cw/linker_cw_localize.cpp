@@ -63,7 +63,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
-                                                                      XAssetType::ASSET_TYPE_LOCALIZEENTRY,
-                                                                      true };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_LOCALIZEENTRY,
+                                                                             true };
 } // namespace

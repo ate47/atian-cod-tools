@@ -340,16 +340,16 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_OPERATOR,
-                                                                sizeof(Operator) };
-    utils::MapAdder<ImplSkinWorker, SatHashAssetType, Worker> impls{ GetWorkers(),
-                                                                     SatHashAssetType::SATH_ASSET_OPERATORSKIN,
-                                                                     sizeof(OperatorSkin) };
-    utils::MapAdder<ImplReacWorker, SatHashAssetType, Worker> implr{ GetWorkers(),
-                                                                     SatHashAssetType::SATH_ASSET_REACTIVEOPERATOR,
-                                                                     sizeof(ReactiveOperator) };
-    utils::MapAdder<ImplListWorker, SatHashAssetType, Worker> impll{ GetWorkers(),
-                                                                     SatHashAssetType::SATH_ASSET_OPERATORLIST,
-                                                                     sizeof(OperatorList) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_OPERATOR,
+                                                                       sizeof(Operator) };
+    static utils::MapAdder<ImplSkinWorker, SatHashAssetType, Worker> impls{ GetWorkers(),
+                                                                            SatHashAssetType::SATH_ASSET_OPERATORSKIN,
+                                                                            sizeof(OperatorSkin) };
+    static utils::MapAdder<ImplReacWorker, SatHashAssetType, Worker> implr{
+        GetWorkers(), SatHashAssetType::SATH_ASSET_REACTIVEOPERATOR, sizeof(ReactiveOperator)
+    };
+    static utils::MapAdder<ImplListWorker, SatHashAssetType, Worker> impll{ GetWorkers(),
+                                                                            SatHashAssetType::SATH_ASSET_OPERATORLIST,
+                                                                            sizeof(OperatorList) };
 } // namespace

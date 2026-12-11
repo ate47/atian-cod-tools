@@ -239,7 +239,9 @@ namespace fastfile::handlers::cw::scriptbundle {
         }
     };
 
-    utils::MapAdder<ScriptBundleWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_SCRIPTBUNDLE };
-    utils::MapAdder<ScriptBundleListWorker, XAssetType, Worker> impllist{ GetWorkers(),
-                                                                          XAssetType::ASSET_TYPE_SCRIPTBUNDLELIST };
+    static utils::MapAdder<ScriptBundleWorker, XAssetType, Worker> impl{ GetWorkers(),
+                                                                         XAssetType::ASSET_TYPE_SCRIPTBUNDLE };
+    static utils::MapAdder<ScriptBundleListWorker, XAssetType, Worker> impllist{
+        GetWorkers(), XAssetType::ASSET_TYPE_SCRIPTBUNDLELIST
+    };
 } // namespace fastfile::handlers::cw::scriptbundle

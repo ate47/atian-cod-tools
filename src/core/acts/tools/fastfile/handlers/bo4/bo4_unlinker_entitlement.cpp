@@ -178,16 +178,16 @@ namespace {
             }
         }
     };
-    utils::MapAdder<EntitlementWorker, games::bo4::pool::XAssetType, Worker> imple{
+    static utils::MapAdder<EntitlementWorker, games::bo4::pool::XAssetType, Worker> imple{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_ENTITLEMENT
     };
-    utils::MapAdder<EntitlementListWorker, games::bo4::pool::XAssetType, Worker> implel{
+    static utils::MapAdder<EntitlementListWorker, games::bo4::pool::XAssetType, Worker> implel{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_ENTITLEMENTLIST
     };
-    utils::MapAdder<FirstPartyEntitlementWorker, games::bo4::pool::XAssetType, Worker> implfpe{
+    static utils::MapAdder<FirstPartyEntitlementWorker, games::bo4::pool::XAssetType, Worker> implfpe{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_FIRSTPARTYENTITLEMENT
     };
-    utils::MapAdder<FirstPartyEntitlementListWorker, games::bo4::pool::XAssetType, Worker> implfpel{
+    static utils::MapAdder<FirstPartyEntitlementListWorker, games::bo4::pool::XAssetType, Worker> implfpel{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_FIRSTPARTYENTITLEMENTLIST
     };
 } // namespace

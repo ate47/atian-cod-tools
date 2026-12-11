@@ -1,4 +1,5 @@
 #include <includes_shared.hpp>
+#ifdef _WIN32
 #include <deps/ntdll.hpp>
 
 namespace deps::ntdll {
@@ -7,3 +8,4 @@ namespace deps::ntdll {
         return nt;
     }
 } // namespace deps::ntdll
+#endif

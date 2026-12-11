@@ -298,8 +298,9 @@ namespace {
             return true;
         }
     };
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_MAPINFO };
-    utils::MapAdder<TableUnlinkerImpl, bo6::T10RAssetType, Unlinker> implt{ GetUnlinkers(), bo6::T10R_ASSET_MAPTABLE };
-    utils::MapAdder<TableGTUnlinkerImpl, bo6::T10RAssetType, Unlinker> implgt{ GetUnlinkers(),
-                                                                               bo6::T10R_ASSET_GAMETYPETABLE };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_MAPINFO };
+    static utils::MapAdder<TableUnlinkerImpl, bo6::T10RAssetType, Unlinker> implt{ GetUnlinkers(),
+                                                                                   bo6::T10R_ASSET_MAPTABLE };
+    static utils::MapAdder<TableGTUnlinkerImpl, bo6::T10RAssetType, Unlinker> implgt{ GetUnlinkers(),
+                                                                                      bo6::T10R_ASSET_GAMETYPETABLE };
 } // namespace

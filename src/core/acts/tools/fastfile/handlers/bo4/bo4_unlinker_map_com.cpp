@@ -183,7 +183,7 @@ namespace fastfile::handlers::bo4::map {
         }
     };
 
-    utils::MapAdder<ComWorldWorker, games::bo4::pool::XAssetType, Worker> implcom{
+    static utils::MapAdder<ComWorldWorker, games::bo4::pool::XAssetType, Worker> implcom{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_COMWORLD
     };
 } // namespace fastfile::handlers::bo4::map

@@ -84,6 +84,8 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_RAWFILE };
-    utils::MapAdder<AssetMapping, bo6::T10RAssetType> sp{ GetSpMap(), bo6::T10R_ASSET_RAWFILE, bo6::T10_ASSET_RAWFILE };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_RAWFILE };
+    static utils::MapAdder<AssetMapping, bo6::T10RAssetType> sp{ GetSpMap(),
+                                                                 bo6::T10R_ASSET_RAWFILE,
+                                                                 bo6::T10_ASSET_RAWFILE };
 } // namespace

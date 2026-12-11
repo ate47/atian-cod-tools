@@ -126,6 +126,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
-                                                                      XAssetType::T7_ASSET_TYPE_SCRIPTPARSETREE };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{
+        GetWorkers(), XAssetType::T7_ASSET_TYPE_SCRIPTPARSETREE
+    };
 } // namespace

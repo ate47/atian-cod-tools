@@ -11,7 +11,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/hksc"
     FILES ${HKSC_SOURCES}
 )
-target_compile_options(hksc PRIVATE /W0)
+target_compile_options(hksc PRIVATE ${ACTS_NOWARN})
 set_target_properties(hksc PROPERTIES
     OUTPUT_NAME "hksc"
     FOLDER "Dependencies"

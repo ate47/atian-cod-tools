@@ -27,7 +27,7 @@ namespace tool::gsc::compiler {
     typename ParserType::ProgContext*
     ParseGscProg(ParserType& parser, CommonTokenStream& tokens, ANTLRErrorListener& listener) {
         parser.removeErrorListeners();
-        parser.getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::SLL);
+        parser.template getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::SLL);
         parser.setErrorHandler(std::make_shared<BailErrorStrategy>());
         try {
             typename ParserType::ProgContext* prog{ parser.prog() };
@@ -40,7 +40,7 @@ namespace tool::gsc::compiler {
 
         tokens.seek(0);
         parser.reset();
-        parser.getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::LL);
+        parser.template getInterpreter<atn::ParserATNSimulator>()->setPredictionMode(atn::PredictionMode::LL);
         parser.setErrorHandler(std::make_shared<DefaultErrorStrategy>());
         parser.addErrorListener(&listener);
         return parser.prog();

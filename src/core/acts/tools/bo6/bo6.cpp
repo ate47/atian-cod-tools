@@ -219,7 +219,7 @@ namespace {
 
         void Cleanup() {
             funcs.clear();
-            bo6LuaData.currentFunc = defaultBo6LuaFuncObject;
+            this->currentFunc = defaultBo6LuaFuncObject;
         }
     } bo6LuaData;
 
@@ -511,9 +511,10 @@ namespace {
             bool custom{};
             static byte defaultSet[]{ 0x48, 0x89, 0x11, 0xC3 };
             byte read[sizeof(defaultSet)];
-            custom = nfo->SetAssetName &&
-                     hook::memory::ReadMemorySafe(nfo->SetAssetName, read, sizeof(nfo->SetAssetName)) &&
-                     std::memcmp(read, defaultSet, sizeof(read));
+            custom =
+                nfo->SetAssetName &&
+                hook::memory::ReadMemorySafe(hook::memory::ToPtr(nfo->SetAssetName), read, sizeof(nfo->SetAssetName)) &&
+                std::memcmp(read, defaultSet, sizeof(read));
 
             uint64_t name{ nfo->GetAssetName ? nfo->GetAssetName(&fakeData[0]) : 0 };
             size_t off{ std::string::npos };

@@ -57,6 +57,24 @@ whose names end with `_ui` belong to the common UI DLL; the other headers belong
 The common UI DLL may depend on the common DLL, but the common DLL must not depend on the common UI
 DLL.
 
+## Linux
+
+Only the cross platform parts are built outside Windows (`ALL_PLATFORM_ACTS` is forced on): the shared library, the
+common library (`acts-common`) and the CLI. The tools using a game process (memapi), ImGui/NUI or the Windows UI are not
+compiled, and hooks (detours) are not supported. The Qt UI and the game DLLs are Windows only.
+
+Install `build-essential python3 pkg-config` (vcpkg needs them), then:
+
+```text
+cmake --preset linux           # or linux-tests to build the tests
+cmake --build build
+build/bin/acts --help
+```
+
+Linux specific rules: the MSVC-isms (`__int64`, `__fastcall`, `_ReturnAddress`, ...) are mapped in
+`includes_shared.hpp`, the platform code is in `platform/platform_linux.cpp`, use `hook::memory::ToPtr` to convert
+function pointers or lambdas to `void*`, and declare the `operator<<` of a type in the namespace of the type.
+
 ## ACTS CLI
 
 The command-line executable uses this structure:

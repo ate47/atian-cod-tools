@@ -15,6 +15,17 @@
 #include <random>
 #include <cstdint>
 #include <cstdarg>
+#include <ctime>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <atomic>
+#include <chrono>
+#include <format>
+#include <cstring>
+#include <cstdlib>
+#include <string>
+#include <vector>
 
 #include <core/logs.hpp>
 
@@ -57,6 +68,46 @@ constexpr char (*ActsArraySizeCounter(T (&)[N]))[N];
 #else
 #define DECLSPEC_NORETURN
 #endif
+#endif
+
+#ifndef _MSC_VER
+#include <strings.h>
+#include <unistd.h>
+// MSVC extensions used by the decompiled code and the string helpers
+#define __int8 char
+#define __int16 short
+#define __int32 int
+#define __int64 long long
+#define __declspec(x) ACTS_DECLSPEC_##x
+#define ACTS_DECLSPEC_align(n) __attribute__((aligned(n)))
+#define ACTS_DECLSPEC_noreturn __attribute__((noreturn))
+#define ACTS_DECLSPEC_dllexport __attribute__((visibility("default")))
+#define ACTS_DECLSPEC_dllimport
+#define __fastcall
+#define __stdcall
+#define __cdecl
+#define __thiscall
+#define __forceinline inline __attribute__((always_inline))
+#define _ReturnAddress() __builtin_return_address(0)
+#define sprintf_s(buf, ...) snprintf(buf, sizeof(buf), __VA_ARGS__)
+#define _stricmp strcasecmp
+#define _strcmpi strcasecmp
+#define strcmpi strcasecmp
+#define _strnicmp strncasecmp
+
+#pragma GCC diagnostic ignored "-Wliteral-suffix"
+#pragma GCC diagnostic ignored "-Wuser-defined-literals"
+constexpr long long operator"" i64(unsigned long long v) { return (long long)v; }
+constexpr unsigned long long operator"" ui64(unsigned long long v) { return v; }
+
+template<size_t N>
+inline int vsprintf_s(char (&buffer)[N], const char* fmt, va_list ap) {
+    return vsnprintf(buffer, N, fmt, ap);
+}
+
+inline void Sleep(unsigned long ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+
+inline int localtime_s(std::tm* tm, const std::time_t* ts) { return localtime_r(ts, tm) ? 0 : -1; }
 #endif
 
 #include <platform/platform.hpp>

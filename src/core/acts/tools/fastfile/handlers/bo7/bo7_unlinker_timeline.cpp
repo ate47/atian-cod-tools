@@ -103,7 +103,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::SATH_ASSET_TIMELINE,
-                                                                      sizeof(Timeline) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::SATH_ASSET_TIMELINE, sizeof(Timeline)
+    };
 } // namespace

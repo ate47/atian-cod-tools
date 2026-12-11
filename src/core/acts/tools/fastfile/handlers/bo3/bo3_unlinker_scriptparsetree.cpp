@@ -68,7 +68,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ScriptParseTreeWorker, bo3::pool::T7XAssetType, Worker> impl{
+    static utils::MapAdder<ScriptParseTreeWorker, bo3::pool::T7XAssetType, Worker> impl{
         GetWorkers(), bo3::pool::T7_ASSET_TYPE_SCRIPTPARSETREE
     };
 } // namespace

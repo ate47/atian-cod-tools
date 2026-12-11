@@ -46,26 +46,23 @@ namespace fastfile::linker::data {
             SetTempBlock(tempBlocks...);
         }
 
+        void SetTempBlock(size_t block) { tempBlocks.insert(block); }
+
         template<typename... Args>
         void SetTempBlock(size_t block, Args... blocks) {
             SetTempBlock(block);
             SetTempBlock(blocks...);
-        }
-        template<>
-        void SetTempBlock(size_t block) {
-            tempBlocks.insert(block);
         }
 
         size_t GetCurrentStream() const;
         void PushStream(size_t blockType);
         void PopStream();
         void Align(size_t alignment);
+        void* GetData(size_t offset);
         template<typename T>
         T* GetData(size_t offset) {
-            return (T*)GetData<void>(offset);
+            return (T*)GetData(offset);
         }
-        template<>
-        void* GetData(size_t offset);
         size_t AllocData(size_t size);
         void AllocRuntimeData(size_t size);
         template<typename T>

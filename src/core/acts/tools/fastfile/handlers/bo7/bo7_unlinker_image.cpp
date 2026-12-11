@@ -105,7 +105,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{
         GetWorkers(), SatHashAssetType::SATH_ASSET_IMAGE, sizeof(GfxImage), true
     };
 } // namespace

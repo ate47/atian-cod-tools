@@ -9,7 +9,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/curl"
     FILES ${LIBCURL_SOURCES}
 )
-target_compile_options(libcurl PRIVATE /W0)
+target_compile_options(libcurl PRIVATE ${ACTS_NOWARN})
 set_target_properties(libcurl PROPERTIES
     OUTPUT_NAME "libcurl"
     FOLDER "Dependencies"

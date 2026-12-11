@@ -1,4 +1,5 @@
 #pragma once
+#include <hook/memory.hpp>
 #include <core/memory_allocator.hpp>
 
 namespace deps::idc_builder {
@@ -63,11 +64,22 @@ namespace deps::idc_builder {
         inline void AddAddress(void* loc, const char* name, const char* type = nullptr) {
             AddAddress(GetRva(loc), name, type);
         }
+        // add a function
+        template<typename F>
+            requires(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>)
+        inline void AddAddress(F func, const char* name, const char* type = nullptr) {
+            AddAddress(GetRva(hook::memory::ToPtr(func)), name, type);
+        }
         // add a name to a rva, might have a type
         void AddAddressEx(size_t rva, const char* name, const char* flags, const char* type = nullptr);
         // add a name to a rva, might have a type, the rva will obtained from deps::idc_builder::GetRva
         inline void AddAddressEx(void* loc, const char* name, const char* flags, const char* type = nullptr) {
             AddAddressEx(GetRva(loc), name, flags, type);
+        }
+        template<typename F>
+            requires(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>)
+        inline void AddAddressEx(F func, const char* name, const char* flags, const char* type = nullptr) {
+            AddAddressEx(GetRva(hook::memory::ToPtr(func)), name, flags, type);
         }
         // create an enum type
         IdcEnumId AddEnum(const char* name, bool force = false);

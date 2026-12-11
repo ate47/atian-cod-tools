@@ -182,14 +182,15 @@ namespace {
     };
 
 #ifndef CI_BUILD
-    utils::MapAdder<ImplCraftIconWorker, XAssetType, Worker> implci{ GetWorkers(), XAssetType::ASSET_TYPE_CRAFTICON };
-    utils::MapAdder<ImplCraftIconListWorker, XAssetType, Worker> implcil{ GetWorkers(),
-                                                                          XAssetType::ASSET_TYPE_CRAFTICONLIST };
+    static utils::MapAdder<ImplCraftIconWorker, XAssetType, Worker> implci{ GetWorkers(),
+                                                                            XAssetType::ASSET_TYPE_CRAFTICON };
+    static utils::MapAdder<ImplCraftIconListWorker, XAssetType, Worker> implcil{ GetWorkers(),
+                                                                                 XAssetType::ASSET_TYPE_CRAFTICONLIST };
 
-    utils::MapAdder<ImplCraftCategoryWorker, XAssetType, Worker> implcc{ GetWorkers(),
-                                                                         XAssetType::ASSET_TYPE_CRAFTCATEGORY };
+    static utils::MapAdder<ImplCraftCategoryWorker, XAssetType, Worker> implcc{ GetWorkers(),
+                                                                                XAssetType::ASSET_TYPE_CRAFTCATEGORY };
 
-    utils::MapAdder<ImplCraftCategoryListWorker, XAssetType, Worker> implccl{
+    static utils::MapAdder<ImplCraftCategoryListWorker, XAssetType, Worker> implccl{
         GetWorkers(), XAssetType::ASSET_TYPE_CRAFTCATEGORYLIST
     };
 #endif

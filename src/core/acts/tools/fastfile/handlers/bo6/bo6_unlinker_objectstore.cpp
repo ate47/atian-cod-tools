@@ -187,16 +187,16 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> implp{
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> implp{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OBJECTSTOREPROJECT, sizeof(ObjectStoreProject)
     };
-    utils::MapAdder<ImplWorkerDDLCfg, bo6::T10HashAssetType, Worker> impldc{
+    static utils::MapAdder<ImplWorkerDDLCfg, bo6::T10HashAssetType, Worker> impldc{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OBJECTSTOREDDLCONFIG, sizeof(ObjectStoreDDLConfig)
     };
-    utils::MapAdder<ImplWorkerDDLCfgGrp, bo6::T10HashAssetType, Worker> impldcg{
+    static utils::MapAdder<ImplWorkerDDLCfgGrp, bo6::T10HashAssetType, Worker> impldcg{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OBJECTSTOREDDLCONFIGGROUP, sizeof(ObjectStoreDDLConfigGroup)
     };
-    utils::MapAdder<ImplWorkerGM, bo6::T10HashAssetType, Worker> implg{
+    static utils::MapAdder<ImplWorkerGM, bo6::T10HashAssetType, Worker> implg{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OBJECTSTOREGAMEMODE, sizeof(ObjectStoreGamemode)
     };
 } // namespace

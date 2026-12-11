@@ -862,4 +862,4 @@ namespace fastfile::handlers::bo4 {
     }
 } // namespace fastfile::handlers::bo4
 
-std::ostream& operator<<(std::ostream& os, const fastfile::handlers::bo4::ScrString_t& scr) { return os << scr.id; }
+std::ostream& fastfile::handlers::bo4::operator<<(std::ostream& os, const ScrString_t& scr) { return os << scr.id; }

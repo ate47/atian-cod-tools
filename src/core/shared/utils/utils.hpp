@@ -671,12 +671,12 @@ namespace utils {
         std::ifstream* operator->() { return &is; }
 
         template<typename T>
-        OutFileCE& operator>>(T&& t) {
+        InFileCE& operator>>(T&& t) {
             is >> std::move(t);
             return *this;
         }
         template<typename T>
-        OutFileCE& operator<<(const T& t) {
+        InFileCE& operator<<(const T& t) {
             is >> t;
             return *this;
         }
@@ -759,9 +759,13 @@ namespace utils {
     };
 } // namespace utils
 
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedString& fs);
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedTimestamp& ts);
-std::ostream& operator<<(std::ostream& stream, const utils::FormattedStringJson& fs);
+namespace utils {
+    // declared in the namespace of the types to be found by ADL
+    std::ostream& operator<<(std::ostream& stream, const FormattedString& fs);
+    std::ostream& operator<<(std::ostream& stream, const FormattedTimestamp& ts);
+    std::ostream& operator<<(std::ostream& stream, const FormattedStringJson& fs);
+} // namespace utils
+
 template<>
 struct std::formatter<utils::FormattedString, char> : utils::BasicFormatter<utils::FormattedString> {};
 

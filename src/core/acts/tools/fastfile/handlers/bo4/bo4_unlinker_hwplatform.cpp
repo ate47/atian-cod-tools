@@ -73,7 +73,7 @@ namespace {
     };
 
     // doesn't seem to be used
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_HWPLATFORM, true
     };
 } // namespace

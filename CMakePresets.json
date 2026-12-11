@@ -2,6 +2,30 @@
     "version": 6,
     "configurePresets": [
         {
+            "name": "linux",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+                "CMAKE_BUILD_TYPE": "Release",
+                "CI_BUILD": "OFF",
+                "BUILD_TESTS": "OFF",
+                "GPL_BUILD": "OFF",
+                "STATIC_ACTS": "OFF",
+                "ALL_PLATFORM_ACTS": "ON",
+                "NO_QT_BUILD": "ON",
+                "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "ON"
+            }
+        },
+        {
+            "name": "linux-tests",
+            "inherits": "linux",
+            "cacheVariables": {
+                "BUILD_TESTS": "ON",
+                "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": "OFF"
+            }
+        },
+        {
             "name": "default",
             "generator": "Visual Studio 18 2026",
             "architecture": "x64",

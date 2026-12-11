@@ -70,8 +70,8 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_KEYVALUEPAIRS,
-                                                                sizeof(KeyValuePairs) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_KEYVALUEPAIRS,
+                                                                       sizeof(KeyValuePairs) };
 
 } // namespace

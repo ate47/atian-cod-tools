@@ -32,7 +32,7 @@ on:
 
 jobs:
   build:
-    name: Atian Tools Build
+    name: Atian Tools Build (Windows)
     runs-on: windows-2025
     env:
       VCPKG_DOWNLOADS: ${{ github.workspace }}/vcpkg-downloads
@@ -123,14 +123,121 @@ jobs:
       - name: Package project
         shell: pwsh
         run: scripts/package.ps1 -deployQt
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-files
+          Copy-Item build/package/acts.zip release-files/
+          Copy-Item build/package/acts-dev.zip release-files/
+          Copy-Item build/package/acts/bin/acts-shield-plugin.dll release-files/
+          Copy-Item build/package/acts/bin/version release-files/
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release-files/*
+          if-no-files-found: error
+
+  build-linux:
+    name: Atian Tools Build (Linux)
+    runs-on: ubuntu-24.04
+    env:
+      VCPKG_DOWNLOADS: ${{ github.workspace }}/vcpkg-downloads
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+      ACTS_REPOSITORY: "${{ github.repository }}"
+      CC: gcc-14
+      CXX: g++-14
+    steps:
+      - uses: actions/checkout@v3.5.3
+        with:
+          submodules: recursive
+      - name: Cache vcpkg downloads
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-downloads
+          key: downloads-${{ runner.os }}
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++-14 ninja-build pkg-config python3 zip unzip curl
+      - name: Bootstrap vcpkg
+        run: |
+          mkdir -p vcpkg-cache
+          mkdir -p vcpkg-downloads
+          ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - name: Get version
+        id: get_version
+        shell: pwsh
+        run: "\"version=$(scripts/getversion.ps1)\" | Out-File $env:GITHUB_OUTPUT"
+      - name: Version
+        run: "echo 'version: ${{ steps.get_version.outputs.version }}'"
+      - name: Create project (with tests)
+        if: ${{ !inputs.ignore_tests }}
+        run: cmake -S . -B build --preset linux-tests -DCI_BUILD=ON --log-level=DEBUG
+      - name: Build project (with tests)
+        if: ${{ !inputs.ignore_tests }}
+        run: cmake --build build
+      - name: Run tests
+        if: ${{ !inputs.ignore_tests }}
+        run: build/bin/acts --noUpdater --debug-data test
+      - name: Create project
+        run: cmake -S . -B build --preset linux -DCI_BUILD=ON --log-level=DEBUG
+      # without the tests, only the library is linked again
+      - name: Build project
+        run: cmake --build build
+      - name: Package project
+        shell: pwsh
+        run: scripts/package.ps1
+      - name: Collect release files
+        run: |
+          mkdir -p release-files
+          cp build/package/acts-linux.zip release-files/
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: release-files/*
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [build, build-linux]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v3.5.3
+      - name: Get version
+        id: get_version
+        shell: pwsh
+        run: "\"version=$(scripts/getversion.ps1)\" | Out-File $env:GITHUB_OUTPUT"
+      - name: Download the Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: release-files
+      - name: Download the Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: release-linux
+          path: release-files
+      - name: List release files
+        run: ls -l release-files
       - name: Upload dev release
-        if: github.ref == 'refs/heads/main'
         uses: ncipollo/release-action@v1
         with:
           commit: ${{ github.sha }}
           token: ${{ secrets.GITHUB_TOKEN }}
           tag: "latest_build"
-          artifacts: "build/package/acts.zip,build/package/acts-dev.zip,build/package/acts/bin/acts-shield-plugin.dll,build/package/acts/bin/version"
+          artifacts: "release-files/acts.zip,release-files/acts-linux.zip,release-files/acts-dev.zip,release-files/acts-shield-plugin.dll,release-files/version"
           artifactErrorsFailBuild: true
           makeLatest: false
           removeArtifacts: true
@@ -139,16 +246,14 @@ jobs:
           name: "Dev build ${{ steps.get_version.outputs.version }}"
           body: "Latest dev build, [get the latest release build here](https://github.com/${{ github.repository }}/releases/latest)."
       - name: Upload release
-        if: inputs.release && github.ref == 'refs/heads/main'
+        if: inputs.release
         uses: ncipollo/release-action@v1
         with:
           commit: ${{ github.sha }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "build/package/acts.zip,build/package/acts-dev.zip,build/package/acts/bin/acts-shield-plugin.dll,build/package/acts/bin/version"
+          artifacts: "release-files/acts.zip,release-files/acts-linux.zip,release-files/acts-dev.zip,release-files/acts-shield-plugin.dll,release-files/version"
           artifactErrorsFailBuild: true
           makeLatest: true
           tag: "${{ steps.get_version.outputs.version }}"
           name: "${{ steps.get_version.outputs.version }}"
           bodyFile: release/RELEASE.MD
-
-
