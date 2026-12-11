@@ -48,10 +48,7 @@ namespace {
         F_HASH_STRING = 1 << 8,
         F_LAZY_LINK = 1 << 9,
         F_ANIM = 1 << 10,
-        F_IS = 1 << 11,
-        F_DETOUR = 1 << 12,
         F_EVENT_HANDLER = 1 << 13,
-        F_FLAT_ARGS = 1 << 14,
         F_LAMBDA = 1 << 15,
         F_ISTRING = 1 << 16,
         F_POINTER_CALL = 1 << 17,
@@ -291,7 +288,9 @@ namespace {
             func->Visit(dump);
             // the decompiler prints the paths with backslashes
             for (std::string& line : lines) {
-                std::replace(line.begin(), line.end(), '\\', '/');
+                if (line.find("aststring(") == std::string::npos) {
+                    std::replace(line.begin(), line.end(), '\\', '/');
+                }
             }
             res.emplace_back(func->name, std::move(lines));
         }
@@ -929,15 +928,6 @@ TEST_CASE("roundtrip: known issues of the snippets", "[gsc][roundtrip][roundtrip
 }
 
 // the scripts with a known issue of the decompiler (known_issues/*.gsc), remove the tag when it is fixed
-namespace {
-    // features needed by the scripts of known_issues/
-    uint32_t KnownIssueFileNeeds(const std::string& name) {
-        static const std::map<std::string, uint32_t, std::less<>> NEEDS{};
-        std::map<std::string, uint32_t, std::less<>>::const_iterator it{ NEEDS.find(name) };
-        return it == NEEDS.end() ? F_NONE : it->second;
-    }
-} // namespace
-
 TEST_CASE("roundtrip: known issues of the decompiler", "[gsc][roundtrip][roundtrip-known][.][!mayfail]") {
     std::filesystem::path dir{ FindScriptsDir() / "known_issues" };
     std::error_code error{};
@@ -950,10 +940,6 @@ TEST_CASE("roundtrip: known issues of the decompiler", "[gsc][roundtrip][roundtr
 
     for (const VmCase& vm : VMS) {
         for (const std::filesystem::path& file : files) {
-            uint32_t needs{ KnownIssueFileNeeds(file.filename().string()) };
-            if ((needs & vm.features) != needs) {
-                continue;
-            }
             DYNAMIC_SECTION(vm.name << " " << file.filename().string()) { CHECK(RoundTrip(file, vm)); }
         }
     }

@@ -936,7 +936,7 @@ namespace tool::gsc::compiler {
             for (auto& [anim, ref] : atree.anims) {
                 ref.location = (uint32_t)data.size();
                 if (!config.noStringHeader) {
-                    auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(key.length());
+                    auto [strHeader, strHeaderSize] = gscHandler->GetStringHeader(anim.length());
                     utils::WriteValue(data, (void*)strHeader, strHeaderSize);
                 }
                 utils::WriteString(data, anim.c_str());

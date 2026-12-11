@@ -155,7 +155,7 @@ namespace tool::gsc::opcode {
             return t;
         }
         if (HasFlag(VmFlags::VMF_HASH_ACTS)) {
-            return hash::Hash64A(value, prev);
+            return prev ? hash::Hash64A(value, prev) : hash::Hash64A(value);
         }
         if (HasFlag(VmFlags::VMF_HASH_CER)) {
             return hash::HashT10Scr(value, prev);
@@ -181,9 +181,9 @@ namespace tool::gsc::opcode {
             return t;
         }
         if (HasFlag(VmFlags::VMF_HASH_PATH_IW)) {
-            return hash::HashIWAsset(value, prev);
+            return prev ? hash::HashIWAsset(value, prev) : hash::HashIWAsset(value);
         }
-        return hash::Hash64(value, prev);
+        return prev ? hash::Hash64(value, prev) : hash::Hash64(value);
     }
 
     uint64_t VmInfo::HashFilePath(const char* value, uint64_t prev) const { return HashField(value, prev); }

@@ -882,7 +882,7 @@ namespace tool::gsc::opcode {
             ASMContextNode* operand2, bool isBoolValue, bool isAssociative, ASMContextNodeType type = TYPE_UNDEFINED
         )
             : ASMContextNode(priority, type), m_description(description), m_operand1(operand1), m_operand2(operand2),
-              m_isAssociative(isAssociative), m_isBoolValue(isBoolValue) {}
+              m_isBoolValue(isBoolValue), m_isAssociative(isAssociative) {}
         ~ASMContextNodeOp2() {
             delete m_operand1;
             delete m_operand2;
