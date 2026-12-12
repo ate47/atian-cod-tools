@@ -171,3 +171,13 @@ Except if mentioned, the opcodes are replaced from one version to another.
 ## 0x19 to 0x1a
 
 - tbd
+
+# Modern Warfare IV
+
+## 0x1a
+
+- new opcodes
+
+## 0x1a to 0x1b
+
+- tbd
