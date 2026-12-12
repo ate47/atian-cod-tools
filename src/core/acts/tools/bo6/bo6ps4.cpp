@@ -4,8 +4,12 @@
 #include "tools/gsc/gsc.hpp"
 #include "tools/bo6/bo6.hpp"
 #include "tools/utils/ps4_process.hpp"
+#ifdef _WIN32
 #include "tools/tools_ui.hpp"
+#endif
+#ifdef _WIN32
 #include "tools/tools_nui.hpp"
+#endif
 #include <core/config.hpp>
 #include <acts_api/internal.h>
 
@@ -711,6 +715,7 @@ bo6::T10RAssetType bo6::PoolIdRelease(const char* name) {
     return T10R_ASSET_COUNT;
 }
 
+#ifdef _WIN32
 namespace {
     struct DB_AssetPool {
         uintptr_t m_entries;  // void*
@@ -1687,8 +1692,13 @@ namespace {
     ADD_TOOL(ps4dumpbo6, "bo6", " [ip:port]", "", nullptr, ps4dumpbo6);
     ADD_TOOL(ps4repbo6, "bo6", " [ip:port] [file]", "", nullptr, ps4repbo6);
 } // namespace
+#endif
 
-std::ostream& operator<<(std::ostream& os, const bo6::T10RAssetType& obj) { return os << bo6::PoolNameRelease(obj); }
+std::ostream& bo6::operator<<(std::ostream& os, const bo6::T10RAssetType& obj) {
+    return os << bo6::PoolNameRelease(obj);
+}
 
+#ifdef _WIN32
 const char* ActsAPIBO6PS4_Cbuff(const char* cbuff, const char* ps4ip) { return SendCbuffCmd(cbuff, ps4ip); }
 const char* ActsAPIBO6PS4_InjectScript(const char* path, const char* ps4ip) { return SendPS4Gsc(path, ps4ip); }
+#endif

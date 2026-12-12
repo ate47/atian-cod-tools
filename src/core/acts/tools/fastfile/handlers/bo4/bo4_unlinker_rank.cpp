@@ -184,16 +184,16 @@ namespace fastfile::handlers::bo4::map {
         }
     };
 
-    utils::MapAdder<RankInfoWorker, games::bo4::pool::XAssetType, Worker> implr{
+    static utils::MapAdder<RankInfoWorker, games::bo4::pool::XAssetType, Worker> implr{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_RANK
     };
-    utils::MapAdder<RankTableWorker, games::bo4::pool::XAssetType, Worker> implrt{
+    static utils::MapAdder<RankTableWorker, games::bo4::pool::XAssetType, Worker> implrt{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_RANKTABLE
     };
-    utils::MapAdder<PrestigeInfoWorker, games::bo4::pool::XAssetType, Worker> implp{
+    static utils::MapAdder<PrestigeInfoWorker, games::bo4::pool::XAssetType, Worker> implp{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PRESTIGE
     };
-    utils::MapAdder<PrestigeTableWorker, games::bo4::pool::XAssetType, Worker> implpt{
+    static utils::MapAdder<PrestigeTableWorker, games::bo4::pool::XAssetType, Worker> implpt{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PRESTIGETABLE
     };
 } // namespace fastfile::handlers::bo4::map

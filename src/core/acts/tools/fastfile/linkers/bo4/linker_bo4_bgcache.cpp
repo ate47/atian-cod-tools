@@ -103,7 +103,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
-                                                                      XAssetType::ASSET_TYPE_BG_CACHE,
-                                                                      true };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_BG_CACHE,
+                                                                             true };
 } // namespace

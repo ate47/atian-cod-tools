@@ -122,10 +122,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_LOCALIZE,
-                                                                sizeof(Localize) };
-    utils::MapAdder<ImplWorkerDev, SatHashAssetType, Worker> impldev{
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_LOCALIZE,
+                                                                       sizeof(Localize) };
+    static utils::MapAdder<ImplWorkerDev, SatHashAssetType, Worker> impldev{
         GetWorkers(), SatHashAssetType::SATH_ASSET_LOCALIZEASSETENTRYDEV, sizeof(Localize)
     };
 } // namespace

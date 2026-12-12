@@ -179,5 +179,6 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_IMAGE };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_IMAGE };
 } // namespace

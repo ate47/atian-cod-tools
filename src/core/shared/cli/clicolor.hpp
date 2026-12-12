@@ -19,15 +19,18 @@ namespace cli::clicolor {
         ColoredText Text(const std::string& text) const;
 
         template<typename... Args>
-        ColoredText Format(std::format_string<Args...> format, Args&&... args) const {
-            return Text(std::format<Args...>(format, std::forward<Args>(args)...));
-        }
+        ColoredText Format(std::format_string<Args...> format, Args&&... args) const;
     };
 
     struct ColoredText {
         std::string text;
         ColorData color;
     };
+
+    template<typename... Args>
+    ColoredText ColorData::Format(std::format_string<Args...> format, Args&&... args) const {
+        return Text(std::format(format, std::forward<Args>(args)...));
+    }
 
     bool ConsoleAllowColor();
 
@@ -108,11 +111,12 @@ namespace cli::clicolor {
     constexpr ColorData COLOR_DARK_BROWN = Color(2, 1, 0);
     constexpr ColorData COLOR_CHOCOLATE = Color(4, 2, 1);
     constexpr ColorData COLOR_TAN = Color(4, 3, 2);
+    // in the namespace of the types to be found by ADL
+    std::ostream& operator<<(std::ostream& out, ColorData data);
+    std::ostream& operator<<(std::ostream& out, ColoredText data);
+    std::ostream& operator<<(std::ostream& out, ColorInfo data);
 } // namespace cli::clicolor
 
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColorData data);
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColoredText data);
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColorInfo data);
 template<>
 struct std::formatter<cli::clicolor::ColorData, char> : utils::BasicFormatter<cli::clicolor::ColorData> {};
 template<>

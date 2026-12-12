@@ -41,7 +41,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_OMNVAR,
-                                                                sizeof(OmnVar) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_OMNVAR,
+                                                                       sizeof(OmnVar) };
 } // namespace

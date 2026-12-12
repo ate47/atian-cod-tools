@@ -34,7 +34,7 @@ namespace fastfile::handlers::assets {
             }
         }
     };
-    utils::MapAdder<ImplWorker, uint64_t, Worker> impl{
+    static utils::MapAdder<ImplWorker, uint64_t, Worker> impl{
         GetWorkers(),
         AssetGameRef(GameId::GID_BO6, GameRevId::GRID_BO6_PRE_ALPHA, bo6::T10AssetType::T10_ASSET_NETCONSTSTRINGS)
     };

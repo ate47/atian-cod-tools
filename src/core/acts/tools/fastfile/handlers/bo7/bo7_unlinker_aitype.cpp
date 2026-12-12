@@ -378,22 +378,22 @@ namespace {
             }
         }
     };
-    utils::MapAdder<ImplWorkerBundleList<AiShootStyles>, SatHashAssetType, Worker> implAiShootStyles{
+    static utils::MapAdder<ImplWorkerBundleList<AiShootStyles>, SatHashAssetType, Worker> implAiShootStyles{
         GetWorkers(), SatHashAssetType::SATH_ASSET_AISHOOTSTYLESLIST, "aishootstyleslist", "ai/shootstyleslist"
     };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenTypes>, SatHashAssetType, Worker> implAiTokenTypes{
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenTypes>, SatHashAssetType, Worker> implAiTokenTypes{
         GetWorkers(), SatHashAssetType::SATH_ASSET_AI_TOKEN_TYPES, "ai_token_types", "ai/token/types"
     };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenStealingDefinitions>, SatHashAssetType, Worker>
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenStealingDefinitions>, SatHashAssetType, Worker>
         implAiTokenStealingDefinitions{ GetWorkers(),
                                         SatHashAssetType::SATH_ASSET_AI_TOKEN_STEALING_DEFINITIONS,
                                         "ai_token_stealing_definitions",
                                         "ai/token/stealingdefinitions" };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenDefinitions>, SatHashAssetType, Worker> implAiTokenDefinitions{
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenDefinitions>, SatHashAssetType, Worker> implAiTokenDefinitions{
         GetWorkers(), SatHashAssetType::SATH_ASSET_AI_TOKEN_DEFINITIONS, "ai_token_definitions", "ai/token/definitions"
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_AITYPE,
-                                                                sizeof(AIType) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_AITYPE,
+                                                                       sizeof(AIType) };
 } // namespace

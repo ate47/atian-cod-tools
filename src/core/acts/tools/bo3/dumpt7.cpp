@@ -124,6 +124,7 @@ T7XAssetType bo3::pool::T7XAssetIdFromName(const char* name) {
 const char* bo3::pool::T7XAssetName(T7XAssetType type) {
     return type >= T7_ASSET_TYPE_COUNT || type < 0 ? "unknown" : t7names[type];
 }
+#ifdef _WIN32
 namespace {
 
     struct objFileInfo_t {
@@ -987,3 +988,4 @@ namespace {
         wpst7, "bo3", " [output=scriptparsetree_t7]", "dump pooled scripts (bo3)", L"BlackOps3.exe", t7poolscripts
     );
 } // namespace
+#endif

@@ -51,5 +51,5 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_KEYVALUEPAIRS };
+    static utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_KEYVALUEPAIRS };
 } // namespace

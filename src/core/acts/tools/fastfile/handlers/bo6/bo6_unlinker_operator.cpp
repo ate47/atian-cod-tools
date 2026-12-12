@@ -285,16 +285,16 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
-                                                                     bo6::T10HashAssetType::T10H_ASSET_OPERATOR,
-                                                                     sizeof(Operator) };
-    utils::MapAdder<ImplSkinWorker, bo6::T10HashAssetType, Worker> impls{
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
+                                                                            bo6::T10HashAssetType::T10H_ASSET_OPERATOR,
+                                                                            sizeof(Operator) };
+    static utils::MapAdder<ImplSkinWorker, bo6::T10HashAssetType, Worker> impls{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OPERATORSKIN, sizeof(OperatorSkin)
     };
-    utils::MapAdder<ImplReacWorker, bo6::T10HashAssetType, Worker> implr{
+    static utils::MapAdder<ImplReacWorker, bo6::T10HashAssetType, Worker> implr{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_REACTIVEOPERATOR, sizeof(ReactiveOperator)
     };
-    utils::MapAdder<ImplListWorker, bo6::T10HashAssetType, Worker> impll{
+    static utils::MapAdder<ImplListWorker, bo6::T10HashAssetType, Worker> impll{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_OPERATORLIST, sizeof(OperatorList)
     };
 } // namespace

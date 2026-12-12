@@ -15,38 +15,30 @@ namespace {
         WriteOpt(core::hashes::raw_file_extractor::JsonWriter& json) : json(json) {}
         template<typename T>
         void Write(const char* name, T val) {
-            json.WriteFieldNameString(name);
-            json.WriteValueNumber<T>(val);
-        }
-        template<>
-        void Write(const char* name, XHash hash) {
-            if (hash) {
-                json.WriteFieldNameString(name);
-                json.WriteValueHash(hash);
-            }
-        }
-
-        template<>
-        void Write(const char* name, const char* str) {
-            if (str) {
-                json.WriteFieldNameString(name);
-                json.WriteValueString(str);
-            }
-        }
-        template<>
-        void Write(const char* name, bool v) {
-            json.WriteFieldNameString(name);
-            json.WriteValueBool(v);
-        }
-
-        template<>
-        void Write(const char* name, ScrString_t scr) {
-            if (scr) {
-                const char* v{ GetScrString(scr) };
-                if (v && *v) {
+            if constexpr (std::is_same_v<T, XHash>) {
+                if (val) {
                     json.WriteFieldNameString(name);
-                    json.WriteValueString(v);
+                    json.WriteValueHash(val);
                 }
+            } else if constexpr (std::is_same_v<T, const char*>) {
+                if (val) {
+                    json.WriteFieldNameString(name);
+                    json.WriteValueString(val);
+                }
+            } else if constexpr (std::is_same_v<T, bool>) {
+                json.WriteFieldNameString(name);
+                json.WriteValueBool(val);
+            } else if constexpr (std::is_same_v<T, ScrString_t>) {
+                if (val) {
+                    const char* v{ GetScrString(val) };
+                    if (v && *v) {
+                        json.WriteFieldNameString(name);
+                        json.WriteValueString(v);
+                    }
+                }
+            } else {
+                json.WriteFieldNameString(name);
+                json.WriteValueNumber<T>(val);
             }
         }
         template<typename T>
@@ -1739,7 +1731,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_WEAPON_TUNABLES
     };
 } // namespace

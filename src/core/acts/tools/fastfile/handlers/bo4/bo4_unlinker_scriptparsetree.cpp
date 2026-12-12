@@ -94,7 +94,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ScriptParseTreeWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ScriptParseTreeWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SCRIPTPARSETREE
     };
 } // namespace

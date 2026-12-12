@@ -30,5 +30,6 @@ namespace {
         }
     };
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_RAWSTRING };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_RAWSTRING };
 } // namespace

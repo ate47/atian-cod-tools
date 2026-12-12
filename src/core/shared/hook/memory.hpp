@@ -34,6 +34,27 @@ namespace hook::memory {
     void RedirectJmp(void* location, void* to, bool r64 = false);
 
     /*
+     * Convert a function pointer or a captureless lambda to a data pointer
+     */
+    template<typename T>
+    inline void* ToPtr(T func) {
+        if constexpr (std::is_class_v<T>) {
+            return reinterpret_cast<void*>(+func);
+        } else if constexpr (std::is_pointer_v<T> && std::is_function_v<std::remove_pointer_t<T>>) {
+            return reinterpret_cast<void*>(func);
+        } else {
+            return (void*)func;
+        }
+    }
+
+    // function pointers, lambdas or typed pointers as location/destination
+    template<typename L, typename T>
+        requires(!(std::is_same_v<L, void*> && std::is_same_v<T, void*>))
+    inline void RedirectJmp(L location, T to, bool r64 = false) {
+        RedirectJmp(ToPtr(location), ToPtr(to), r64);
+    }
+
+    /*
      * Nop codes
      * @param location location to nop
      * @param size count to nop

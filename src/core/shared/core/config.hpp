@@ -335,7 +335,7 @@ namespace core::config {
         {
 #ifdef __ACTS_COMPRESS_HAS_MAGIC_ENUM
             constexpr auto table = ConfigEnumDataArray<T>;
-            ref = base.GetEnumVal<T>(path, table.data(), table.size(), defaultValue);
+            ref = base.template GetEnumVal<T>(path, table.data(), table.size(), defaultValue);
 #else
             static_assert(always_false_v<T>, "Unsupported enum type without magic_enum");
 #endif

@@ -286,9 +286,8 @@ namespace fastfile::handlers::bo4 {
             JsonWriter::EndArray();
         }
     };
+    std::ostream& operator<<(std::ostream& os, const ScrString_t& scr);
 } // namespace fastfile::handlers::bo4
-
-std::ostream& operator<<(std::ostream& os, const fastfile::handlers::bo4::ScrString_t& scr);
 template<>
 struct std::formatter<fastfile::handlers::bo4::ScrString_t, char>
     : utils::BasicFormatter<fastfile::handlers::bo4::ScrString_t> {};

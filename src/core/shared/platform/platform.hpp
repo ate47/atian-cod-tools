@@ -128,6 +128,8 @@ namespace platform {
 
     // create process
     bool CreatePlatformProcess(char* cmd, bool attachConsole);
+    // get the id of the current process
+    uint32_t GetCurrentPid();
 
     //////////////////////// Special
 

@@ -654,7 +654,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<AiTypeWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<AiTypeWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_AITYPE
     };
 } // namespace

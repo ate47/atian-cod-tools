@@ -768,7 +768,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<VehicleDefWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<VehicleDefWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_VEHICLEDEF
     };
 } // namespace

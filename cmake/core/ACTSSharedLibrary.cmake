@@ -4,6 +4,9 @@ file(GLOB_RECURSE ACTS_SHARED_SOURCES
     "${CMAKE_SOURCE_DIR}/src/core/shared/*.h"
     "${CMAKE_SOURCE_DIR}/src/core/shared/*.cpp"
 )
+if(NOT WIN32)
+    list(FILTER ACTS_SHARED_SOURCES EXCLUDE REGEX ".*/platform/platform_windows\\..*")
+endif()
 add_library(ACTSSharedLibrary STATIC)
 target_sources(ACTSSharedLibrary PRIVATE ${ACTS_SHARED_SOURCES})
 source_group(
@@ -30,14 +33,14 @@ add_error_gen_target(T10Errors
 if(ALL_PLATFORM_ACTS)
     target_include_directories(ACTSSharedLibrary PRIVATE
         "${CMAKE_SOURCE_DIR}/src/core/shared"
-        "${CMAKE_SOURCE_DIR}/deps/curl/include"
         "${CMAKE_SOURCE_DIR}/deps/miniz-cpp"
         "${CMAKE_SOURCE_DIR}/deps/dbflib/src/lib"
+        "${CMAKE_SOURCE_DIR}/deps/crc_cpp/include"
     )
     append_common_defs(ACTSSharedLibrary)
 
     target_link_libraries(ACTSSharedLibrary PRIVATE
-        libcurl
+        CURL::libcurl
         lz4
         zstd
         zlib
@@ -90,3 +93,11 @@ target_include_directories(ACTSSharedLibrary
 )
 
 install_common_defs(ACTSSharedLibrary ACTS::)
+if(NOT MSVC)
+    # miniz-cpp (submodule) uses std::uint64_t for a callback taking an unsigned long long, same ABI
+    set_source_files_properties(
+        "${CMAKE_SOURCE_DIR}/src/core/shared/deps/miniz.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/shared/core/updater.cpp"
+        PROPERTIES COMPILE_OPTIONS "-fpermissive"
+    )
+endif()

@@ -254,24 +254,23 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorkerBundleList<AiShootStyles>, bo6::T10HashAssetType, Worker> implAiShootStyles{
+    static utils::MapAdder<ImplWorkerBundleList<AiShootStyles>, bo6::T10HashAssetType, Worker> implAiShootStyles{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_AISHOOTSTYLESLIST, "aishootstyleslist", "ai/shootstyleslist"
     };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenTypes>, bo6::T10HashAssetType, Worker> implAiTokenTypes{
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenTypes>, bo6::T10HashAssetType, Worker> implAiTokenTypes{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_AI_TOKEN_TYPES, "ai_token_types", "ai/token/types"
     };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenStealingDefinitions>, bo6::T10HashAssetType, Worker>
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenStealingDefinitions>, bo6::T10HashAssetType, Worker>
         implAiTokenStealingDefinitions{ GetWorkers(),
                                         bo6::T10HashAssetType::T10H_ASSET_AI_TOKEN_STEALING_DEFINITIONS,
                                         "ai_token_stealing_definitions",
                                         "ai/token/stealingdefinitions" };
-    utils::MapAdder<ImplWorkerBundleList<AiTokenDefinitions>, bo6::T10HashAssetType, Worker> implAiTokenDefinitions{
-        GetWorkers(),
-        bo6::T10HashAssetType::T10H_ASSET_AI_TOKEN_DEFINITIONS,
-        "ai_token_definitions",
-        "ai/token/definitions"
-    };
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
-                                                                     bo6::T10HashAssetType::T10H_ASSET_AITYPE,
-                                                                     sizeof(AIType) };
+    static utils::MapAdder<ImplWorkerBundleList<AiTokenDefinitions>, bo6::T10HashAssetType, Worker>
+        implAiTokenDefinitions{ GetWorkers(),
+                                bo6::T10HashAssetType::T10H_ASSET_AI_TOKEN_DEFINITIONS,
+                                "ai_token_definitions",
+                                "ai/token/definitions" };
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
+                                                                            bo6::T10HashAssetType::T10H_ASSET_AITYPE,
+                                                                            sizeof(AIType) };
 } // namespace

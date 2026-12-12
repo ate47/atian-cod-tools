@@ -198,7 +198,7 @@ namespace fastfile::handlers::mwiiisp::scriptbundle {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::JUPH_ASSET_SCRIPTBUNDLE,
-                                                                      sizeof(ScriptBundle) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::JUPH_ASSET_SCRIPTBUNDLE, sizeof(ScriptBundle)
+    };
 } // namespace fastfile::handlers::mwiiisp::scriptbundle

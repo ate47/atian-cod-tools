@@ -41,8 +41,12 @@ namespace deps::bo4 {
             BDiffState* state, byte* (*srcDataCallback)(uint64_t offset, uint64_t size),
             byte* (*patchDataCB)(uint64_t offset, uint64_t size, uint64_t* pOffset), byte* (*destDataCB)(uint64_t size)
         ) {
-            return bo4
-                .Get<bool(void*, void*, void*, void*)>(0x3CDDDE0)(state, srcDataCallback, patchDataCB, destDataCB);
+            return bo4.Get<bool(void*, void*, void*, void*)>(0x3CDDDE0)(
+                state,
+                hook::memory::ToPtr(srcDataCallback),
+                hook::memory::ToPtr(patchDataCB),
+                hook::memory::ToPtr(destDataCB)
+            );
         }
 
         void PatchError(void (*errorCallBack)(uint32_t a1)) {

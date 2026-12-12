@@ -241,13 +241,13 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<ImplWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYER_ROLE_CATEGORY
     };
-    utils::MapAdder<ImplTableWorker, games::bo4::pool::XAssetType, Worker> impltb{
+    static utils::MapAdder<ImplTableWorker, games::bo4::pool::XAssetType, Worker> impltb{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYER_ROLE_CATEGORY_TABLE
     };
-    utils::MapAdder<ImplTemplateWorker, games::bo4::pool::XAssetType, Worker> impltp{
+    static utils::MapAdder<ImplTemplateWorker, games::bo4::pool::XAssetType, Worker> impltp{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_PLAYER_ROLE_TEMPLATE
     };
 } // namespace

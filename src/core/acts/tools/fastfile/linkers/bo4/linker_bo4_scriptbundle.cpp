@@ -238,6 +238,6 @@ namespace fastfile::linker::bo4::scriptbundle {
         };
     } // namespace
 
-    utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
-                                                                      XAssetType::ASSET_TYPE_SCRIPTBUNDLE };
+    static utils::MapAdder<XAssetLinkerImpl, XAssetType, XAssetLinker> impl{ GetWorkers(),
+                                                                             XAssetType::ASSET_TYPE_SCRIPTBUNDLE };
 } // namespace fastfile::linker::bo4::scriptbundle

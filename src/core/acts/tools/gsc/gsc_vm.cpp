@@ -234,7 +234,7 @@ ActsHandle ActsAPIGsc_FindGscVmByMagic(ActsAPIGsc_VmMagic magic) {
     tool::gsc::VmInfo* info{};
 
     if (!tool::gsc::IsValidVmMagic(magic, info)) {
-        return INVALID_HANDLE_VALUE;
+        return (void*)(intptr_t)-1;
     }
 
     return ActsAPIImpl_New<ActsAPIGsc_GscVm>(info);

@@ -132,5 +132,6 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_CHARACTER };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(),
+                                                                             bo6::T10R_ASSET_CHARACTER };
 } // namespace

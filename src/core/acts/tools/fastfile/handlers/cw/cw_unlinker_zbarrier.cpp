@@ -140,5 +140,5 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_ZBARRIER };
+    static utils::MapAdder<ImplWorker, XAssetType, Worker> impl{ GetWorkers(), XAssetType::ASSET_TYPE_ZBARRIER };
 } // namespace

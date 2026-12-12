@@ -49,16 +49,16 @@ namespace fastfile::handlers::bo7::netconststrings {
                 const char* nameSuffix{ valSuffix.GetString() };
                 for (auto& [valName, str] : keys.GetObj()) {
                     const char* name{ valName.GetString() };
-                    const char* str{ utils::va("ncs_%s_%s", name, nameSuffix) };
-                    hashutils::AddPrecomputed(hash::HashIWAsset(str), str, true);
+                    const char* ncs{ utils::va("ncs_%s_%s", name, nameSuffix) };
+                    hashutils::AddPrecomputed(hash::HashIWAsset(ncs), ncs, true);
                 }
             }
         } else {
             // ff specific
             for (auto& [valName, str] : keys.GetObj()) {
                 const char* name{ valName.GetString() };
-                const char* str{ utils::va("ncs_%s_%s", name, ffname) };
-                hashutils::AddPrecomputed(hash::HashIWAsset(str), str, true);
+                const char* ncs{ utils::va("ncs_%s_%s", name, ffname) };
+                hashutils::AddPrecomputed(hash::HashIWAsset(ncs), ncs, true);
             }
         }
     }
@@ -144,7 +144,7 @@ namespace fastfile::handlers::bo7::netconststrings {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_NETCONSTSTRINGS,
-                                                                sizeof(NetConstStrings) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_NETCONSTSTRINGS,
+                                                                       sizeof(NetConstStrings) };
 } // namespace fastfile::handlers::bo7::netconststrings

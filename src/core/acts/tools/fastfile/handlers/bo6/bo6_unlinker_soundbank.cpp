@@ -276,10 +276,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
-                                                                     bo6::T10HashAssetType::T10H_ASSET_SOUNDBANK,
-                                                                     false };
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> implt{
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
+                                                                            bo6::T10HashAssetType::T10H_ASSET_SOUNDBANK,
+                                                                            false };
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> implt{
         GetWorkers(), bo6::T10HashAssetType::T10H_ASSET_SOUNDBANKTRANSIENT, true
     };
 } // namespace

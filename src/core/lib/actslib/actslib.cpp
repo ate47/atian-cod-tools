@@ -22,7 +22,7 @@ namespace actslib {
             std::lock_guard lg{ lock };
 
             auto& buff = buf.buffer[buf.NextId()];
-            vsprintf_s(buff, fmt, va);
+            vsnprintf(buff, sizeof(buff), fmt, va);
 
             va_end(va);
 

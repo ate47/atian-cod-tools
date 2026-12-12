@@ -127,7 +127,7 @@ namespace {
             return true;
         }
     };
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_PROJECT };
-    utils::MapAdder<TableUnlinkerImpl, bo6::T10RAssetType, Unlinker> implt{ GetUnlinkers(),
-                                                                            bo6::T10R_ASSET_PROJECTTABLE };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_PROJECT };
+    static utils::MapAdder<TableUnlinkerImpl, bo6::T10RAssetType, Unlinker> implt{ GetUnlinkers(),
+                                                                                   bo6::T10R_ASSET_PROJECTTABLE };
 } // namespace

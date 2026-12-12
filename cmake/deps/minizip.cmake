@@ -13,7 +13,7 @@ source_group(
 	TREE "${CMAKE_SOURCE_DIR}/deps/zlib/contrib/minizip"
 	FILES ${MINIZIP_SOURCES}
 )
-target_compile_options(minizip PRIVATE /W0)
+target_compile_options(minizip PRIVATE ${ACTS_NOWARN})
 set_target_properties(minizip PROPERTIES
 	OUTPUT_NAME "minizip"
 	FOLDER "Dependencies"

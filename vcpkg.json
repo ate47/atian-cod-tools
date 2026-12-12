@@ -9,10 +9,11 @@
   "dependencies": [
     "antlr4",
     "asmjit",
-    "detours",
-    "glfw3",
+    {"name": "detours", "platform": "windows"},
+    {"name": "glfw3", "platform": "windows"},
     {
       "name": "imgui",
+      "platform": "windows",
       "features": [
         "glfw-binding",
         "opengl2-binding"
@@ -20,15 +21,26 @@
     },
     "libuv",
     "llhttp",
+    {"name": "curl", "platform": "!windows", "default-features": false, "features": ["mbedtls"]},
     "lz4",
     "magic-enum",
     "nlohmann-json",
-    "opencl",
+    {"name": "opencl", "platform": "windows"},
     "rapidjson",
     "tomlplusplus",
     "xxhash",
     "zlib",
-    "zstd",
-    "catch2"
-  ]
+    "zstd"
+  ],
+  "default-features": [
+    "tests"
+  ],
+  "features": {
+    "tests": {
+      "description": "Unit tests (BUILD_TESTS)",
+      "dependencies": [
+        "catch2"
+      ]
+    }
+  }
 }

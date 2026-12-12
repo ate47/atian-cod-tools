@@ -50,7 +50,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<BgCacheWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<BgCacheWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_BG_CACHE
     };
 } // namespace

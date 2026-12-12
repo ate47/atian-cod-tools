@@ -248,22 +248,22 @@ namespace fastfile::handlers::bo4::map {
             }
         }
     };
-    utils::MapAdder<StoreProductWorker, games::bo4::pool::XAssetType, Worker> implsp{
+    static utils::MapAdder<StoreProductWorker, games::bo4::pool::XAssetType, Worker> implsp{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_STOREPRODUCT
     };
-    utils::MapAdder<StoreCategoryWorker, games::bo4::pool::XAssetType, Worker> implsc{
+    static utils::MapAdder<StoreCategoryWorker, games::bo4::pool::XAssetType, Worker> implsc{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_STORECATEGORY
     };
-    utils::MapAdder<StoreCategoryListWorker, games::bo4::pool::XAssetType, Worker> implscl{
+    static utils::MapAdder<StoreCategoryListWorker, games::bo4::pool::XAssetType, Worker> implscl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_STORECATEGORYLIST
     };
-    utils::MapAdder<LabelStoreWorker, games::bo4::pool::XAssetType, Worker> implr{
+    static utils::MapAdder<LabelStoreWorker, games::bo4::pool::XAssetType, Worker> implr{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_LABELSTORE
     };
-    utils::MapAdder<LabelStoreListWorker, games::bo4::pool::XAssetType, Worker> implrt{
+    static utils::MapAdder<LabelStoreListWorker, games::bo4::pool::XAssetType, Worker> implrt{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_LABELSTORELIST
     };
-    utils::MapAdder<SkuWorker, games::bo4::pool::XAssetType, Worker> impls{
+    static utils::MapAdder<SkuWorker, games::bo4::pool::XAssetType, Worker> impls{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SKU
     };
 } // namespace fastfile::handlers::bo4::map

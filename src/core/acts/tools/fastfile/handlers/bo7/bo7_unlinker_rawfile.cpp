@@ -76,7 +76,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_RAWFILE,
-                                                                sizeof(RawFile) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_RAWFILE,
+                                                                       sizeof(RawFile) };
 } // namespace

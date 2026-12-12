@@ -74,19 +74,19 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> impl{ GetUnlinkers(),
-                                                                  cw::ASSET_TYPE_SCRIPT_USING,
-                                                                  "common" };
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implcp{ GetUnlinkers(),
-                                                                    cw::ASSET_TYPE_SCRIPT_USING_CP,
-                                                                    "cp" };
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implmp{ GetUnlinkers(),
-                                                                    cw::ASSET_TYPE_SCRIPT_USING_MP,
-                                                                    "mp" };
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implwz{ GetUnlinkers(),
-                                                                    cw::ASSET_TYPE_SCRIPT_USING_WZ,
-                                                                    "wz" };
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implzm{ GetUnlinkers(),
-                                                                    cw::ASSET_TYPE_SCRIPT_USING_ZM,
-                                                                    "zm" };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> impl{ GetUnlinkers(),
+                                                                         cw::ASSET_TYPE_SCRIPT_USING,
+                                                                         "common" };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implcp{ GetUnlinkers(),
+                                                                           cw::ASSET_TYPE_SCRIPT_USING_CP,
+                                                                           "cp" };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implmp{ GetUnlinkers(),
+                                                                           cw::ASSET_TYPE_SCRIPT_USING_MP,
+                                                                           "mp" };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implwz{ GetUnlinkers(),
+                                                                           cw::ASSET_TYPE_SCRIPT_USING_WZ,
+                                                                           "wz" };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> implzm{ GetUnlinkers(),
+                                                                           cw::ASSET_TYPE_SCRIPT_USING_ZM,
+                                                                           "zm" };
 } // namespace

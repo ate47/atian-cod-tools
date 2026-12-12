@@ -1,5 +1,8 @@
 #pragma once
 
+#include <format>
+#include <cstring>
+#include <cstdarg>
 #include <fstream>
 #include <iostream>
 #include <sstream>

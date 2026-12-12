@@ -348,11 +348,11 @@ namespace hook::library {
 
         template<typename T = void*>
         void Redirect(const char* pattern, T func, const char* name = nullptr) const {
-            Redirect(pattern, (void*)func, name);
+            Redirect(pattern, hook::memory::ToPtr(func), name);
         }
         template<typename T = void*>
         void Redirect(size_t offset, T func) const {
-            Redirect(offset, (void*)func);
+            Redirect(offset, hook::memory::ToPtr(func));
         }
 
         Detour CreateDetour(const char* pattern, void* to, const char* name = nullptr) const;
@@ -572,6 +572,9 @@ namespace hook::library {
 
       public:
         CodePointer(void* location);
+        template<typename F>
+            requires(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>)
+        CodePointer(F func) : CodePointer(hook::memory::ToPtr(func)) {}
 
         constexpr void* operator*() const { return location; }
 

@@ -7,17 +7,34 @@ option(GPL_BUILD "GPL build define" OFF)
 option(PRERELEASE_BUILD "Prerelease build define" OFF)
 option(STATIC_ACTS "acts-common is compiled as a static library" OFF)
 option(ALL_PLATFORM_ACTS "Compile cross platform modules only" OFF)
+
+if(NOT WIN32)
+    # only the cross platform modules can be compiled outside Windows
+    # the static dependencies are linked into the shared library
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    # the executables find the shared libraries next to them once packaged
+    set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
+    set(ALL_PLATFORM_ACTS ON CACHE BOOL "Compile cross platform modules only" FORCE)
+endif()
 option(BUILD_TESTS "Build tests" OFF)
 
 
 set(ALL_PLATFORM_SAFE_SCRIPTS
     ACTSLibrary.cmake
     ACTSSharedLibrary.cmake
-    antlr4.cmake
-    libcurl.cmake
-    lz4.cmake
-    zlib.cmake
-    zstd.cmake
+    ACTSVM.cmake
+    AtianCodTools.cmake
+    AtianCodToolsCLI.cmake
+    casclib.cmake
+    hashlibrary.cmake
+    hksc.cmake
+    libps4debug.cmake
+    libtomcrypt.cmake
+    libtommath.cmake
+    minizip.cmake
+    mstch.cmake
+    vcpkg-deps.cmake
+    t89_generate_errors.cmake
 )
 
 # Read version information from the version file
@@ -65,6 +82,12 @@ set(ACTS_VERSION_STRING
 )
 
 message(STATUS "Building data for acts ${ACTS_VERSION_STRING} (0x${VERSION_ID}) gpl:${GPL_BUILD} ci:${CI_BUILD}")
+
+if(MSVC)
+    set(ACTS_NOWARN /W0)
+else()
+    set(ACTS_NOWARN -w)
+endif()
 
 macro(configure_acts_file in out)
     message(STATUS "Configure file ${in} -> ${out}")
@@ -131,22 +154,31 @@ macro(append_common_defs target)
             CXX_STANDARD 20
             CXX_STANDARD_REQUIRED ON
         )
-        target_compile_options(${target} PRIVATE "/source-charset:windows-1252" /Zi)
-        target_link_options(${target} PRIVATE /DEBUG)
+        if (MSVC)
+            target_compile_options(${target} PRIVATE "/source-charset:windows-1252" /Zi)
+            target_link_options(${target} PRIVATE /DEBUG)
+        else()
+            # the sources bytes are passed unchanged (same as /source-charset:windows-1252 with the default execution charset)
+            target_compile_options(${target} PRIVATE -fPIC)
+        endif()
     elseif ("${target_type}" STREQUAL "QT")
         set_target_properties(${target} PROPERTIES
             CXX_STANDARD 20
             CXX_STANDARD_REQUIRED ON
         )
         qt_import_plugins("${target_type}")
-        target_compile_options(${target} PRIVATE /Zi)
-        target_link_options(${target} PRIVATE /DEBUG)
+        if (MSVC)
+            target_compile_options(${target} PRIVATE /Zi)
+            target_link_options(${target} PRIVATE /DEBUG)
+        endif()
     elseif("${target_type}" STREQUAL "C")
         set_target_properties(${target} PROPERTIES 
             LINKER_LANGUAGE C
         )
-        target_compile_options(${target} PRIVATE /Zi)
-        target_link_options(${target} PRIVATE /DEBUG)
+        if (MSVC)
+            target_compile_options(${target} PRIVATE /Zi)
+            target_link_options(${target} PRIVATE /DEBUG)
+        endif()
     endif()
 
 endmacro()

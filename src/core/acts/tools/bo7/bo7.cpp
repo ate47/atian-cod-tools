@@ -410,7 +410,7 @@ namespace tool::bo7 {
 
         void Cleanup() {
             funcs.clear();
-            boLuaData.currentFunc = defaultBoLuaFuncObject;
+            this->currentFunc = defaultBoLuaFuncObject;
         }
     } boLuaData;
 
@@ -595,10 +595,10 @@ namespace tool::bo7 {
             LOG_ERROR("Can't load module");
             return tool::BASIC_ERROR;
         }
-        void (*SL_RegisterConstStrings)(){
+        void* SL_RegisterConstStrings{ hook::memory::ToPtr(
             mod->ScanSingle("E8 ?? ?? ?? ?? 48 B8 94 0A 26 27 C3 45 FA FD", "SL_RegisterConstStrings")
                 .GetRelative<int32_t, void (*)()>(1)
-        };
+        ) };
         if (!hook::library::ScanMatch(
                 SL_RegisterConstStrings,
                 "48 83 EC 28 33 D2 48 8D 0D ?? ?? ?? ?? 41 B8 ?? ?? ?? ??"
@@ -626,7 +626,7 @@ namespace tool::bo7 {
 
         constStrings.Clear();
 
-        SL_RegisterConstStrings();
+        ((void (*)())SL_RegisterConstStrings)();
 
         utils::OutFileCE os{ argv[3], true };
         os << "typedef uint32_t ScrString_t;\n"

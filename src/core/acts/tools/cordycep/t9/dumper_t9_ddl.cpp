@@ -386,5 +386,5 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> impl{ GetUnlinkers(), cw::ASSET_TYPE_DDL };
+    static utils::MapAdder<UnlinkerImpl, cw::XAssetType, Unlinker> impl{ GetUnlinkers(), cw::ASSET_TYPE_DDL };
 } // namespace

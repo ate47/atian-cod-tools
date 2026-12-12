@@ -251,8 +251,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(), SATH_ASSET_SOUNDBANK, false };
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> implt{ GetWorkers(),
-                                                                       SATH_ASSET_SOUNDBANKTRANSIENT,
-                                                                       true };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
+                                                                             SATH_ASSET_SOUNDBANK,
+                                                                             false };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> implt{ GetWorkers(),
+                                                                              SATH_ASSET_SOUNDBANKTRANSIENT,
+                                                                              true };
 } // namespace

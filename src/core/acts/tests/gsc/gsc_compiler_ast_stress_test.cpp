@@ -2,7 +2,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <core/preprocessor.hpp>
+#ifdef _MSC_VER
 #include <intrin.h>
+#endif
 #include <random>
 #include <tests/gsc/gsc_ast_test_utils.hpp>
 #include <tests/test_utils.hpp>
@@ -737,7 +739,13 @@ TEST_CASE("stress: the integer operations are the same as the reference", "[gsc]
         { "*",
           [](int64_t a, int64_t b, int64_t& r) {
               int64_t high;
+#ifdef _MSC_VER
               r = _mul128(a, b, &high);
+#else
+              __int128 product{ (__int128)a * b };
+              r = (int64_t)product;
+              high = (int64_t)(product >> 64);
+#endif
               return high == (r >> 63);
           },
           true },

@@ -5,6 +5,17 @@ file(GLOB_RECURSE ACTS_SOURCES
     "${CMAKE_SOURCE_DIR}/src/core/acts/*.h"
     "${CMAKE_SOURCE_DIR}/src/core/acts/*.hpp"
 )
+if (NOT WIN32)
+    # needs OpenCL, imgui and glfw
+    list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tools/(nui/.*|tools_nui\\..*|hashes/hash_gpu\\.cpp)")
+    # tools using a game process (memapi is Windows only), ImGui or the Windows UI
+    list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tools/(cordycep|ps4)/.*|cw/(poolt9|pool_cod2020)\\.cpp")
+    list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tools/(bo3/(bo3|bo3_gsc)|bo4/(vm_debug|bo4_dvars|lui|weapons|ps4dumpscript|exe_mapper_bo4)|console_ui|tools_ui)\\.cpp")
+endif()
+if (NOT WIN32)
+    # these tests need the Windows helpers (test-hook-dll, test-memapi-exe)
+    list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tests/(hook|memapi)/.*")
+endif()
 if (NOT BUILD_TESTS)
     # the tests are only compiled with BUILD_TESTS
     list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tests/.*")
@@ -113,13 +124,13 @@ target_link_libraries(AtianCodTools PRIVATE
     casclib
     lz4
     zstd
-    detours
-    libcurl
-    glfw
-    OpenGL32
-    GLU32
-    imgui
-    Crypt32.lib
+    $<$<BOOL:${WIN32}>:detours>
+    $<IF:$<BOOL:${WIN32}>,libcurl,CURL::libcurl>
+    $<$<BOOL:${WIN32}>:glfw>
+    $<$<BOOL:${WIN32}>:OpenGL32>
+    $<$<BOOL:${WIN32}>:GLU32>
+    $<$<BOOL:${WIN32}>:imgui>
+    $<$<BOOL:${WIN32}>:Crypt32.lib>
     hashlibrary
     xxhash
     hksc
@@ -131,7 +142,7 @@ target_link_libraries(AtianCodTools PRIVATE
     llhttp::llhttp_static
     RapidJSON
     tomlplusplus::tomlplusplus
-    OpenCL::OpenCL
+    $<$<BOOL:${WIN32}>:OpenCL::OpenCL>
 )
 
 add_dependencies(AtianCodTools
@@ -183,3 +194,14 @@ target_include_directories(AtianCodTools
         $<INSTALL_INTERFACE:include>
 )
 install_common_defs(AtianCodTools ACTS::)
+if(NOT MSVC)
+    # miniz-cpp (submodule) uses std::uint64_t for a callback taking an unsigned long long, same ABI
+    set_source_files_properties(
+        "${CMAKE_SOURCE_DIR}/src/core/acts/tools/unzip.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/acts/tools/bo3/bo3_gsc.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/acts/tools/gsc/gsc_decompiler.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/acts/tools/gsc/gsc.cpp"
+        "${CMAKE_SOURCE_DIR}/src/core/acts/tools/hashes/hash_index.cpp"
+        PROPERTIES COMPILE_OPTIONS "-fpermissive"
+    )
+endif()

@@ -7,7 +7,9 @@
 #include <rapidjson/prettywriter.h>
 #include <rapidjson/writer.h>
 #include <fcntl.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 #include <core/preprocessor.hpp>
 
 namespace tool::vscode {
@@ -814,8 +816,10 @@ namespace tool::vscode {
     }
 
     void LanguageServer::RunLanguageServer() {
+#ifdef _WIN32
         (void)_setmode(_fileno(stdin), _O_BINARY);
         (void)_setmode(_fileno(stdout), _O_BINARY);
+#endif
 
         if (debugFile) {
             df.Open(debugFile);

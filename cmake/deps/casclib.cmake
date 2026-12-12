@@ -17,7 +17,7 @@ set_target_properties(casc_static PROPERTIES
     FOLDER "Dependencies"
 )
 
-target_compile_options(casc_static PRIVATE /W0)
+target_compile_options(casc_static PRIVATE ${ACTS_NOWARN})
 target_compile_definitions(casc_static PRIVATE
     _LIB
     CASCLIB_NO_AUTO_LINK_LIBRARY

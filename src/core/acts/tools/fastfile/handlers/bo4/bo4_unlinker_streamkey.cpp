@@ -107,7 +107,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<StreamKeyWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<StreamKeyWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_STREAMKEY
     };
 } // namespace

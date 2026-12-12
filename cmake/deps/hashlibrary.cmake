@@ -9,7 +9,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/hash-library"
     FILES ${HASHLIBRARY_SOURCES}
 )
-target_compile_options(hashlibrary PRIVATE /W0)
+target_compile_options(hashlibrary PRIVATE ${ACTS_NOWARN})
 set_target_properties(hashlibrary PROPERTIES
     OUTPUT_NAME "hashlibrary"
     FOLDER "Dependencies"

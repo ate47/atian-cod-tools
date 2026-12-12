@@ -1,5 +1,6 @@
 #ifndef __ACTS_API_STRUCTS_H__
 #define __ACTS_API_STRUCTS_H__
+#include <stddef.h>
 #include "api.h"
 /*
  * Atian Tools Data Structure API

@@ -63,7 +63,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
-                                                                     bo6::T10HashAssetType::T10H_ASSET_LOCALIZE,
-                                                                     sizeof(Localize) };
+    static utils::MapAdder<ImplWorker, bo6::T10HashAssetType, Worker> impl{ GetWorkers(),
+                                                                            bo6::T10HashAssetType::T10H_ASSET_LOCALIZE,
+                                                                            sizeof(Localize) };
 } // namespace

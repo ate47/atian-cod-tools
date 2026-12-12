@@ -113,7 +113,7 @@ namespace compatibility::acti::crypto_keys {
                 continue;
             }
 
-            std::string dec{ base64_decode(key) };
+            std::string dec{ base64_decode(std::string{ key }) };
             if (dec.size() != sizeof(AesKeyLocal::key)) {
                 LOG_WARNING("invalid line {}::{}: invalid aes key len", path.string(), idx, typeStr);
                 continue;
@@ -168,7 +168,7 @@ namespace compatibility::acti::crypto_keys {
                 continue;
             }
 
-            std::string dec{ base64_decode(key) };
+            std::string dec{ base64_decode(std::string{ key }) };
             if (dec.size() > sizeof(RsaKeyLocal::key)) {
                 LOG_WARNING("invalid line {}::{}: rsa key too big", path.string(), idx, typeStr);
                 continue;

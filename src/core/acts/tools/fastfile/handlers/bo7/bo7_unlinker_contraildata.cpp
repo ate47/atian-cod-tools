@@ -40,7 +40,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::SATH_ASSET_CONTRAILDATA,
-                                                                      sizeof(ContrailData) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::SATH_ASSET_CONTRAILDATA, sizeof(ContrailData)
+    };
 } // namespace

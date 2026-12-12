@@ -144,10 +144,10 @@ namespace fastfile::handlers::bo4::map {
         }
     };
 
-    utils::MapAdder<CustomizationTableWorker, games::bo4::pool::XAssetType, Worker> implcom{
+    static utils::MapAdder<CustomizationTableWorker, games::bo4::pool::XAssetType, Worker> implcom{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_CUSTOMIZATION_TABLE
     };
-    utils::MapAdder<CustomizationFEImagesTableWorker, games::bo4::pool::XAssetType, Worker> implcomimg{
+    static utils::MapAdder<CustomizationFEImagesTableWorker, games::bo4::pool::XAssetType, Worker> implcomimg{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_CUSTOMIZATION_TABLE_FE_IMAGES
     };
 } // namespace fastfile::handlers::bo4::map

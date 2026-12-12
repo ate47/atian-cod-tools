@@ -104,10 +104,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_GSCOBJ,
-                                                                sizeof(GscObj) };
-    utils::MapAdder<ImplWorkerGdb, SatHashAssetType, Worker> implGdb{ GetWorkers(),
-                                                                      SatHashAssetType::SATH_ASSET_GSCGDB,
-                                                                      sizeof(GscGdb) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_GSCOBJ,
+                                                                       sizeof(GscObj) };
+    static utils::MapAdder<ImplWorkerGdb, SatHashAssetType, Worker> implGdb{ GetWorkers(),
+                                                                             SatHashAssetType::SATH_ASSET_GSCGDB,
+                                                                             sizeof(GscGdb) };
 } // namespace

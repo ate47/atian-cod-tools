@@ -404,7 +404,11 @@ namespace tool::gsc {
                 return m_bcl = Aligned<Type>(m_bcl);
             }
             template<typename Type>
-            inline Type Read(byte* loc = m_bcl) {
+            inline Type Read() {
+                return Read<Type>(m_bcl);
+            }
+            template<typename Type>
+            inline Type Read(byte* loc) {
                 Type t;
                 Read(loc, &t, sizeof(t));
                 return t;
@@ -412,7 +416,11 @@ namespace tool::gsc {
             void Read(byte* loc, void* to, size_t len);
 
             template<typename Type>
-            inline void Read(Type* out, size_t count = 1, byte* loc = m_bcl) {
+            inline void Read(Type* out, size_t count = 1) {
+                Read(out, count, m_bcl);
+            }
+            template<typename Type>
+            inline void Read(Type* out, size_t count, byte* loc) {
                 CheckInsideScript(loc);
                 CheckInsideScript(loc + (sizeof(Type) * count - 1));
                 if ((byte*)out != loc) {

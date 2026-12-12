@@ -174,7 +174,7 @@ namespace {
 
                     while (reader) {
                         if (!reader->id) {
-                            throw std::exception("find comp with 0 id");
+                            throw std::runtime_error("find comp with 0 id");
                         }
 
                         ++reader;

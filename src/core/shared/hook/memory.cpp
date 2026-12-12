@@ -41,7 +41,7 @@ namespace hook::memory {
             r64 = true;
 
             if (!nearPtr) {
-                throw std::exception(
+                throw std::runtime_error(
                     utils::va(
                         actssec("Can't jump from %p to %p: too far (0x%llx)"),
                         location,
@@ -51,7 +51,7 @@ namespace hook::memory {
                 );
             }
             if (!Int32Distance(location, nearPtr)) {
-                throw std::exception(
+                throw std::runtime_error(
                     utils::va(
                         actssec("Can't i32 jump from %p to %p: too far (0x%llx)"),
                         location,

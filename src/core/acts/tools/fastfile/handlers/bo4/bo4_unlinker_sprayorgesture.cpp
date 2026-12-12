@@ -177,10 +177,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<SprayOrGestureWorker, games::bo4::pool::XAssetType, Worker> impl{
+    static utils::MapAdder<SprayOrGestureWorker, games::bo4::pool::XAssetType, Worker> impl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SPRAYORGESTUREITEM
     };
-    utils::MapAdder<SprayOrGestureListWorker, games::bo4::pool::XAssetType, Worker> impllist{
+    static utils::MapAdder<SprayOrGestureListWorker, games::bo4::pool::XAssetType, Worker> impllist{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_SPRAYORGESTURELIST
     };
 } // namespace

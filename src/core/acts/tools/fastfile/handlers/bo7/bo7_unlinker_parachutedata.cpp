@@ -41,7 +41,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::SATH_ASSET_PARACHUTEDATA,
-                                                                      sizeof(ParachuteData) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::SATH_ASSET_PARACHUTEDATA, sizeof(ParachuteData)
+    };
 } // namespace

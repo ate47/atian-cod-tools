@@ -12,7 +12,9 @@
 #define __ACTS_CASC_LIB
 #endif
 #include <core/actsinfo.hpp>
+#ifdef _WIN32
 #include <HwBpLib.h>
+#endif
 #include <regex>
 #include <core/config.hpp>
 #include <cli/clicolor.hpp>
@@ -771,7 +773,11 @@ namespace fastfile {
         assetNames[type].insert(name);
     }
 
+#ifdef _WIN32
     void SetBP(void* ptr, byte len) { HwBp::Set(ptr, len, HwBp::When::Written); }
+#else
+    void SetBP(void*, byte) {}
+#endif
 
     using namespace compatibility::scobalula::csi;
 
@@ -921,7 +927,7 @@ namespace fastfile {
 
             core::config::Config cfg{ jsonPath };
 
-            cfg.SetInteger("pid", GetCurrentProcessId());
+            cfg.SetInteger("pid", (int64_t)platform::GetCurrentPid());
             cfg.SetInteger("game_id", game);
             cfg.SetString("game_dir", opt.gamePath);
             cfg.SetString("game_module_path", opt.GetGameModule().GetLibrary().GetPath());
@@ -1551,9 +1557,13 @@ namespace fastfile {
     constexpr const char* CORDYCEP_EXE = "Cordycep.CLI.exe";
 
     int fastfilecordycep(int argc, const char* argv[]) {
+#ifdef _WIN32
         wchar_t szFileName[MAX_PATH];
         GetModuleFileNameW(NULL, szFileName, MAX_PATH);
         std::filesystem::path exePath{ szFileName };
+#else
+        std::filesystem::path exePath{ platform::GetSharedPath(platform::BaseHandle()) };
+#endif
         exePath = exePath.filename();
         if (exePath.string() != CORDYCEP_EXE) {
             LOG_WARNING("** WARNING **********************");

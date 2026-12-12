@@ -233,8 +233,8 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
-                                                                SatHashAssetType::SATH_ASSET_STRINGTABLE,
-                                                                sizeof(StringTable) };
+    static utils::MapAdder<ImplWorker, SatHashAssetType, Worker> impl{ GetWorkers(),
+                                                                       SatHashAssetType::SATH_ASSET_STRINGTABLE,
+                                                                       sizeof(StringTable) };
 
 } // namespace

@@ -288,9 +288,9 @@ namespace {
         }
     };
 
-    utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_OPERATOR };
-    utils::MapAdder<UnlinkerSkinImpl, bo6::T10RAssetType, Unlinker> impls{ GetUnlinkers(),
-                                                                           bo6::T10R_ASSET_OPERATORSKIN };
-    utils::MapAdder<UnlinkerListImpl, bo6::T10RAssetType, Unlinker> impll{ GetUnlinkers(),
-                                                                           bo6::T10R_ASSET_OPERATORLIST };
+    static utils::MapAdder<UnlinkerImpl, bo6::T10RAssetType, Unlinker> impl{ GetUnlinkers(), bo6::T10R_ASSET_OPERATOR };
+    static utils::MapAdder<UnlinkerSkinImpl, bo6::T10RAssetType, Unlinker> impls{ GetUnlinkers(),
+                                                                                  bo6::T10R_ASSET_OPERATORSKIN };
+    static utils::MapAdder<UnlinkerListImpl, bo6::T10RAssetType, Unlinker> impll{ GetUnlinkers(),
+                                                                                  bo6::T10R_ASSET_OPERATORLIST };
 } // namespace

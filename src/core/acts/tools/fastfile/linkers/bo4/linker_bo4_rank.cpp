@@ -297,9 +297,11 @@ namespace {
         }
     };
 
-    utils::MapAdder<RankInfoImpl, XAssetType, XAssetLinker> implri{ GetWorkers(), XAssetType::ASSET_TYPE_RANK };
-    utils::MapAdder<RankTableImpl, XAssetType, XAssetLinker> implrt{ GetWorkers(), XAssetType::ASSET_TYPE_RANKTABLE };
-    utils::MapAdder<PrestigeInfoImpl, XAssetType, XAssetLinker> implpi{ GetWorkers(), XAssetType::ASSET_TYPE_PRESTIGE };
-    utils::MapAdder<PrestigeTableImpl, XAssetType, XAssetLinker> implpt{ GetWorkers(),
-                                                                         XAssetType::ASSET_TYPE_PRESTIGETABLE };
+    static utils::MapAdder<RankInfoImpl, XAssetType, XAssetLinker> implri{ GetWorkers(), XAssetType::ASSET_TYPE_RANK };
+    static utils::MapAdder<RankTableImpl, XAssetType, XAssetLinker> implrt{ GetWorkers(),
+                                                                            XAssetType::ASSET_TYPE_RANKTABLE };
+    static utils::MapAdder<PrestigeInfoImpl, XAssetType, XAssetLinker> implpi{ GetWorkers(),
+                                                                               XAssetType::ASSET_TYPE_PRESTIGE };
+    static utils::MapAdder<PrestigeTableImpl, XAssetType, XAssetLinker> implpt{ GetWorkers(),
+                                                                                XAssetType::ASSET_TYPE_PRESTIGETABLE };
 } // namespace

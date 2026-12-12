@@ -494,6 +494,7 @@ LABEL_61:
             goto LABEL_107;
     }
 }
+#ifdef _WIN32
 uintptr_t cw::ScanPool(Process& proc) {
     uintptr_t curr = proc.Scan("48 8D 05 ? ? ? ? 48 C1 E2 ? 48 03 D0");
     if (!curr) {
@@ -1385,3 +1386,4 @@ ADD_TOOL(rawdecryptcw, "cw", "", " raw decrypt (cw)", nullptr, rawdecryptcw);
 ADD_TOOL(ps4_dpcw100, "cw", " [ip:port]", "dump ps4 scripts (CW)", nullptr, ps4reader100);
 ADD_TOOL(ps4_vtcw100, "cw", " [ip:port]", "dump ps4 vtable (CW)", nullptr, ps4vtable100);
 ADD_TOOL(ps4_sm100, "cw", " [ip:port] [mode=0,1,2,3]", "set mode (CW)", nullptr, ps4setmode100);
+#endif

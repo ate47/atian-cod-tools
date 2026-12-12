@@ -10,7 +10,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/libtommath"
     FILES ${LIBTOMMATH_SOURCES}
 )
-target_compile_options(libtommath PRIVATE /W0)
+target_compile_options(libtommath PRIVATE ${ACTS_NOWARN})
 set_target_properties(libtommath PROPERTIES
     OUTPUT_NAME "libtommath"
     FOLDER "Dependencies"

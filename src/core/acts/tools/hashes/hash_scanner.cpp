@@ -2,7 +2,9 @@
 #include <core/memory_allocator.hpp>
 #include <core/config.hpp>
 #include <cli/cli_options.hpp>
+#ifdef _WIN32
 #include <tools/tools_nui.hpp>
+#endif
 #include <tools/hashes/hash_scanner.hpp>
 #include <tools/hashes/hash.hpp>
 #include "text_expand.hpp"
@@ -777,6 +779,7 @@ namespace tool::hash::scanner {
             return tool::OK;
         }
 
+#ifdef _WIN32
         void hashscanner() {
             tool::nui::NuiUseDefaultWindow dw{};
 
@@ -951,6 +954,7 @@ namespace tool::hash::scanner {
             if (c)
                 tool::nui::SaveNextConfig();
         }
+#endif
 
         int hashbrutedb(int argc, const char* argv[]) {
             if (tool::NotEnoughParam(argc, 3)) {
@@ -1107,7 +1111,9 @@ namespace tool::hash::scanner {
         ADD_TOOL(strscan, "hash", " [dir] [output]", "brute search hashes in a directory with dictionary", strscan);
         ADD_TOOL(strmerge, "hash", " [files]+ [output]", "merge string files", strmerge);
         ADD_TOOL(kvphashscan, "hash", " [files]+ [output]", "kvphashscan", kvphashscan);
+#ifdef _WIN32
         ADD_TOOL_NUI(hashscanner, "Hash Brute Searcher", hashscanner);
+#endif
     } // namespace
 
 } // namespace tool::hash::scanner

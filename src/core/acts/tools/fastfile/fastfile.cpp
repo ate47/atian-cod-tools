@@ -1407,7 +1407,7 @@ namespace {
         auto firstFileHandle = CascFindFirstFile(storage, "*", &data, NULL);
 
         if (!firstFileHandle) {
-            LOG_ERROR("Can't find first file : 0x{:x}", GetLastError());
+            LOG_ERROR("Can't find first file : 0x{:x}", platform::GetLastPlatformError());
             return tool::BASIC_ERROR;
         }
 

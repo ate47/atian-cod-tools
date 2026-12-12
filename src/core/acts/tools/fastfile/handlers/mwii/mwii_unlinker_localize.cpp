@@ -63,7 +63,7 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::IW9H_ASSET_LOCALIZE,
-                                                                      sizeof(Localize) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{
+        GetWorkers(), HandlerHashedAssetType::IW9H_ASSET_LOCALIZE, sizeof(Localize)
+    };
 } // namespace

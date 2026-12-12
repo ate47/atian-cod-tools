@@ -9,10 +9,10 @@ namespace cli::clicolor {
     ColoredText ColorData::Text(const std::string& text) const { return ColoredText{ text, color }; }
 
 } // namespace cli::clicolor
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColoredText data) {
+std::ostream& cli::clicolor::operator<<(std::ostream& out, cli::clicolor::ColoredText data) {
     return out << data.color << data.text << cli::clicolor::CD_RESET;
 }
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColorInfo color) {
+std::ostream& cli::clicolor::operator<<(std::ostream& out, cli::clicolor::ColorInfo color) {
     if (color) {
         if (color & cli::clicolor::CD_BACKGROUND) {
             return out << "\033[48;5;" << std::dec << (int)(color & cli::clicolor::CD_COLOR_MASK) << "m";
@@ -22,4 +22,4 @@ std::ostream& operator<<(std::ostream& out, cli::clicolor::ColorInfo color) {
 
     return out << "\033[0m";
 }
-std::ostream& operator<<(std::ostream& out, cli::clicolor::ColorData data) { return out << data.color; }
+std::ostream& cli::clicolor::operator<<(std::ostream& out, cli::clicolor::ColorData data) { return out << data.color; }

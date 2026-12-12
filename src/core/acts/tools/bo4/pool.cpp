@@ -508,7 +508,7 @@ struct GametypeEntry {
     uintptr_t v5;   // 0x28
 };
 
-enum StringTableCellType : INT {
+enum StringTableCellType : int32_t {
     STC_TYPE_UNDEFINED = 0,
     STC_TYPE_STRING = 1,
     STC_TYPE_HASHED2 = 2,
@@ -551,6 +551,7 @@ inline bool HexValidString(const char* str) {
     return true;
 }
 
+#ifdef _WIN32
 void tool::pool::WriteHex(std::ostream& out, uintptr_t base, const byte* buff, size_t size, const Process& proc) {
     char strBuffer[101];
     for (size_t j = 0; j < size; j++) {
@@ -6197,3 +6198,4 @@ ADD_TOOL(dpnbo4, "bo4", "", "dump pool names", L"BlackOps4.exe", pooltoolnames);
 ADD_TOOL(dbgcachebo4, "bo4", "", "dump bg cache", L"BlackOps4.exe", dumpbgcache);
 ADD_TOOL(dbmtstrsbo4, "bo4", "", "dump mt strings", L"BlackOps4.exe", dbmtstrs);
 ADD_TOOL(dbgpbo4, "bo4", "", "dump bg pool", L"BlackOps4.exe", dbgp);
+#endif

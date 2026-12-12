@@ -10,7 +10,7 @@ source_group(
     TREE "${CMAKE_SOURCE_DIR}/deps/mstch"
     FILES ${MSTCH_SOURCES}
 )
-target_compile_options(mstch PRIVATE /W0)
+target_compile_options(mstch PRIVATE ${ACTS_NOWARN})
 set_target_properties(mstch PROPERTIES
     OUTPUT_NAME "mstch"
     FOLDER "Dependencies"

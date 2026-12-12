@@ -102,10 +102,10 @@ namespace {
         }
     };
 
-    utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
-                                                                      HandlerHashedAssetType::JUPH_ASSET_GSCOBJ,
-                                                                      sizeof(GscObj) };
-    utils::MapAdder<ImplWorkerGdb, HandlerHashedAssetType, Worker> implGdb{ GetWorkers(),
-                                                                            HandlerHashedAssetType::JUPH_ASSET_GSCGDB,
-                                                                            sizeof(GscGdb) };
+    static utils::MapAdder<ImplWorker, HandlerHashedAssetType, Worker> impl{ GetWorkers(),
+                                                                             HandlerHashedAssetType::JUPH_ASSET_GSCOBJ,
+                                                                             sizeof(GscObj) };
+    static utils::MapAdder<ImplWorkerGdb, HandlerHashedAssetType, Worker> implGdb{
+        GetWorkers(), HandlerHashedAssetType::JUPH_ASSET_GSCGDB, sizeof(GscGdb)
+    };
 } // namespace

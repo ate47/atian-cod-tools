@@ -512,7 +512,9 @@ namespace {
             core::actsinfo::VERSION_ID
         );
         LOG_INFO("tools .... {} ({} categories)", tool::tools().size(), tool::toolsCategories().size());
+#ifdef _WIN32
         LOG_INFO("tools ui . {}", tool::ui::tools().size());
+#endif
         LOG_INFO("hash(es) . {}", hashutils::GetMap().size());
         LOG_INFO("path ..... {}", utils::GetProgDir().string());
         std::filesystem::path cwd{ std::filesystem::absolute(".") };

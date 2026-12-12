@@ -256,16 +256,16 @@ namespace fastfile::handlers::bo4::map {
         }
     };
 
-    utils::MapAdder<MapTableWorker, games::bo4::pool::XAssetType, Worker> impltable{
+    static utils::MapAdder<MapTableWorker, games::bo4::pool::XAssetType, Worker> impltable{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_MAPTABLE
     };
-    utils::MapAdder<MapTablListWorker, games::bo4::pool::XAssetType, Worker> impltablelist{
+    static utils::MapAdder<MapTablListWorker, games::bo4::pool::XAssetType, Worker> impltablelist{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_MAPTABLE_LIST
     };
-    utils::MapAdder<MapTableImagesWorker, games::bo4::pool::XAssetType, Worker> implimgl{
+    static utils::MapAdder<MapTableImagesWorker, games::bo4::pool::XAssetType, Worker> implimgl{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_MAPTABLE_LOADING_IMAGES, "loadingimages"
     };
-    utils::MapAdder<MapTableImagesWorker, games::bo4::pool::XAssetType, Worker> implimgp{
+    static utils::MapAdder<MapTableImagesWorker, games::bo4::pool::XAssetType, Worker> implimgp{
         GetWorkers(), games::bo4::pool::XAssetType::ASSET_TYPE_MAPTABLE_PREVIEW_IMAGES, "previewimages"
     };
 } // namespace fastfile::handlers::bo4::map
