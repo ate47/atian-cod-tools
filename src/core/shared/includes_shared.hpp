@@ -89,7 +89,6 @@ constexpr char (*ActsArraySizeCounter(T (&)[N]))[N];
 #define __thiscall
 #define __forceinline inline __attribute__((always_inline))
 #define _ReturnAddress() __builtin_return_address(0)
-#define sprintf_s(buf, ...) snprintf(buf, sizeof(buf), __VA_ARGS__)
 #define _stricmp strcasecmp
 #define _strcmpi strcasecmp
 #define strcmpi strcasecmp
@@ -99,6 +98,11 @@ constexpr char (*ActsArraySizeCounter(T (&)[N]))[N];
 #pragma GCC diagnostic ignored "-Wuser-defined-literals"
 constexpr long long operator"" i64(unsigned long long v) { return (long long)v; }
 constexpr unsigned long long operator"" ui64(unsigned long long v) { return v; }
+
+template<size_t N, typename... Args>
+inline int sprintf_s(char (&buffer)[N], const char* fmt, Args... args) {
+    return snprintf(buffer, N, fmt, args...);
+}
 
 template<size_t N>
 inline int vsprintf_s(char (&buffer)[N], const char* fmt, va_list ap) {

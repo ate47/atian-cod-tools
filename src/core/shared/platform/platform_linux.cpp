@@ -522,10 +522,18 @@ namespace platform {
 
     //////////////////////// Process functions
 
+    uint32_t GetCurrentPid() { return (uint32_t)getpid(); }
+
     bool CreatePlatformProcess(char* cmd, bool) {
+        // the child inherits stdin/stdout/stderr, so it is always attached to the console of the parent
         char* argv[]{ (char*)"/bin/sh", (char*)"-c", cmd, nullptr };
         pid_t pid{};
-        return posix_spawn(&pid, "/bin/sh", nullptr, nullptr, argv, environ) == 0;
+        if (posix_spawn(&pid, "/bin/sh", nullptr, nullptr, argv, environ) != 0) {
+            return false;
+        }
+        // reap the child when it ends to avoid leaving a zombie process
+        std::thread([pid]() { waitpid(pid, nullptr, 0); }).detach();
+        return true;
     }
 
     //////////////////////// Special

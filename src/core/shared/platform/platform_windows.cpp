@@ -957,6 +957,8 @@ namespace platform {
     uint32_t GetLastPlatformError() { return GetLastError(); }
     bool IsPlatformDebuggerPresent() { return IsDebuggerPresent(); }
 
+    uint32_t GetCurrentPid() { return GetCurrentProcessId(); }
+
     bool CreatePlatformProcess(char* cmd, bool attachConsole) {
         STARTUPINFOA si;
         PROCESS_INFORMATION pi;

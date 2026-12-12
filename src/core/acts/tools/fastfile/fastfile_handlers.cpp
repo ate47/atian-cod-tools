@@ -927,7 +927,7 @@ namespace fastfile {
 
             core::config::Config cfg{ jsonPath };
 
-            cfg.SetInteger("pid", (int64_t)getpid());
+            cfg.SetInteger("pid", (int64_t)platform::GetCurrentPid());
             cfg.SetInteger("game_id", game);
             cfg.SetString("game_dir", opt.gamePath);
             cfg.SetString("game_module_path", opt.GetGameModule().GetLibrary().GetPath());
