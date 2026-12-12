@@ -1,7 +1,27 @@
-remote_theme: pages-themes/dinky@v0.2.0
+remote_theme: just-the-docs/just-the-docs
 plugins:
-- jekyll-remote-theme
+  - jekyll-remote-theme
 
 title: Atian Tools
-description: ate47's set of tools
+description: ate47's set of tools for Call of Duty modding and research
+color_scheme: acts
+search_enabled: true
+heading_anchors: true
+back_to_top: true
+back_to_top_text: "Back to top"
+aux_links:
+  "GitHub":
+    - "https://github.com/ate47/atian-cod-tools"
+aux_links_new_tab: true
+gh_edit_link: true
+gh_edit_link_text: "Edit this page on GitHub"
+gh_edit_repository: "https://github.com/ate47/atian-cod-tools"
+gh_edit_branch: "main"
+gh_edit_source: docs
+gh_edit_view_mode: "tree"
 
+
+exclude:
+  - AGENTS.md
+  - Gemfile
+  - Gemfile.lock

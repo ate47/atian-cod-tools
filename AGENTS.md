@@ -224,3 +224,18 @@ After making C++ changes:
 1. Build the affected configuration.
 2. Run the `check-format` target.
 3. Run the tests related to the change (see the Tests section) with a `BUILD_TESTS` build.
+## Documentation
+
+The `docs/` directory contains the public documentation website (Jekyll, GitHub Pages, theme
+`just-the-docs`). Pages are Markdown files with a front matter (`title`, `nav_order`, ...), the
+entry point is `docs/index.md` and the build guide is `docs/dev/compile.md`. See `docs/AGENTS.md` for
+the structure, the page conventions and how to preview the site.
+
+When the build process changes, update the documentation in the same change. This includes:
+CMake options and presets (`CMakeLists.txt`, `CMakePresets.json`), the required tools or
+dependencies (vcpkg, submodules, Qt, compilers), the supported platforms, the `GPL_BUILD`
+behavior, and the packaging scripts. Also update `docs/` when adding a user-facing feature or tool.
+
+When an MCP tool (`ADD_MCP_TOOL`) is added, renamed or updated (arguments, behavior, returned value),
+reference it in the documentation: update the page of its category in `docs/mcp/` (`common.md`,
+`gsc.md`, ...), or add a page for a new category and link it from `docs/mcp/index.md`.

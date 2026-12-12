@@ -104,5 +104,9 @@ bgpool
 *.dec.lua
 *.luac
 
+# documentation files
+/docs/_site
+/docs/.jekyll-cache
+
 gfxworld.json
 /deps/Modern-Warfare-BDiff
