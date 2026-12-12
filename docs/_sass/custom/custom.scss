@@ -1,0 +1,32 @@
+// Dark green accents
+.site-title,
+.site-title:hover {
+  color: #12372a;
+  font-weight: 700;
+}
+
+.site-nav .nav-list .nav-list-item .nav-list-link.active {
+  color: #1b5e3b;
+  font-weight: 600;
+}
+
+.main-content h2 {
+  border-bottom: 2px solid #d5e3d9;
+  padding-bottom: 0.2em;
+}
+
+.btn-primary {
+  background-color: #1b5e3b;
+  &:hover {
+    background-color: #144a2e;
+  }
+}
+
+.btn-primary,
+.btn-primary:hover {
+  color: #ffffff;
+}
+
+::selection {
+  background: #cfe8d8;
+}
