@@ -76,3 +76,21 @@ jekyll build --destination $env:TEMP\acts-site   # build only, to check the warn
 - On Windows, native gems (`http_parser.rb`) need a C toolchain (MSYS2 `make`). If the install fails,
   use RubyInstaller with Devkit, or Docker (`jekyll/jekyll` image).
 - Check that a new page has the theme (stylesheet in its HTML) and appears in the sidebar.
+
+## Validation (CI)
+
+The workflow `.github/workflows/docs.yml` runs on every push or pull request changing `docs/`. It
+builds the site with `docs/Gemfile`, fails on any build warning other than the theme's Sass
+deprecations, then runs `htmlproofer` on the generated site to check the internal links, anchors and
+images (external links are not checked). To reproduce it locally:
+
+```sh
+cd docs
+bundle install
+bundle exec jekyll build --destination _site
+bundle exec htmlproofer _site --disable-external --no-enforce-https
+```
+
+`htmlproofer` needs libcurl, so it only runs on Linux/macOS (and in the CI), on Windows only the build step can be
+reproduced. `Gemfile.lock` is ignored by git. On Windows, if the theme download fails with a certificate
+error, set `SSL_CERT_FILE` to a CA bundle (for example the one shipped with Git for Windows).

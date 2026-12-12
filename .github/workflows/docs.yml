@@ -1,0 +1,41 @@
+name: Docs
+
+on:
+  push:
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Validate the documentation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: docs
+      - name: Build the site
+        run: bundle exec jekyll build --destination _site 2>&1 | tee build.log
+      - name: Check the build warnings
+        # the Sass deprecations come from the remote theme, everything else is an error
+        run: |
+          if grep -v -E "DEPRECATION WARNING|repetitive deprecation|verbose mode" build.log | grep -i -E "warning|error|liquid|could not|not found"; then
+            echo "::error::The documentation build has warnings"
+            exit 1
+          fi
+      - name: Check the links, images and scripts
+        run: bundle exec htmlproofer _site --disable-external --no-enforce-https
