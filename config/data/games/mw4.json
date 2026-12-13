@@ -1,0 +1,252 @@
+{
+    "module": "cod_dump.exe",
+    "firstAssetName": "physicssfxeventasset",
+    "endAssetName": "assetlist",
+    "commonFastFiles": [
+        "code_post_gfx.ff",
+        "code_pre_gfx.ff",
+        "code_reloadable.ff",
+        "frontend_ui.ff",
+        "frontend_ui_boot.ff",
+        "global.ff",
+        "global_base_mp.ff",
+        "global_shared_mp.ff",
+        "global_stream_cfwd_mp.ff",
+        "global_stream_mp.ff",
+        "ingame.ff",
+        "ingame_base_mp.ff",
+        "ingame_bm.ff",
+        "ingame_br.ff",
+        "ingame_mp.ff",
+        "ingame_ob.ff",
+        "ingame_shared_mp.ff",
+        "ingame_zm.ff"
+    ],
+    "cdecls": [
+        {
+            "decl": "struct Asset { AssetType type; void* handle; };"
+        },
+        {
+            "decl": "typedef uint64_t XHash64;"
+        },
+        {
+            "decl": "typedef uint32_t XHash32;"
+        }
+    ],
+    "ctypes": [
+        {
+            "name": "AssetType",
+            "type": "Enum"
+        },
+        {
+            "name": "DBLoadCtx",
+            "type": "Struct"
+        },
+        {
+            "name": "DBRewind",
+            "type": "Struct"
+        },
+        {
+            "name": "XZoneMemory",
+            "type": "Struct"
+        },
+        {
+            "name": "LoadStreamObject",
+            "type": "Struct"
+        },
+        {
+            "name": "AssetPoolInfo",
+            "type": "Struct"
+        },
+        {
+            "name": "XFileBlock",
+            "type": "Enum",
+            "fields": {
+                "XFILE_BLOCK_MEMMAPPED": 11,
+                "XFILE_BLOCK_VIRTUAL": 15,
+                "XFILE_BLOCK_COUNT": 16
+            }
+        }
+    ],
+    "scans": {
+        "loadStreamObj": {
+            "scan": "48 89 05 ?? ?? ?? ?? 48 85 C0 74 22 48 8D 74 24",
+            "ctype": "LoadStreamObject loadStreamObj",
+            "offset": 3,
+            "type": "Relative",
+            "single": false
+        },
+        "Load_Asset": {
+            "scan": "56 57 48 83 EC ?? 4C 89 C6 48 89 CF 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 84 D2 74 43 48 C7 44 24 ?? ?? ?? ?? ?? 48 89 74 24 ?? C6 44 24 ?? ?? 48 8B 05 ?? ?? ?? ?? 48 85 C0 74 5B 48 8D 4C 24 ?? 48 89 4C 24 ?? 48 8D 0D ?? ?? ?? ?? 4C 8D 44 24 ?? 4C 8D 4C 24 ?? 48 89 FA FF 10 84 C0 74 1C 48 89 F9 48 89 F2 E8 ?? ?? ?? ?? 4C",
+            "ctype": "void Load_Asset(DBLoadCtx* ctx, bool atStreamStart, Asset* asset)",
+            "type": "Absolute",
+            "single": true
+        },
+        "poolInfo": {
+            "scan": "48 8D 15 ?? ?? ?? ?? FF 54 10 ?? 48 89 06 48 89 F0",
+            "ctype": "AssetPoolInfo poolInfo",
+            "type": "Relative",
+            "offset": 3,
+            "single": true
+        },
+        "GetMappedTypeStub": {
+            "scan": "56 48 83 EC ?? 48 8B 15 ?? ?? ?? ?? 48 83 E2 FE 0F 84 98",
+            "ctype": "AssetType GetMappedTypeStub(uint32_t hashedType)",
+            "type": "Absolute",
+            "single": true
+        },
+        "DB_ReadXFile": {
+            "scan": "E8 ?? ?? ?? ?? 45 31 ED C6 46",
+            "type": "Relative",
+            "offset": 1,
+            "single": true,
+            "ctype": "void DB_ReadXFile(DBLoadCtx *ctx, void* ptr, int64_t len)"
+        },
+        "DB_SkipXFile": {
+            "scan": "E8 ?? ?? ?? ?? 85 ED 74 10 48 8B 44 24",
+            "type": "Relative",
+            "offset": 1,
+            "single": true,
+            "ctype": "void DB_SkipXFile(DBLoadCtx *ctx, int64_t len)"
+        },
+        "DB_LoadRewindRef": {
+            "scan": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 89 D7 48 8B 15",
+            "type": "Absolute",
+            "single": true
+        },
+        "DB_AllocRewindRef": {
+            "scan": "E8 ?? ?? ?? ?? 49 89 C7 48 8B 87 ?? ?? ?? ?? 8B 97",
+            "type": "Relative",
+            "offset": 1,
+            "single": true
+        },
+        "DB_SaveRewindRef": {
+            "scan": "41 57 41 56 41 54 56 57 55 53 48 83 EC ?? 48 89 D7 44 0F",
+            "type": "Absolute",
+            "single": true
+        },
+        "DB_LoadStringList": {
+            "scan": "E8 ?? ?? ?? ?? C6 47 ?? ?? 48 8D 5F ?? 48 89 F1 31 D2 49 89 D8 E8 ?? ?? ?? ?? 48 8B 06",
+            "type": "Relative",
+            "offset": 1,
+            "ctype": "void DB_LoadStringList(DBLoadCtx *ctx, bool atStreamStart, AssetList *list)"
+        },
+        "$DB_LoadUnkList": {
+            "scan": "E8 ?? ?? ?? ?? C6 47 ?? ?? 48 8D 5F ?? 48 89 F1 31 D2 49 89 D8 E8 ?? ?? ?? ?? 48 8B 06",
+            "type": "Relative",
+            "offset": 22,
+            "ctype": "void DB_LoadStringList(DBLoadCtx *ctx, bool atStreamStart, AssetList *list)"
+        },
+        "LoadStreamTA": {
+            "scan": "56 57 53 48 83 EC ?? 80 F2 ?? 4D 85 C9 0F 94 C0",
+            "ctype": "bool LoadStreamTA(DBLoadCtx* context, bool atStreamStart, void* ptr, int64_t len)",
+            "type": "Absolute"
+        },
+        "Load_String": {
+            "scan": "41 56 56 57 53 48 83 EC ?? 48 89 CE 48 8B 1A",
+            "ctype": "void Load_String(DBLoadCtx* context, char** pstr)",
+            "type": "Absolute",
+            "single": true
+        },
+        "DB_AddAsset": {
+            "scan": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 EC ?? ?? ?? ?? 4C 89 C7 89 D6 49",
+            "ctype": "void* DB_AddAsset(DBLoadCtx* ctx, AssetType type, void** handle)",
+            "type": "Absolute",
+            "single": true
+        },
+        "DB_AddAssetRef": {
+            "scan": "41 57 41 56 41 55 41 54 56 57 53 48 83 EC ?? 44 89 CF 4D",
+            "ctype": "void* DB_AddAssetRef(AssetType type, uint64_t name, void* strName, int a4)",
+            "type": "Absolute",
+            "single": true
+        },
+        "Load_CustomScriptString": {
+            "scan": "56 57 48 83 EC ?? 48 89 D6 48 89 CF 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8D 54 24 ?? 41",
+            "ctype": "void Load_CustomScriptString(DBLoadCtx* context, uint32_t* pstr)",
+            "type": "Absolute",
+            "single": true
+        },
+        "$Rebase0Vtable": {
+            "scan": "4C 8B 15 ?? ?? ?? ?? 48 8D 0D ?? ?? ?? ?? 4C 89 4C 24",
+            "type": "Relative",
+            "offset": 3,
+            "single": true
+        },
+        "$ErrorFunc": {
+            "scan": "41 57 41 56 41 55 41 54 56 57 55 53 48 81 EC ?? ?? ?? ?? 4C 89 C0 89 D3",
+            "type": "Absolute",
+            "single": true
+        }
+    },
+    "nullscans": {
+        "fastfile": {
+            "DB_RegisterScrString": {
+                "scan": "56 57 48 83 EC ?? 48 89 D6 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 12",
+                "ctype": "void DB_RegisterScrString(DBLoadCtx* context, const char** pstr)",
+                "type": "Absolute",
+                "single": true
+            },
+            "$LoadImage": {
+                "scan": "56 48 83 EC ?? 41 F6 40 ?? ?? 75 16 48 8B 12 4C 89 C1 4C 89 C6 E8 ?? ?? ?? ?? 48 C7 46 ?? ?? ?? ?? ?? 48 83 C4 ?? 5E C3",
+                "type": "Absolute",
+                "single": true
+            },
+            "$XModel": {
+                "scan": "E8 ?? ?? ?? ?? 48 83 C3 ?? 49 FF CE 75 D9",
+                "type": "Relative",
+                "offset": 1,
+                "single": true
+            },
+            "$XModelLink": {
+                "scan": "41 57 41 56 41 54 56 57 55 53 48 83 EC ?? 48 89 CE 80 61",
+                "type": "Absolute",
+                "single": true
+            },
+            "DB_LoadComputeShaders": {
+                "scan": "41 56 56 57 53 48 83 EC ?? 48 89 D6 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 02 48 89 44 24 ?? 4C 8D 44 24 ?? BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 89 06 48",
+                "type": "Absolute",
+                "single": true
+            },
+            "DB_LoadStreamingInfo": {
+                "scan": "56 48 83 EC ?? 48 89 D6 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 02 48 89 44 24 ?? 4C 8D 44 24 ?? BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 89 06 E8",
+                "type": "Absolute",
+                "single": true
+            },
+            "$u0": {
+                "scan": "56 48 81 EC ?? ?? ?? ?? 4C 89 C6 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 84 24 ?? ?? ?? ?? 48 8B 02",
+                "type": "Absolute",
+                "single": true
+            },
+            "$u1": {
+                "scan": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? B9",
+                "type": "Absolute",
+                "multiple": true
+            },
+            "$u2": {
+                "scan": "56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 84 24 ?? ?? ?? ?? 41 0F",
+                "type": "Absolute",
+                "single": true
+            },
+            "$u3": {
+                "scan": "56 48 83 EC ?? 48 89 CE E8 ?? ?? ?? ?? 48 89 46 ?? 48 85",
+                "type": "Absolute",
+                "single": true
+            },
+            "$u4": {
+                "scan": "41 57 41 56 41 54 56 57 53 48 83 EC ?? 4C 89 C6 41",
+                "type": "Absolute",
+                "single": true
+            },
+            "$LoadLibShared": {
+                "scan": "41 56 56 57 53 48 83 EC ?? 48 89 D6 48 8B 05 ?? ?? ?? ?? 48 31 E0 48 89 44 24 ?? 48 8B 02 48 89 44 24 ?? 4C 8D 44 24 ?? BA ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 89 06 E8",
+                "type": "Absolute",
+                "single": true
+            },
+            "$LoadDlogSchema": {
+                "scan": "41 57 41 56 41 55 41 54 56 57 55 53 48 83 EC ?? 83 79 ?? ?? 48",
+                "type": "Absolute",
+                "single": true
+            }
+        }
+    }
+}

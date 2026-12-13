@@ -42,14 +42,14 @@ src/**/_private_*.hpp
 /tmp/
 
 # latest game
-/config/data/games/mw4.json
-/config/data/games/mw4sp.json
-/src/core/acts/tools/fastfile/handlers/handler_game_mw4.hpp
-/src/core/acts/tools/fastfile/handlers/handler_game_mw4.cpp
-/src/core/acts/tools/fastfile/handlers/mw4/
-/src/core/acts/tools/fastfile/handlers/handler_game_mw4sp.hpp
-/src/core/acts/tools/fastfile/handlers/handler_game_mw4sp.cpp
-/src/core/acts/tools/fastfile/handlers/mw4sp/
+#/config/data/games/mw4.json
+#/config/data/games/mw4sp.json
+#/src/core/acts/tools/fastfile/handlers/handler_game_mw4.hpp
+#/src/core/acts/tools/fastfile/handlers/handler_game_mw4.cpp
+#/src/core/acts/tools/fastfile/handlers/mw4/
+#/src/core/acts/tools/fastfile/handlers/handler_game_mw4sp.hpp
+#/src/core/acts/tools/fastfile/handlers/handler_game_mw4sp.cpp
+#/src/core/acts/tools/fastfile/handlers/mw4sp/
 
 # VS
 /.vs/
