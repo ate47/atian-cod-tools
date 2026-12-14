@@ -62,8 +62,9 @@ namespace tool::gsc::opcode {
         VMI_SAT_17 = 0xa0d43534717,
         VMI_SAT_18 = 0xa0d43534718,
         VMI_SAT_19 = 0xa0d43534719,
-        VMI_SAT_1A = 0xa0d4353471A,
-        VMI_IW10_1B = 0xa0d4353471B,
+        VMI_SAT_1A = 0xa0d4353471a,
+        VMI_IW10_1B = 0xa0d4353471b,
+        VMI_IW10_1C = 0xa0d4353471c,
 
         // IW old VMs
         VMI_IW_GSCBIN = 0x00435347, // "GSC\0"
@@ -483,6 +484,7 @@ namespace tool::gsc::opcode {
 
         OPCODE_SAT_GetOmnVarHash,
         OPCODE_SAT_Endon,
+        OPCODE_NegUnsignedLongInteger,
 
         OPCODE_COUNT,
     };

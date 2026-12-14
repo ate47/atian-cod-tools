@@ -6,14 +6,14 @@ namespace tool::gsc::opcode {
         static void OpCode() {
             VmInfo* vminfo = RegisterVM(
                 VMI_IW10_1B,
-                "Call of Duty: Modern Warfare 4",
+                "Call of Duty: Modern Warfare 4 (1b)",
                 "iw10",
-                "mw4",
+                "mw4_1b",
                 VmFlags::VMF_CRC_DUMP | VmFlags::VMF_FOREACH_IW_KEYS | VmFlags::VMF_EXPORT_CRC32 | VmFlags::VMF_HASH64 |
                     VmFlags::VMF_HASH_CER | VmFlags::VMF_HASH_PATH_IW | VmFlags::VMF_CALL_NO_PARAMS |
                     VmFlags::VMF_IW_LIKE | VmFlags::VMF_ISTRING_HASHED | VmFlags::VMF_WAITTILL_RETURN
             ); // VmFlags::VMF_IW_CALLS | VmFlags::VMF_NO_PARAM_FLAGS
-            vminfo->RegisterVmName("iw10", "modernwarfare7", "mw4");
+            vminfo->RegisterVmName("iw10_1b", "modernwarfare7_1b", "mw4_1b");
             vminfo->AddPlatform(PLATFORM_PC);
             vminfo->RegisterVMGlobalVariable("level", OPCODE_IW_GetLevel);
             vminfo->RegisterVMGlobalVariable("game", OPCODE_IW_GetGame, OPCODE_IW_GetGameRef);

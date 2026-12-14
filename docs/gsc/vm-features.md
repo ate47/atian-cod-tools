@@ -180,4 +180,8 @@ Except if mentioned, the opcodes are replaced from one version to another.
 
 ## 0x1a to 0x1b
 
-- tbd
+- Remove pointer BuiltinFunctionCallPointer and BuiltinMethodCallPointer operators
+
+## 0x1b to 0x1c
+
+- Replace integer encoding, no GetByte/GetNegByte operator, add NegUnsignedLongInteger

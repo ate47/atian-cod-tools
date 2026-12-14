@@ -44,6 +44,7 @@
 #include <tools/gsc/opcodes/gsc_opcodes_sat_1a.hpp>
 #include <tools/gsc/opcodes/gsc_opcodes_iw10_1a.hpp>
 #include <tools/gsc/opcodes/gsc_opcodes_iw10_1b.hpp>
+#include <tools/gsc/opcodes/gsc_opcodes_iw10_1c.hpp>
 
 // vm
 #include <tools/gsc/vm/gsc_vm_gscbin.hpp>
@@ -116,6 +117,7 @@ namespace tool::gsc::vm {
                 RegisterGSCOBJHandler<T1116GSCOBJHandler<VMI_SAT_19>>(VMI_SAT_19);
                 RegisterGSCOBJHandler<T1116GSCOBJHandler<VMI_SAT_1A>>(VMI_SAT_1A);
                 RegisterGSCOBJHandler<T1116GSCOBJHandler<VMI_IW10_1B>>(VMI_IW10_1B);
+                RegisterGSCOBJHandler<T1116GSCOBJHandler<VMI_IW10_1C>>(VMI_IW10_1C);
 
                 // register GBD data
                 RegisterGDBOBJHandler<GscGdbActs>();
@@ -215,6 +217,7 @@ namespace tool::gsc::vm {
 
         OpCodeIW101ARegistry::OpCode();
         OpCodeIW101BRegistry::OpCode();
+        OpCodeIW101CRegistry::OpCode();
     }
 } // namespace tool::gsc::vm
 

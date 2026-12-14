@@ -43,6 +43,8 @@ The dumpers extract the fast files assets.
 | Black Ops 6           | ✅      | `bo6`     | `rawfile`, `gscobj`, `gscgdb`, `luafile`, `aitype`, `scriptbundle`, `stringtable`, `keyvaluepairs`, `netconststrings`, `operator`, `operatorlist`, `reactiveoperator`, `operatorskin`, `spray`, `contraildata`, `parachutedata`, `ddl`, `aishootstyleslist`, `ai_token_types`, `ai_token_stealing_definitions`, `ai_token_definitions`, `localize`, `soundbank`, `soundbanktransient` |
 | Black Ops 6 SP        | ✅      | `bo6sp`   | `rawfile`, `gscobj`, `gscgdb`, `stringtable`, `ddl`, `scriptbundle`, `netconststrings`, `luafile`, `aitype`, `localize` |
 | Black Ops 7           | ✅      | `bo7`     | `rawfile`, `gscobj`, `gscgdb`, `luafile`, `aitype`, `scriptbundle`, `stringtable`, `keyvaluepairs`, `netconststrings`, `operator`, `operatorlist`, `reactiveoperator`, `operatorskin`, `spray`, `contraildata`, `parachutedata`, `ddl`, `aishootstyleslist`, `ai_token_types`, `ai_token_stealing_definitions`, `ai_token_definitions`, `localize`, `soundbank`, `soundbanktransient` |
+| Modern Warfare IV     | ✅      | `mw4`     | `rawfile`, `gscobj`, `gscgdb`, `luafile`, `scriptbundle`, `stringtable`, `keyvaluepairs`, `netconststrings`, `ddl`, `localize` |
+| Modern Warfare IV SP  | ✅      | `mw4sp`   | `rawfile`, `gscobj`, `gscgdb`, `luafile`, `scriptbundle`, `stringtable`, `keyvaluepairs`, `netconststrings`, `ddl`, `localize` |
 
 - gpl\*: Only working within the GPL-3 distribution using [xensik/gsc-tool](https://github.com/xensik/gsc-tool).
 
@@ -99,6 +101,7 @@ The GSC file format contains the scripts used by the different games.
 | Black Ops 7 (SAT)        | 19  | Dc         | ✅        | all         | [ate47/bo7-source](https://github.com/ate47/bo7-source)       |
 | Black Ops 7 (SAT)        | 1A  | Dc         | ✅        | bo7+mw4     | [ate47/bo7-source](https://github.com/ate47/bo7-source)       |
 | Modern Warfare 4 (IW10)  | 1B  | Dc         | ✅        | all         | [ate47/mw4-source](https://github.com/ate47/mw4-source)       |
+| Modern Warfare 4 (IW10)  | 1C  | Dc         | ✅        | all         | [ate47/mw4-source](https://github.com/ate47/mw4-source)       |
 
 - \* : Some source repositories might not be public yet.
 - \*\* : Some GSC vms aren't using the same opcodes
