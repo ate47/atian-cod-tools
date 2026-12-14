@@ -100,8 +100,8 @@ namespace tool::gsc::opcode {
         const char* internalName{ "unk" };
         uint64_t flags{};
         uint64_t compilerHookFunctionName{};
-        byte platforms{};
-        byte platformEndians{};
+        uint64_t platforms{};
+        uint64_t platformEndians{};
         uint16_t maxOpCode{ 0xFFF };
         uint16_t modToolFlag{};
         size_t opaqueStringCount{};
@@ -123,7 +123,7 @@ namespace tool::gsc::opcode {
          */
         inline void AddPlatform(Platform plt) {
             if (plt != PLATFORM_UNKNOWN) {
-                platforms |= 1 << (plt - 1);
+                platforms |= 1ull << (plt - 1);
             }
         }
         /*
@@ -132,7 +132,7 @@ namespace tool::gsc::opcode {
          */
         inline void SetPlatformBigEndian(Platform plt) {
             if (plt != PLATFORM_UNKNOWN) {
-                platformEndians |= 1 << (plt - 1);
+                platformEndians |= 1ull << (plt - 1);
             }
         }
 
