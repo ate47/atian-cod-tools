@@ -121,6 +121,9 @@ namespace tool::gsc::compiler {
         int32_t ComputeRelativeLocations(int32_t floc);
 
         void OptimizeNodes();
+
+      private:
+        void FoldLocalVariableSets();
     };
 
 } // namespace tool::gsc::compiler
