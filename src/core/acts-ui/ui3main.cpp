@@ -8,6 +8,7 @@
 #include <QFile>
 #include <MainWindow.h>
 #include <config_ui.hpp>
+#include <mcp_ui.hpp>
 #include <http_server_ui.hpp>
 #include <platform/platform_windows.hpp>
 #include <QMessageBox>
@@ -112,6 +113,8 @@ int MainActsUI(int argc, const char** argv) {
         }
     }
 
+    ui3::mcp::RegisterTools();
+
     if (cfgHttpServerEnabled) {
         ui3::http_server::Start(); // the error is logged and available in the MCP widget
     }
@@ -119,5 +122,6 @@ int MainActsUI(int argc, const char** argv) {
     int exitCode{ app.exec() };
 
     ui3::http_server::Stop();
+    ui3::mcp::UnregisterTools();
     return exitCode;
 }
