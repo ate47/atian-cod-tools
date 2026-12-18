@@ -17,6 +17,7 @@ formats/         file formats (ACEF, CDB, WNI, GSC addon, GSC debug file)
 mcp/             MCP server: how to start it (index.md), one page per tool category (common.md, gsc.md)
 dev/             developer pages: build from source (compile.md), dictionary, hashes, errors
 img/             images used by the pages
+_plugins/        Jekyll plugins (rouge_gsc.rb: syntax highlighting of the ```gsc blocks)
 ```
 
 Each section has an `index.md` (the parent page, `has_children: true`) and one file per child page.
@@ -45,7 +46,10 @@ nav_order: 5           # order inside the parent
   `{% link dir/page.md %}#anchor`), a plain `page.md` link is not rewritten and
   breaks on the site. Use `{{ '/img/file.png' | relative_url }}` for images.
 - Callouts: `{: .note }`, `{: .important }`, `{: .warning }` on the line before a paragraph.
-- Code blocks use the tools' languages: `pwsh`, `sh`, `gsc`, `cpp`.
+- Code blocks use the tools' languages: `pwsh`, `sh`, `gsc`, `cpp`. The `gsc` highlighting comes from the
+  Rouge lexer `_plugins/rouge_gsc.rb` (syntax from `grammar/gsc.g4`), update it when the GSC syntax changes.
+  Custom plugins are only loaded when the site is built with `jekyll`/`bundle exec` (like the CI), not by
+  the GitHub Pages "deploy from a branch" builder.
 - Link the sources with absolute `https://github.com/ate47/atian-cod-tools/blob/main/<path>` links and
   check that the path exists.
 - Don't use math (LaTeX), the theme doesn't render it.
@@ -58,6 +62,24 @@ nav_order: 5           # order inside the parent
 - When an MCP tool is added, renamed or changed (`ADD_MCP_TOOL`), update the page of its category in
   `mcp/`, or add a page for a new category.
 - The command lines in the pages should be runnable, check them with `acts <tool> --help`.
+
+## UI screenshots with the MCP server
+
+The Qt UI embeds the ACTS MCP server, its `ui` tools (see `mcp/ui.md`) list and open the UI tools,
+resize their windows and take a screenshot of them. Use them to illustrate the documentation of a UI
+tool, and suggest it to the user when writing or updating a page about a UI widget:
+
+1. Ask the user to start the UI (`acts-ui3`) and to enable the server in its MCP widget, the `ui` tools
+   are only available when the server is started from the UI (not with `acts http_server`). If the
+   `acts` MCP server isn't connected, tell the user instead of falling back to another way.
+2. `ui_list_tools` to find the id of the widget, then `ui_open_tool` to open it (with `file` to load
+   an example file).
+3. `ui_resize_window` to get a readable size, `ui_screenshot` with `output` set to a `.png` file in
+   `docs/img/` (the directory must exist). The window is selected before the capture.
+4. Use the image in the page with `{{ '/img/file.png' | relative_url }}`.
+
+Check the screenshot before using it, it shouldn't show private data (paths, game files, local
+settings), and ask the user to prepare the widget when it needs a state only they can set up.
 
 ## Build and preview locally
 

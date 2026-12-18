@@ -27,6 +27,7 @@ Toolkit to handle different tasks, mainly linked with Call of Duty.
 | Section | Content |
 |---------|---------|
 | [Tools]({% link tools/index.md %}) | Hashes, executable and XAsset dumpers, the hash UI |
+| [UI]({% link ui/index.md %}) | Screenshots and description of each tool of the UI |
 | [GSC]({% link gsc/index.md %}) | Syntax, compiler, decompiler and VM differences |
 | [Fast Files]({% link fastfiles/index.md %}) | Dump and link fast files |
 | [File Formats]({% link formats/index.md %}) | ACEF, CDB, WNI, GSC addon and debug files |

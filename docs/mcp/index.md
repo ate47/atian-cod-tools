@@ -18,6 +18,14 @@ opcodes edition, executable dumping, ...
 
 ## Start the server
 
+### Using the UI
+
+The server can be started from the UI, in the [MCP Servers]({% link ui/mcp-servers.md %}) tool. If the
+server is enabled there, it is started automatically with the UI. This is required to use the
+[UI tools]({% link mcp/ui.md %}), which are not available with `acts http_server`.
+
+### Using the CLI
+
 Run the `http_server` tool in a console and keep it opened while the client is using it:
 
 ```pwsh
@@ -37,6 +45,7 @@ The categories are:
 |----------|----------|---------|
 | [common]({% link mcp/common.md %}) | `http://127.0.0.1:22808/mcp/common` | Hash lookup, executable and game dumps |
 | [gsc]({% link mcp/gsc.md %}) | `http://127.0.0.1:22808/mcp/gsc` | GSC VM, opcodes, scripts and decompiler |
+| [ui]({% link mcp/ui.md %}) | `http://127.0.0.1:22808/mcp/ui` | Qt UI windows and screenshots (server started from the UI) |
 
 Use a category endpoint to give a client only the tools it needs, a smaller tool list is easier for
 the model to use.
@@ -133,6 +142,7 @@ The list of the tools is also available with `acts mcp_tools`.
 
 - [Common tools]({% link mcp/common.md %})
 - [GSC tools]({% link mcp/gsc.md %})
+- [UI tools]({% link mcp/ui.md %})
 
 ## Sources
 
