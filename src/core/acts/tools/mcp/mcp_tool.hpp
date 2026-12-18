@@ -1,7 +1,34 @@
 #pragma once
 #include <rapidjson/document.h>
+#include <acts_api/mcp.h>
+
+/*
+ * Result of a tool call (opaque type of the SDK, see acts_api/mcp.h), the handlers using the result API fill it.
+ */
+struct ActsAPIMcp_Result {
+    enum ContentType : uint8_t {
+        TEXT,
+        IMAGE,
+    };
+    struct Content {
+        ContentType type{};
+        // text content: the text, image content: the raw image data (encoded in base64 in the response)
+        std::string data{};
+        // image content: mime type
+        std::string mimeType{};
+    };
+    std::vector<Content> contents{};
+    // message added at the end of the contents when set
+    std::string error{};
+    bool isError{};
+};
 
 namespace tool::mcp {
+    using McpResult = ::ActsAPIMcp_Result;
+
+    // Handler of an MCP tool using the result API (SDK handler), the arguments are sent as a JSON string
+    using McpToolResultHandler = ActsAPIMcp_ToolHandler;
+
     /*
      * Handler of an MCP tool
      * @param args "arguments" object of the call (can be null if none were sent)
@@ -20,13 +47,39 @@ namespace tool::mcp {
         const char* description;
         // JSON schema of the arguments
         const char* inputSchema;
+        // handler returning a text, nullptr if resultHandler is used
         McpToolHandler handler;
+        // handler returning a result (several contents, images), used instead of handler when it isn't null
+        McpToolResultHandler resultHandler{};
+        // user data sent to resultHandler
+        void* ud{};
     };
 
     /*
      * @return the Mcp tools list
      */
     std::vector<McpTool*>& GetMcpTools();
+
+    /*
+     * Run a tool and fill the result, the errors and the exceptions of the handler are reported in the result
+     * @param tool tool to call
+     * @param args "arguments" object of the call (can be null if none were sent)
+     * @param result result to fill
+     */
+    void CallMcpTool(const McpTool& tool, const rapidjson::Value& args, McpResult& result);
+
+    /*
+     * Register a tool at runtime, the tool must live until UnregisterMcpTool is called
+     * @param tool tool
+     * @return false if a tool with the same name already exists
+     */
+    bool RegisterMcpTool(McpTool* tool);
+
+    /*
+     * Unregister a tool added with RegisterMcpTool
+     * @param tool tool
+     */
+    void UnregisterMcpTool(McpTool* tool);
 
     /*
      * Find a Mcp tool

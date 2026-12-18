@@ -7,6 +7,7 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include <core/actsinfo.hpp>
+#include <deps/base64.hpp>
 
 namespace tool::mcp {
 
@@ -113,22 +114,31 @@ namespace tool::mcp {
                 return RpcError(id, RPC_INVALID_PARAMS, "Unknown tool");
             }
 
-            rapidjson::Value noArgs{};
             const rapidjson::Value& args{ req.GetVal("params.arguments") };
 
-            bool isError{};
-            std::string text{};
-            try {
-                text = tool->handler(args, isError);
-            } catch (std::exception& e) {
-                isError = true;
-                text = e.what();
-            }
+            McpResult callResult{};
+            CallMcpTool(*tool, args, callResult);
 
-            core::config::ConfigGeneric item{ result.GetSubVal("content[]", true) };
-            item.SetString("type", "text");
-            item.SetString("text", text);
-            result.SetBool("isError", isError);
+            for (const McpResult::Content& content : callResult.contents) {
+                core::config::ConfigGeneric item{ result.GetSubVal("content[]", true) };
+                if (content.type == McpResult::IMAGE) {
+                    item.SetString("type", "image");
+                    item.SetString(
+                        "data",
+                        base64_encode((const unsigned char*)content.data.data(), content.data.size())
+                    );
+                    item.SetString("mimeType", content.mimeType);
+                } else {
+                    item.SetString("type", "text");
+                    item.SetString("text", content.data);
+                }
+            }
+            if (!callResult.error.empty()) {
+                core::config::ConfigGeneric item{ result.GetSubVal("content[]", true) };
+                item.SetString("type", "text");
+                item.SetString("text", callResult.error);
+            }
+            result.SetBool("isError", callResult.isError);
             break;
         }
         default:

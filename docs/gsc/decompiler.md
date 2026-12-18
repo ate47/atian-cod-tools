@@ -8,7 +8,20 @@ nav_order: 3
 # Decompiler
 {: .no_toc }
 
-The GSC decompiler is here to decompile the compiled GSC scripts from a dump. It supports different kind of game version.
+The GSC decompiler (`gscd`) decompiles the compiled GSC scripts of a dump into GSC code, or
+disassembles them into ASM. It supports the different game VMs, see [VM features]({% link gsc/vm-features.md %}).
+
+1. TOC
+{:toc}
+
+## Usage
+
+```text
+acts gscd [options] (input)
+```
+
+The input is a compiled script or a directory (read recursively). At least `-g` or `-a` is needed to
+produce something.
 
 ## Options
 
@@ -18,28 +31,54 @@ To get the full list of options you can use:
 acts gscd -h
 ```
 
-The most important options are:
-
-- `-g` *Produce GSC*: Decompile the scripts
-- `-a` *Produce ASM*: Disassemble the scripts
-- `-t [type]` *Set type*: Tell to the decompiler the platform to use, `pc`, `ps4` or `pc_alpha` (by default PC)
-- `-o [directory]` *Set output dir*: Tell the decompiler the output directory
+| Option | Description |
+|--------|-------------|
+| `-g`, `--gsc` | Produce GSC (decompile the scripts) |
+| `-a`, `--asm` | Produce ASM (disassemble the scripts) |
+| `-t`, `--type [t]` | Platform of the scripts: `pc` (default), `ps`, `xbox` or `pc_alpha` |
+| `-o`, `--output [d]` | Output directory for the ASM/GSC (default: next to the input, in `.gscasm`) |
+| `-v`, `--vm` | Only decompile a particular VM |
+| `-H`, `--header` | Write the file header |
+| `-f`, `--format [f]` | Code formatter: `treyarch` (default), `serious`, `xen`, `iw`, `acts_old` or `custom` |
+| `-l`, `--rloc` | Write the relative location of the function code |
+| `-L`, `--floc` | Write the file location of the function code |
+| `-C`, `--copyright [t]` | Comment text put in front of every file |
+| `-m`, `--hashmap [f]` | Write the hash map into `f` |
+| `--dumpstrings [f]` | Dump the strings into `f` |
+| `--vtable-dump [f]` | Dump the vtable information into `f` |
+| `--path-output` | Use the script path for the output name |
+| `-s`, `--skip-data` | Dump the skip data (gscbin VMs only), requires `--path-output` |
+| `-d`, `--gdb` | Dump the GDB (debug) data |
+| `--gdb-small` | Dump only the important GDB data |
+| `--gdb-dump [zip]` | Write a zip containing the GDB data |
+| `-O`, `--output-dbg [d]` | Output directory for the debug data (default: same as `--output`) |
+| `--input-dbg [d]` | Input directory of the debug data (default: none) |
 
 ## Debug options
 
-
-For all the dev options you need to enable the debug logger:
+The dev options are only shown with the debug logger:
 
 ```pwsh
 acts -l d gscd -h
 ```
 
-The most important options are:
+Some useful ones:
 
-- `-l` or `-L` *Write relative location*: Write the relative locations inside the scripts (`-L`) or inside the function (`-l`)
-- `--rawhash` *Add raw hashes to export dump*: Add raw hash to decompiled header
-- `--hashmap [f]` *Write hash map*: Write all the extracted hashes into f
-- `--dumpstrings [f]` *Write strings*: Write all the extracted strings into f
+| Option | Description |
+|--------|-------------|
+| `-V`, `--vars` | Show all the function variables |
+| `-I`, `--imports` | Write the imports |
+| `-S`, `--strings` | Write the strings |
+| `-F`, `--nofuncheader` | No function header |
+| `-U`, `--noincludes` | No includes |
+| `--hideop` | Hide the opcode values in the disassembly |
+| `--displaystack` | Display the stack in the disassembly |
+| `--jumpdelta`, `--markjump` | Show the jump delta / jump type |
+| `--rawhash` | Add the raw hashes to the export dump |
+| `--ignore-devblocks` | Ignore the dev blocks data |
+| `--no-str-decrypt` | Don't decrypt the strings |
+| `--vm-split` | Split the output by VM |
+| `-i`, `--ignore [t]` | Ignore decompilation steps, to see the code before a pattern is applied (`a` all, `d` devblocks, `s` switch, `e` foreach, `w` while, `i` if, `f` for, `r` return, `R` bool return, `c` class members, `D` inline devblocks, `S` special patterns) |
 
 ## Decompile scripts
 
@@ -49,10 +88,10 @@ Assuming you have a dump in the directory `gsc_dump`, you might want to decompil
 acts gscd gsc_dump -o gsc_dump_decomp -g
 ```
 
-If the dump is from a PS4 game, only `-t ps4` should be added
+If the dump is from a PlayStation game, only `-t ps` should be added
 
 ```pwsh
-acts gscd gsc_dump -o gsc_dump_decomp -g -t ps4
+acts gscd gsc_dump -o gsc_dump_decomp -g -t ps
 ```
 
 ## Using non-public VMs
