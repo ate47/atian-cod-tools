@@ -28,7 +28,8 @@ Jekyll::Hooks.register :site, :post_read do |site|
     key = File.basename(path, '.tsv')
     site.data[key] = ActsErrors.load(path)
     site.data['errors_meta'][key] = { 'modified' => ActsGit.modified(dir, File.basename(path)) }
-    Jekyll.logger.info 'Errors:', "#{key}: #{site.data[key].length} entries"
+    # the CI fails if the build log contains "error" or "warning", keep these words out of the messages
+    Jekyll.logger.info 'Lists:', "#{key.delete_prefix('errors_')}: #{site.data[key].length} entries"
   end
 
   # words of the T8/T9 error coder: config/t89-errors/type<j>/words<i>.csv is the list of the word i (1-4) of the
@@ -42,5 +43,5 @@ Jekyll::Hooks.register :site, :post_read do |site|
     end
   end
   site.data['error_words'] = words
-  Jekyll.logger.info 'Errors:', "words: #{words.map { |k, v| "#{k}=#{v.map(&:length).join('/')}" }.join(' ')}"
+  Jekyll.logger.info 'Lists:', "words: #{words.map { |k, v| "#{k}=#{v.map(&:length).join('/')}" }.join(' ')}"
 end
