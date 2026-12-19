@@ -8,9 +8,14 @@ this file only describes the documentation.
 ## Layout
 
 ```text
-_config.yml      site config (theme, search, light color scheme, edit links)
+_config.yml      site config (theme, plugins, permalink, search, light color scheme, edit links, author)
+_data/lod.yml    linked data of the site (software, games, datasets), used by graph.jsonld
+_includes/       errors_table.html (table + search box of an error list), head_custom.html (graph links)
+graph.jsonld     linked data of the whole site (JSON-LD), graph.ttl (Turtle) is generated from it
 index.md         home page (layout: home), links to every section and the credits
-tools/           CLI/UI tools: hashes, exe dumper, xasset dumper, hash UI
+tools/           CLI/UI tools: hashes, exe dumper, xasset dumper, T8/T9 error coder
+ui/              UI tools
+data/            lists generated from config/ (runtime errors of Black Ops 4/Cold War and Black Ops 6)
 gsc/             GSC syntax, compiler, decompiler, VM differences
 fastfiles/       fast file dumper and linker
 formats/         file formats (ACEF, CDB, WNI, GSC addon, GSC debug file)
@@ -18,7 +23,12 @@ mcp/             MCP server: how to start it (index.md), one page per tool categ
 dev/             developer pages: build from source (compile.md), dictionary, hashes, errors
   lib/           the library package (include/, lib/, bin/) and how to use the C API
 img/             images used by the pages
-_plugins/        Jekyll plugins (rouge_gsc.rb: syntax highlighting of the ```gsc blocks)
+_plugins/        Jekyll plugins, loaded by the build only (see below):
+                   rouge_gsc.rb          syntax highlighting of the ```gsc blocks
+                   errors_data.rb        loads config/errors_*.tsv and config/t89-errors/ into site.data
+                   acts_git.rb           git dates of the files (last modification, first commit)
+                   last_modified_date.rb page.last_modified_date (theme footer) and page.date_published
+                   graph_ttl.rb          validates graph.jsonld and writes graph.ttl
 ```
 
 Each section has an `index.md` (the parent page, `has_children: true`) and one file per child page.
@@ -54,6 +64,24 @@ nav_order: 5           # order inside the parent
 - Link the sources with absolute `https://github.com/ate47/atian-cod-tools/blob/main/<path>` links and
   check that the path exists.
 - Don't use math (LaTeX), the theme doesn't render it.
+- The URLs have no extension (`permalink: /:title`, `/tools/hash`), the files are still written as `.html`.
+- The theme compresses the HTML on one line, use `/* */` comments in the inline scripts, a `//` comment
+  would disable the rest of the script.
+
+## Generated data and linked data
+
+- The error lists of `config/errors_*.tsv` (no header: name, code, description) are loaded by
+  `_plugins/errors_data.rb` as `site.data.errors_<name>` and displayed with
+  `{% include errors_table.html errors=site.data.errors_t89 show_name=true %}`. The code of an error is the anchor
+  of its row and the URI of its term in the graph (`/data/bo4-cw#<code>`), keep the format of the file.
+  A new list needs a page in `data/` and an entry in `_data/lod.yml` (`datasets`).
+- The word lists of the T8/T9 error coder are `config/t89-errors/type<j>/words<i>.csv` (one word per line), they are
+  a copy of the lists of `src/core/acts/tools/coder/error_coder.cpp`, update both. `tools/t89-error-coder.md` uses them.
+- `graph.jsonld` describes the site as linked data (schema.org and DCAT): the pages with their parent, the
+  software, the author, the games linked to Wikidata, and one term per error. The build fails if it isn't valid
+  JSON-LD, and writes `graph.ttl` from it. The values to edit (author in `_config.yml`, games, datasets, pages
+  `about`) are in `_data/lod.yml`.
+- The dates need the git history (`fetch-depth: 0` in the CI), a page not committed yet has no `datePublished`.
 
 ## Keeping it up to date
 
@@ -84,8 +112,8 @@ settings), and ask the user to prepare the widget when it needs a state only the
 
 ## Build and preview locally
 
-Requires Ruby with the `jekyll`, `jekyll-remote-theme` and `webrick` gems (the theme is downloaded
-from GitHub, internet access is required).
+Requires Ruby with the gems of `docs/Gemfile` (`bundle install`, the theme is downloaded from GitHub,
+internet access is required).
 
 ```pwsh
 cd docs
