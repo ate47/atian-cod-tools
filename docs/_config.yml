@@ -25,3 +25,5 @@ exclude:
   - AGENTS.md
   - Gemfile
   - Gemfile.lock
+  - lui_bo4_example.png
+  - banner.png
