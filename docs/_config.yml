@@ -1,9 +1,19 @@
 remote_theme: just-the-docs/just-the-docs
 plugins:
   - jekyll-remote-theme
+  - jekyll-sitemap
+  - jekyll-redirect-from
+  - jekyll-last-modified-at
 
+url: "https://tools.atesab.fr"
+timezone: UTC
+# no extension in the URLs of the pages (/dev/compile instead of /dev/compile.html)
+permalink: /:title
 title: Atian Tools
 description: ate47's set of tools for Call of Duty modding and research
+author:
+  name: Antoine Willerval
+  url: "https://github.com/ate47"
 color_scheme: acts
 search_enabled: true
 heading_anchors: true
@@ -19,9 +29,13 @@ gh_edit_repository: "https://github.com/ate47/atian-cod-tools"
 gh_edit_branch: "main"
 gh_edit_source: docs
 gh_edit_view_mode: "tree"
+last_edit_timestamp: true
+last_edit_time_format: "%Y-%m-%dT%H:%M:%SZ"
 
 
 exclude:
   - AGENTS.md
   - Gemfile
   - Gemfile.lock
+  - lui_bo4_example.png
+  - banner.png

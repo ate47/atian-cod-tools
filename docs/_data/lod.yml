@@ -1,0 +1,47 @@
+# Linked data of the site, used by graph.jsonld (the paths are relative to docs/)
+
+software:
+  name: Atian Cod Tools
+  alternate_name: ACTS
+  repository: https://github.com/ate47/atian-cod-tools
+  download: https://github.com/ate47/atian-cod-tools/releases
+  raw_base: https://raw.githubusercontent.com/ate47/atian-cod-tools/main/
+  language: C++
+  operating_systems: [Windows, Linux]
+  license: https://opensource.org/licenses/MIT
+
+# other pages describing the author
+author_same_as:
+  - https://github.com/ate47
+
+# the games, linked to Wikidata
+games:
+  bo4:
+    name: "Call of Duty: Black Ops 4"
+    wikidata: http://www.wikidata.org/entity/Q50376633
+  cw:
+    name: "Call of Duty: Black Ops Cold War"
+    wikidata: http://www.wikidata.org/entity/Q98514334
+  bo6:
+    name: "Call of Duty: Black Ops 6"
+    wikidata: http://www.wikidata.org/entity/Q125962931
+
+# the datasets generated from config/*.tsv (site.data.<key>), the URI of a term is the URL of the page + "#" + its code
+datasets:
+  - key: errors_t89
+    page: data/bo4-cw.md
+    source: config/errors_t89.tsv
+    name: Black Ops 4/Cold War runtime errors
+    about: [bo4, cw]
+  - key: errors_t10
+    page: data/bo6.md
+    source: config/errors_t10.tsv
+    name: Black Ops 6 runtime errors
+    about: [bo6]
+
+# the games described by the other pages
+page_about:
+  dev/t89-runtime-errors.md: [bo4, cw]
+  tools/t89-error-coder.md: [bo4, cw]
+  ui/t89-errors.md: [bo4, cw]
+  ui/bo6-ps4.md: [bo6]

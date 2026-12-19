@@ -21,5 +21,5 @@ The right side contains:
   using the reverse offset.
 - **Hash lookup**: find a hashed value in the loaded hash index.
 
-See [Hash UI]({% link tools/ui-hash.md %}) for the details of each section and [Hashes]({% link tools/hash.md %})
+See [Hash UI]({% link ui/hash.md %}) for the details of each section and [Hashes]({% link tools/hash.md %})
 to load the hash index.

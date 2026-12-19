@@ -3,10 +3,12 @@ name: Docs
 on:
   push:
     paths:
+      - "config/**"
       - "docs/**"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
+      - "config/**"
       - "docs/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
@@ -16,13 +18,22 @@ permissions:
 
 jobs:
   docs:
-    name: Validate the documentation
+    name: Build the documentation
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # only the main branch uses the github-pages environment (and its deployment branch rules)
+    environment: ${{ github.ref == 'refs/heads/main' && 'github-pages' || null }}
     defaults:
       run:
         working-directory: docs
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the full history is needed by jekyll-last-modified-at
+          fetch-depth: 0
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -39,3 +50,12 @@ jobs:
           fi
       - name: Check the links, images and scripts
         run: bundle exec htmlproofer _site --disable-external --no-enforce-https
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_site
+      - name: Deploy to GitHub Pages
+        # maybe check when "with: preview: true" will be public later
+        if: github.ref == 'refs/heads/main'
+        id: deployment
+        uses: actions/deploy-pages@v5

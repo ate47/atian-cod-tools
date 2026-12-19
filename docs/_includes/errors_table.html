@@ -1,0 +1,46 @@
+{%- comment -%}
+  Table of an error list loaded by _plugins/errors_data.rb.
+  Parameters: errors (the list), show_name (true to show the name column)
+{%- endcomment -%}
+<p>
+  <input type="search" id="errors-filter" placeholder="Search a name, a code or a description" aria-label="Search the errors" style="width: 100%; max-width: 30rem; padding: 0.4rem 0.6rem;">
+  <span id="errors-count" class="text-grey-dk-000 fs-2"></span>
+</p>
+<table id="errors-table">
+  <thead>
+    <tr>
+      {%- if include.show_name %}<th>Name</th>{% endif %}
+      <th>Code</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    {%- for e in include.errors %}
+    <tr id="{{ e.code | escape }}">
+      {%- if include.show_name %}<td>{{ e.name | escape }}</td>{% endif %}
+      <td><code>{{ e.code | escape }}</code></td>
+      <td>{{ e.description | escape }}</td>
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+<script>
+  (function () {
+    var input = document.getElementById("errors-filter");
+    var count = document.getElementById("errors-count");
+    var rows = document.querySelectorAll("#errors-table tbody tr");
+    function update() {
+      var terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      rows.forEach(function (row) {
+        var text = row.textContent.toLowerCase();
+        var match = terms.every(function (t) { return text.indexOf(t) !== -1; });
+        row.hidden = !match;
+        if (match) { shown++; }
+      });
+      count.textContent = terms.length ? shown + " / " + rows.length : "";
+    }
+    input.addEventListener("input", update);
+    update();
+  })();
+</script>

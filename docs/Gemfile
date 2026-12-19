@@ -4,7 +4,16 @@ gem "jekyll", "~> 4.3"
 gem "jekyll-remote-theme"
 gem "jekyll-seo-tag"
 gem "jekyll-include-cache"
+gem "jekyll-sitemap"
+gem "jekyll-redirect-from"
+gem "jekyll-last-modified-at"
+# generation and validation of the RDF files (graph.ttl) from graph.jsonld
+gem "json-ld"
+gem "rdf-turtle"
 gem "webrick"
+# needed by the timezone option of the _config.yml
+gem "tzinfo"
+gem "tzinfo-data", platforms: [:windows]
 
 group :test do
   gem "html-proofer", "~> 5.0"
