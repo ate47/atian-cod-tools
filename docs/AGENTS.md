@@ -16,6 +16,7 @@ fastfiles/       fast file dumper and linker
 formats/         file formats (ACEF, CDB, WNI, GSC addon, GSC debug file)
 mcp/             MCP server: how to start it (index.md), one page per tool category (common.md, gsc.md)
 dev/             developer pages: build from source (compile.md), dictionary, hashes, errors
+  lib/           the library package (include/, lib/, bin/) and how to use the C API
 img/             images used by the pages
 _plugins/        Jekyll plugins (rouge_gsc.rb: syntax highlighting of the ```gsc blocks)
 ```
