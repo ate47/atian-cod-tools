@@ -70,52 +70,95 @@ namespace tool::hash::scanner {
         }
     }
     uint64_t ReadVmHashes(const char* n) {
-        if (!_strcmpi(n, "bo4scr")) {
-            return HASH_BLACKOPS4SCR;
-        } else if (!_strcmpi(n, "bo3")) {
-            return HASH_BLACKOPS3;
-        } else if (!_strcmpi(n, "bo4")) {
-            return HASH_BLACKOPS4;
-        } else if (!_strcmpi(n, "bo6")) {
-            return HASH_BLACKOPS6;
-        } else if (!_strcmpi(n, "bo6sp")) {
-            return HASH_BLACKOPS6_SP;
-        } else if (!_strcmpi(n, "bo6scr") || !_strcmpi(n, "bo7scr")) {
-            return HASH_SCR_T10;
-        } else if (!_strcmpi(n, "bo7")) {
-            return HASH_BLACKOPS7;
-        } else if (!_strcmpi(n, "bo6spscr")) {
-            return HASH_SCR_T10_SP;
-        } else if (!_strcmpi(n, "iwscr")) {
-            return HASH_SCR_JUP;
-        } else if (!_strcmpi(n, "iwres")) {
-            return HASH_RES;
-        } else if (!_strcmpi(n, "iwdvar")) {
-            return HASH_DVAR;
-        } else if (!_strcmpi(n, "iwomnvar")) {
-            return HASH_OMNVAR;
-        } else if (!_strcmpi(n, "bo6all")) {
-            return HASH_BLACKOPS6_SP | HASH_BLACKOPS6;
-        } else if (!_strcmpi(n, "iw")) {
-            return HASH_IW;
-        } else if (!_strcmpi(n, "FNVA") || !_strcmpi(n, "x64")) {
-            return HASH_FNVA;
-        } else if (!_strcmpi(n, "FNVA32") || !_strcmpi(n, "x32")) {
-            return HASH_FNVA32;
-        } else if (!_strcmpi(n, "prime")) {
-            return HASH_PRIME;
-        } else if (!_strcmpi(n, "djb2")) {
-            return HASH_DJB2;
-        } else if (!_strcmpi(n, "kvp")) {
-            return HASH_KVP;
-        } else if (!_strcmpi(n, "all")) {
-            return HASH_ALL;
-        } else if (!_strcmpi(n, "all32")) {
-            return HASH_ALL32;
-        } else {
-            LOG_WARNING("Invalid name {}, use all hashes", n);
-            return HASH_ALL;
+        struct VmHashName {
+            const char* name;
+            uint64_t hashes;
+        };
+
+        static const VmHashName names[]{
+            { "bo4scr", HASH_BLACKOPS4SCR },
+            { "bo3", HASH_BLACKOPS3 },
+            { "bo4", HASH_BLACKOPS4 },
+            { "bo6", HASH_BLACKOPS6 },
+            { "bo6sp", HASH_BLACKOPS6_SP },
+            { "bo6scr", HASH_SCR_T10 },
+            { "bo7scr", HASH_SCR_T10 },
+            { "bo7", HASH_BLACKOPS7 },
+            { "bo6spscr", HASH_SCR_T10_SP },
+            { "iwscr", HASH_SCR_JUP },
+            { "iwres", HASH_RES },
+            { "iwdvar", HASH_DVAR },
+            { "iwomnvar", HASH_OMNVAR },
+            { "bo6all", HASH_BLACKOPS6_SP | HASH_BLACKOPS6 },
+            { "iw", HASH_IW },
+            { "FNVA", HASH_FNVA },
+            { "x64", HASH_FNVA },
+            { "FNVA32", HASH_FNVA32 },
+            { "x32", HASH_FNVA32 },
+            { "prime", HASH_PRIME },
+            { "djb2", HASH_DJB2 },
+            { "kvp", HASH_KVP },
+            { "all", HASH_ALL },
+            { "all32", HASH_ALL32 },
+        };
+
+        std::string c{ n };
+
+        size_t idx{};
+        uint64_t k{};
+
+        while (idx < c.size()) {
+            while (c[idx] == ',') {
+                idx++;
+                if (idx == c.size())
+                    goto endLoop; // end
+            }
+
+            size_t next{ c.find(',', idx) };
+
+            if (next == std::string::npos) {
+                next = c.size() + 1;
+            } else {
+                c[next] = 0;
+            }
+
+            const char* cfg{ &c[idx] };
+
+            for (const VmHashName& entry : names) {
+                if (!_strcmpi(cfg, entry.name)) {
+                    k |= entry.hashes;
+                }
+            }
+
+            idx = next + 1;
         }
+    endLoop:
+
+        if (k) {
+            return k;
+        }
+
+        LOG_WARNING("Invalid name {}, use all hashes", n);
+        return HASH_ALL;
+    }
+
+    inline bool UseFunc(uint64_t funcs, VmHashes hash) { return (funcs & hash) != 0; }
+
+    bool ValidateTestHashes(uint64_t funcs, const char* str, uint64_t hash, uint64_t mask) {
+        hash &= mask;
+
+        return UseFunc(funcs, HASH_FNVA) && (::hash::Hash64A(str) & mask) == hash ||
+               UseFunc(funcs, HASH_FNVA32) && (::hash::HashX32(str) & mask) == hash ||
+               UseFunc(funcs, HASH_PRIME) && (::hash::HashPrime(str) & mask) == hash ||
+               UseFunc(funcs, HASH_DJB2) && (::hash::HashDJB2(str) & mask) == hash ||
+               UseFunc(funcs, HASH_SCR_T10) && (::hash::HashT10Scr(str) & mask) == hash ||
+               UseFunc(funcs, HASH_SCR_T10_SP) && (::hash::HashT10ScrSP(str) & mask) == hash ||
+               UseFunc(funcs, HASH_OMNVAR) && (::hash::HashT10OmnVar(str) & mask) == hash ||
+               UseFunc(funcs, HASH_SCR_T89) && (::hash::HashT89Scr(str) & mask) == hash ||
+               UseFunc(funcs, HASH_T7) && (::hash::HashT7(str) & mask) == hash ||
+               UseFunc(funcs, HASH_SCR_JUP) && (::hash::HashJupScr(str) & mask) == hash ||
+               UseFunc(funcs, HASH_RES) && (::hash::HashIWAsset(str) & mask) == hash ||
+               UseFunc(funcs, HASH_DVAR) && (::hash::HashIWDVar(str) & mask) == hash;
     }
 
     std::vector<const char*> ReadDict(std::filesystem::path file, std::string& store, bool cleanString) {
