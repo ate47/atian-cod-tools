@@ -32,6 +32,7 @@ Toolkit to handle different tasks, mainly linked with Call of Duty.
 | [Fast Files]({% link fastfiles/index.md %}) | Dump and link fast files |
 | [File Formats]({% link formats/index.md %}) | ACEF, CDB, WNI, GSC addon and debug files |
 | [MCP Server]({% link mcp/index.md %}) | Let an AI client use the ACTS tools (hashes, GSC VM, decompiler, dumps) |
+| [Data]({% link data/index.md %}) | Lists generated from the data files: runtime errors of Black Ops 4, Cold War and Black Ops 6 |
 | [Developer]({% link dev/index.md %}) | [Build from source]({% link dev/compile.md %}), dictionary, hash algorithms, runtime errors |
 
 ## Credits

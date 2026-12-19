@@ -39,7 +39,7 @@ The number can then be searched inside an exe dump to find the reason.
 
 ## Errors list
 
-The errors from CW and BO4 are using the same ID, I have a list in [config/errors_t89.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t89.tsv).
+The errors from CW and BO4 are using the same ID, I have a list in [config/errors_t89.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t89.tsv), also available on the [Black Ops 4/Cold War errors]({% link data/bo4-cw.md %}) page.
 
 ## C++ info
 

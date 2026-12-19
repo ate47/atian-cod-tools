@@ -3,10 +3,12 @@ name: Docs
 on:
   push:
     paths:
+      - "config/**"
       - "docs/**"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
+      - "config/**"
       - "docs/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
@@ -29,6 +31,9 @@ jobs:
         working-directory: docs
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the full history is needed by jekyll-last-modified-at
+          fetch-depth: 0
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
