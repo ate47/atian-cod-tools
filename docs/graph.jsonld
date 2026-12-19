@@ -1,0 +1,170 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  Linked data (JSON-LD, schema.org + DCAT) of the whole documentation: the site, the software, the author, each page
+  with its parent (the front matter "parent", same hierarchy as the sidebar), and the error lists as datasets with
+  one term per error. The URI of an error is the URL of its page + "#" + its code (as written in config/errors_*.tsv).
+  graph.ttl is generated from this file by _plugins/graph_ttl.rb. The data comes from _data/lod.yml.
+{%- endcomment -%}
+{%- assign lod = site.data.lod -%}
+{%- assign doc_pages = site.html_pages | where_exp: "p", "p.title and p.layout and p.layout != 'null' and p.nav_exclude != true" | sort: "url" -%}
+{%- assign site_id = site.url | append: "/#website" -%}
+{%- assign author_id = site.url | append: "/#author" -%}
+{%- assign software_id = site.url | append: "/#software" -%}
+{%- assign catalog_id = site.url | append: "/#catalog" -%}
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "dct": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#"
+  },
+  "@graph": [
+    {
+      "@id": {{ site_id | jsonify }},
+      "@type": "WebSite",
+      "name": {{ site.title | jsonify }},
+      "description": {{ site.description | jsonify }},
+      "url": {{ site.url | jsonify }},
+      "inLanguage": "en",
+      "license": {{ lod.software.license | jsonify }},
+      "codeRepository": {{ lod.software.repository | jsonify }},
+      "author": { "@id": {{ author_id | jsonify }} },
+      "publisher": { "@id": {{ author_id | jsonify }} },
+      "about": { "@id": {{ software_id | jsonify }} },
+      "hasPart": [
+        {%- for p in doc_pages %}
+        { "@id": {{ p.url | absolute_url | jsonify }} }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    },
+    {
+      "@id": {{ author_id | jsonify }},
+      "@type": "Person",
+      "name": {{ site.author.name | jsonify }},
+      "url": {{ site.author.url | jsonify }},
+      "sameAs": {{ lod.author_same_as | jsonify }}
+    },
+    {
+      "@id": {{ software_id | jsonify }},
+      "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+      "name": {{ lod.software.name | jsonify }},
+      "alternateName": {{ lod.software.alternate_name | jsonify }},
+      "description": {{ site.description | jsonify }},
+      "applicationCategory": "DeveloperApplication",
+      "url": {{ site.url | jsonify }},
+      "codeRepository": {{ lod.software.repository | jsonify }},
+      "downloadUrl": {{ lod.software.download | jsonify }},
+      "programmingLanguage": {{ lod.software.language | jsonify }},
+      "operatingSystem": {{ lod.software.operating_systems | jsonify }},
+      "license": {{ lod.software.license | jsonify }},
+      "author": { "@id": {{ author_id | jsonify }} }
+    },
+    {
+      "@id": {{ catalog_id | jsonify }},
+      "@type": "dcat:Catalog",
+      "dct:title": {{ site.title | append: " datasets" | jsonify }},
+      "dct:publisher": { "@id": {{ author_id | jsonify }} },
+      "dct:license": { "@id": {{ lod.software.license | jsonify }} },
+      "dcat:dataset": [
+        {%- for ds in lod.datasets %}
+        {%- assign ds_page = doc_pages | where: "path", ds.page | first %}
+        { "@id": {{ ds_page.url | absolute_url | append: "#dataset" | jsonify }} }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+    {%- for game in lod.games %},
+    {
+      "@id": {{ game[1].wikidata | jsonify }},
+      "@type": "VideoGame",
+      "name": {{ game[1].name | jsonify }},
+      "sameAs": {{ game[1].wikidata | replace: "/entity/", "/wiki/" | jsonify }}
+    }
+    {%- endfor %}
+    {%- for ds in lod.datasets %}
+    {%- assign ds_page = doc_pages | where: "path", ds.page | first %}
+    {%- assign ds_url = ds_page.url | absolute_url %}
+    {%- assign ds_id = ds_url | append: "#dataset" %},
+    {
+      "@id": {{ ds_id | jsonify }},
+      "@type": ["DefinedTermSet", "Dataset", "dcat:Dataset"],
+      "name": {{ ds.name | jsonify }},
+      "url": {{ ds_url | jsonify }},
+      "inLanguage": "en",
+      "license": {{ lod.software.license | jsonify }},
+      "creator": { "@id": {{ author_id | jsonify }} },
+      "isPartOf": { "@id": {{ catalog_id | jsonify }} },
+      {%- assign meta = site.data.errors_meta[ds.key] %}
+      {%- if meta.modified %}
+      "dateModified": {{ meta.modified | jsonify }},
+      {%- endif %}
+      "about": [
+        {%- for g in ds.about %}
+        { "@id": {{ lod.games[g].wikidata | jsonify }} }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ],
+      "distribution": {
+        "@type": ["DataDownload", "dcat:Distribution"],
+        "contentUrl": {{ lod.software.raw_base | append: ds.source | jsonify }},
+        "encodingFormat": "text/tab-separated-values"
+      }
+    }
+    {%- for e in site.data[ds.key] %},
+    {
+      "@id": {{ ds_url | append: "#" | append: e.code | jsonify }},
+      "@type": "DefinedTerm",
+      "termCode": {{ e.code | jsonify }},
+      "name": {% if e.name != "" %}{{ e.name | jsonify }}{% else %}{{ e.code | jsonify }}{% endif %},
+      "description": {{ e.description | jsonify }},
+      "inDefinedTermSet": { "@id": {{ ds_id | jsonify }} }
+    }
+    {%- endfor %}
+    {%- endfor %}
+    {%- for p in doc_pages %},
+    {
+      {%- assign about_games = lod.page_about[p.path] %}
+      {%- for ds in lod.datasets %}{% if ds.page == p.path %}{% assign about_games = ds.about %}{% endif %}{% endfor %}
+      "@id": {{ p.url | absolute_url | jsonify }},
+      "@type": "TechArticle",
+      "name": {{ p.title | jsonify }},
+      "url": {{ p.url | absolute_url | jsonify }},
+      "inLanguage": "en",
+      "license": {{ lod.software.license | jsonify }},
+      "author": { "@id": {{ author_id | jsonify }} },
+      {%- if p.description %}
+      "description": {{ p.description | jsonify }},
+      {%- endif %}
+      {%- if p.nav_order %}
+      "position": {{ p.nav_order | jsonify }},
+      {%- endif %}
+      {%- if p.date_published %}
+      "datePublished": {{ p.date_published | jsonify }},
+      {%- endif %}
+      {%- if p.last_modified_date %}
+      "dateModified": {{ p.last_modified_date | date: "%Y-%m-%dT%H:%M:%SZ" | jsonify }},
+      {%- endif %}
+      "about": [
+        { "@id": {{ software_id | jsonify }} }
+        {%- for g in about_games %},
+        { "@id": {{ lod.games[g].wikidata | jsonify }} }
+        {%- endfor %}
+      ],
+      {%- if p.has_children %}
+      {%- assign children = doc_pages | where: "parent", p.title %}
+      "hasPart": [
+        {%- for c in children %}
+        { "@id": {{ c.url | absolute_url | jsonify }} }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ],
+      {%- endif %}
+      {%- assign parent_id = site_id %}
+      {%- if p.parent %}
+        {%- assign parent_page = doc_pages | where_exp: "q", "q.title == p.parent and q.has_children" | first %}
+        {%- if parent_page %}{% assign parent_id = parent_page.url | absolute_url %}{% endif %}
+      {%- endif %}
+      "isPartOf": { "@id": {{ parent_id | jsonify }} }
+    }
+    {%- endfor %}
+  ]
+}

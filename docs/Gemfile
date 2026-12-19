@@ -7,6 +7,9 @@ gem "jekyll-include-cache"
 gem "jekyll-sitemap"
 gem "jekyll-redirect-from"
 gem "jekyll-last-modified-at"
+# generation and validation of the RDF files (graph.ttl) from graph.jsonld
+gem "json-ld"
+gem "rdf-turtle"
 gem "webrick"
 # needed by the timezone option of the _config.yml
 gem "tzinfo"

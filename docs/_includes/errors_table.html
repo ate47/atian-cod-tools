@@ -16,7 +16,7 @@
   </thead>
   <tbody>
     {%- for e in include.errors %}
-    <tr>
+    <tr id="{{ e.code | escape }}">
       {%- if include.show_name %}<td>{{ e.name | escape }}</td>{% endif %}
       <td><code>{{ e.code | escape }}</code></td>
       <td>{{ e.description | escape }}</td>

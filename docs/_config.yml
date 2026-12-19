@@ -7,8 +7,13 @@ plugins:
 
 url: "https://tools.atesab.fr"
 timezone: UTC
+# no extension in the URLs of the pages (/dev/compile instead of /dev/compile.html)
+permalink: /:title
 title: Atian Tools
 description: ate47's set of tools for Call of Duty modding and research
+author:
+  name: Antoine Willerval
+  url: "https://github.com/ate47"
 color_scheme: acts
 search_enabled: true
 heading_anchors: true

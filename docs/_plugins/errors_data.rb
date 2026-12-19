@@ -23,9 +23,11 @@ end
 
 Jekyll::Hooks.register :site, :post_read do |site|
   dir = File.expand_path('../config', site.source)
+  site.data['errors_meta'] = {}
   Dir.glob(File.join(dir, 'errors_*.tsv')).sort.each do |path|
     key = File.basename(path, '.tsv')
     site.data[key] = ActsErrors.load(path)
+    site.data['errors_meta'][key] = { 'modified' => ActsGit.modified(dir, File.basename(path)) }
     Jekyll.logger.info 'Errors:', "#{key}: #{site.data[key].length} entries"
   end
 
