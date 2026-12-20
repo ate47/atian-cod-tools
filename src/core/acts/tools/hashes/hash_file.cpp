@@ -1,6 +1,7 @@
 #include <includes.hpp>
 #include <cli/cli_options.hpp>
 #include <tools/hashes/hash_scanner.hpp>
+#include <core/config.hpp>
 
 namespace {
     struct HashEntry {
@@ -20,12 +21,51 @@ namespace {
         return any;
     }
 
+    void ReadHashFileObject(
+        const std::filesystem::path& path, std::unordered_map<std::filesystem::path, uint64_t>& map,
+        const core::config::RapidJsonGeneric& entry, const std::filesystem::path& parent
+    ) {
+        if (!entry.IsObject()) {
+            throw std::runtime_error(std::format("can't read {}: not an object: {}", path.string(), entry.GetString()));
+        }
+        for (auto& [k, v] : entry.GetObj()) {
+            if (!_strcmpi(k.GetString(), "__comment__")) {
+                continue; // ignore
+            }
+            if (v.IsString()) {
+                map[parent / k.GetString()] = tool::hash::scanner::ReadVmHashes(v.GetString());
+            } else if (v.IsObject()) {
+                ReadHashFileObject(path, map, v, parent / k.GetString());
+            }
+        }
+    }
+
+    std::unordered_map<std::filesystem::path, uint64_t> ReadHashFile(const std::filesystem::path& path) {
+        std::unordered_map<std::filesystem::path, uint64_t> map{};
+
+        core::config::RapidJsonDocument doc{};
+
+        if (!core::config::ParseJson(path, doc)) {
+            throw std::runtime_error(std::format("can't read {}", path.string()));
+        }
+
+        std::filesystem::path parent{ std::filesystem::absolute(path).parent_path() };
+
+        ReadHashFileObject(path, map, doc, parent);
+
+        return map;
+    }
+
     int sort_file(int argc, const char* argv[]) {
         cli::options::CliOptions opts{};
         bool help{};
         bool validate{};
+        size_t maxUnknownErrors{ 10 };
+        const char* hashfile{};
         opts.addOption(&help, "show help", "--help", "", "-h")
-            .addOption(&validate, "validate files", "--validate", "", "-v");
+            .addOption(&validate, "validate files", "--validate", "", "-v")
+            .addOption(&maxUnknownErrors, "max errors per file (default 10)", "--max-errors", "", "-e")
+            .addOption(&hashfile, "hash file to validate the hashes", "--hash-file", " (file)", "-f");
 
         if (!opts.ComputeOptions(2, argc, argv) || help) {
             opts.PrintOptions();
@@ -33,6 +73,15 @@ namespace {
         }
         if (opts.NotEnoughParam(1)) {
             return tool::BAD_USAGE;
+        }
+
+        std::unordered_map<std::filesystem::path, uint64_t> hashesMap{};
+        if (hashfile) {
+            hashesMap = ReadHashFile(hashfile);
+        }
+
+        if (!maxUnknownErrors) {
+            maxUnknownErrors = ~0ull;
         }
 
         int r{ tool::OK };
@@ -47,9 +96,37 @@ namespace {
 
         for (std::filesystem::path& path : files) {
             size_t cleaned{};
+            size_t unknown{};
             bool isSorted{ true };
             bool hasDup{};
             std::vector<HashEntry> entries{};
+
+            uint64_t hashVal{};
+
+            if (hashfile) {
+                // search full name
+                std::filesystem::path loc{ std::filesystem::absolute(path) };
+                decltype(hashesMap)::iterator hmit{ hashesMap.find(loc) };
+
+                if (hmit == hashesMap.end()) {
+                    // search without extension
+                    loc.replace_extension();
+                    decltype(hashesMap)::iterator hmit2{ hashesMap.find(loc) };
+                    if (hmit2 == hashesMap.end()) {
+                        LOG_ERROR(
+                            "missing hash file definition in {} for {}, no check will be done",
+                            hashfile,
+                            path.string()
+                        );
+                        unknown++;
+                    } else {
+                        hashVal = hmit2->second;
+                    }
+                } else {
+                    hashVal = hmit->second;
+                }
+            }
+
             {
                 utils::InFileCE is{ path, true };
 
@@ -78,6 +155,15 @@ namespace {
                     if (CleanHash(data)) {
                         cleaned++;
                     }
+                    if (hashVal && !tool::hash::scanner::ValidateTestHashes(hashVal, data, hash, hash::MASK60)) {
+                        unknown++;
+                        if (unknown < maxUnknownErrors) {
+                            LOG_ERROR("Can't find hash algorithm for string \"{}\" / hash_{:x}", data, hash);
+                        } else if (unknown == maxUnknownErrors) {
+                            LOG_ERROR("Too many errors");
+                        }
+                        continue;
+                    }
 
                     entries.emplace_back(hash, data);
                 }
@@ -104,8 +190,15 @@ namespace {
                 LOG_LVLF(nfo, "the file contains uncleaned elements");
                 needsUpdate = true;
             }
+            if (unknown) {
+                LOG_LVLF(nfo, "the file has unknown elements");
+                needsUpdate = true;
+            }
 
             if (validate) {
+                if (unknown) {
+                    r = tool::BASIC_ERROR;
+                }
                 if (needsUpdate) {
                     LOG_ERROR("the file isn't sorted correctly");
                     r = tool::BASIC_ERROR;

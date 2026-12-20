@@ -27,6 +27,7 @@ namespace tool::hash::scanner {
         HASH_ALL = ~HASH_ALL32,
     };
     uint64_t ReadVmHashes(const char* opt);
+    bool ValidateTestHashes(uint64_t funcs, const char* str, uint64_t hash, uint64_t mask = ~0ull);
 
     class HashFnv1a {
       public:
