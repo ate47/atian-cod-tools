@@ -21,6 +21,25 @@ namespace {
         return any;
     }
 
+    void ReadHashFileObject(
+        const std::filesystem::path& path, std::unordered_map<std::filesystem::path, uint64_t>& map,
+        const core::config::RapidJsonGeneric& entry, const std::filesystem::path& parent
+    ) {
+        if (!entry.IsObject()) {
+            throw std::runtime_error(std::format("can't read {}: not an object: {}", path.string(), entry.GetString()));
+        }
+        for (auto& [k, v] : entry.GetObj()) {
+            if (!_strcmpi(k.GetString(), "__comment__")) {
+                continue; // ignore
+            }
+            if (v.IsString()) {
+                map[parent / k.GetString()] = tool::hash::scanner::ReadVmHashes(v.GetString());
+            } else if (v.IsObject()) {
+                ReadHashFileObject(path, map, v, parent / k.GetString());
+            }
+        }
+    }
+
     std::unordered_map<std::filesystem::path, uint64_t> ReadHashFile(const std::filesystem::path& path) {
         std::unordered_map<std::filesystem::path, uint64_t> map{};
 
@@ -29,15 +48,10 @@ namespace {
         if (!core::config::ParseJson(path, doc)) {
             throw std::runtime_error(std::format("can't read {}", path.string()));
         }
-        if (!doc.IsObject()) {
-            throw std::runtime_error(std::format("can't read {}: not an object", path.string()));
-        }
 
         std::filesystem::path parent{ std::filesystem::absolute(path).parent_path() };
 
-        for (auto& [k, v] : doc.GetObj()) {
-            map[parent / k.GetString()] = tool::hash::scanner::ReadVmHashes(v.GetString());
-        }
+        ReadHashFileObject(path, map, doc, parent);
 
         return map;
     }
@@ -90,15 +104,24 @@ namespace {
             uint64_t hashVal{};
 
             if (hashfile) {
-                decltype(hashesMap)::iterator hmit{ hashesMap.find(std::filesystem::absolute(path)) };
+                // search full name
+                std::filesystem::path loc{ std::filesystem::absolute(path) };
+                decltype(hashesMap)::iterator hmit{ hashesMap.find(loc) };
 
                 if (hmit == hashesMap.end()) {
-                    LOG_ERROR(
-                        "missing hash file definition in {} for {}, no check will be done",
-                        hashfile,
-                        path.string()
-                    );
-                    unknown++;
+                    // search without extension
+                    loc.replace_extension();
+                    decltype(hashesMap)::iterator hmit2{ hashesMap.find(loc) };
+                    if (hmit2 == hashesMap.end()) {
+                        LOG_ERROR(
+                            "missing hash file definition in {} for {}, no check will be done",
+                            hashfile,
+                            path.string()
+                        );
+                        unknown++;
+                    } else {
+                        hashVal = hmit2->second;
+                    }
                 } else {
                     hashVal = hmit->second;
                 }

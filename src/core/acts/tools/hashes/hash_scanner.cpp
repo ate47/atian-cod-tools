@@ -100,6 +100,7 @@ namespace tool::hash::scanner {
             { "kvp", HASH_KVP },
             { "all", HASH_ALL },
             { "all32", HASH_ALL32 },
+            { "none", {} },
         };
 
         std::string c{ n };
