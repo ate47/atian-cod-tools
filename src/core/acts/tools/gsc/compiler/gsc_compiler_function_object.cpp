@@ -157,7 +157,29 @@ namespace tool::gsc::compiler {
         return current;
     }
 
+    void FunctionObject::FoldLocalVariableSets() {
+        for (size_t i = 0; i + 1 < m_nodes.size(); i++) {
+            AscmNodeVariable* ref{ dynamic_cast<AscmNodeVariable*>(m_nodes[i]) };
+            if (!ref || ref->opcode != OPCODE_EvalLocalVariableRefCached) {
+                continue;
+            }
+
+            AscmNode* next{ m_nodes[i + 1] };
+            AscmNodeOpCode* set{ next->AsOpCode() };
+            if (!set || set->opcode != OPCODE_SetVariableField || next->HasRef()) {
+                continue;
+            }
+
+            ref->opcode = OPCODE_SetLocalVariableCached;
+            delete next;
+            m_nodes.erase(m_nodes.begin() + i + 1);
+        }
+    }
+
     void FunctionObject::OptimizeNodes() {
+        if (obj.HasOpCode(OPCODE_SetLocalVariableCached)) {
+            FoldLocalVariableSets();
+        }
 #ifdef __ACTS_PRIVATE_GSC_COMPILER
         // this code is here to mess up my own decompiler, so not public
         if (obj.config.obfuscate) {
