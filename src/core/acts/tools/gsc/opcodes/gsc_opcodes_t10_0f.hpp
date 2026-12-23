@@ -23,7 +23,9 @@ namespace tool::gsc::opcode {
                 "<caller> waittill(event, var*)",
                 OPCODE_IW_SingleWaitTill,
                 VPFD_SELF_PARAM | VPFD_UNPACK,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             t10f->RegisterVMOperatorFunction(
                 "isdefined",
@@ -31,31 +33,38 @@ namespace tool::gsc::opcode {
                 OPCODE_IsDefined,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             t10f->RegisterVMOperatorFunction(
                 "notify",
                 "<caller> notify(event, param*)",
                 OPCODE_IW_Notify,
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             t10f->RegisterVMOperatorFunction(
                 "endon",
                 "<caller> endon(event+)",
                 OPCODE_EndOn,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT,
-                1
+                1,
+                255,
+                {},
+                VOPT_STRING
             );
-            t10f->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1);
-            t10f->RegisterVMOperatorFunction("waitframe", "waitframe()", OPCODE_IW_WaitFrame, VPFD_NONE, 0, 0);
+            t10f->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1, { VOPT_NUMBER });
+            t10f->RegisterVMOperatorFunction("waitframe", "waitframe()", OPCODE_IW_WaitFrame, VPFD_NONE, 0, 0, {});
             t10f->RegisterVMOperatorFunction(
                 "getthread",
                 "getthread() -> thread",
                 OPCODE_IW_GetThread,
                 VPFD_RETURN_VALUE,
                 0,
-                0
+                0,
+                {}
             );
             t10f->RegisterVMOperatorFunction(
                 "istrue",
@@ -63,7 +72,8 @@ namespace tool::gsc::opcode {
                 OPCODE_IW_IsTrue,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             t10f->RegisterVMOperatorFunction(
                 "flat_args",
@@ -71,7 +81,8 @@ namespace tool::gsc::opcode {
                 OPCODE_T10_FlatArgs,
                 VPFD_RETURN_VALUE,
                 2,
-                2
+                2,
+                { VOPT_ARRAY, VOPT_INTEGER }
             );
             t10f->RegisterVMOperatorFunction(
                 "waittillframeend",
@@ -79,7 +90,8 @@ namespace tool::gsc::opcode {
                 OPCODE_WaitTillFrameEnd,
                 VPFD_NONE,
                 0,
-                0
+                0,
+                {}
             );
             t10f->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
                 return start ? hash::Hash64A(str, start) : hash::Hash64A(str);

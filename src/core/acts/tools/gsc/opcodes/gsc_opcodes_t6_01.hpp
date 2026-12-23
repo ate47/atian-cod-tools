@@ -24,7 +24,8 @@ namespace tool::gsc::opcode {
                 OPCODE_IsDefined,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             // vt->RegisterVMOperatorFunction("notify", "<caller> notify(event, param*)", OPCODE_Notify, VPFD_SELF_PARAM
             // | VPFD_USE_PRE_SCRIPT_CALL, 1); vt->RegisterVMOperatorFunction("endon", "<caller> endon(event)",

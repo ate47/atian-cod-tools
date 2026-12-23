@@ -1300,8 +1300,16 @@ namespace tool::gsc::ast {
         bool HasErrors() const;
     };
 
+    // expected types of the params of an operator, AstTypeSet::Any() to not check a param
+    struct AstOperatorSignature {
+        std::vector<AstTypeSet> params;
+        // types of the params after params
+        AstTypeSet variadic{};
+    };
+
     /*
-     * Information of the VM used to resolve the names of the variables. The names are case insensitive.
+     * Information of the VM used to resolve the names of the variables and to check the types. The names are case
+     * insensitive.
      */
     struct AstResolveContext {
         // globals of the VM (level, game, ...)
@@ -1310,7 +1318,11 @@ namespace tool::gsc::ast {
         std::unordered_set<std::string> unpackOperators;
         // true if the globals contain all the globals of the VM, the unknown names are reported as warnings
         bool complete{};
+        // params of the operators of the VM, used to check their types
+        std::unordered_map<std::string, AstOperatorSignature> operators;
 
+        void AddOperatorSignature(std::string_view name, AstOperatorSignature signature);
+        const AstOperatorSignature* GetOperatorSignature(std::string_view name) const;
         void AddGlobal(std::string_view name);
         void AddUnpackOperator(std::string_view name);
         bool IsGlobal(std::string_view name) const;
@@ -1338,7 +1350,8 @@ namespace tool::gsc::ast {
      * @param prog AST
      * @param diagnostics diagnostics to add the warnings to
      */
-    void ComputeAstTypes(AstProg& prog, std::vector<AstDiagnostic>& diagnostics);
+    void
+    ComputeAstTypes(AstProg& prog, std::vector<AstDiagnostic>& diagnostics, const AstResolveContext* context = nullptr);
 
     /*
      * Parse a GSC source (already preprocessed) into an AST.
