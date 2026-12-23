@@ -226,6 +226,8 @@ namespace tool::gsc::ast {
         class AstTypeVisitor : public AbstractAstNodeVisitor {
             std::vector<AstDiagnostic>& m_diagnostics;
             const AstScope* m_progScope;
+            // info of the VM, can be null
+            const AstResolveContext* m_context;
             // scope of the function
             const AstScope* m_scope{};
             TypeEnv m_env{};
@@ -240,8 +242,10 @@ namespace tool::gsc::ast {
           public:
             using AbstractAstNodeVisitor::Visit;
 
-            AstTypeVisitor(std::vector<AstDiagnostic>& diagnostics, const AstScope* progScope)
-                : m_diagnostics(diagnostics), m_progScope(progScope) {}
+            AstTypeVisitor(
+                std::vector<AstDiagnostic>& diagnostics, const AstScope* progScope, const AstResolveContext* context
+            )
+                : m_diagnostics(diagnostics), m_progScope(progScope), m_context(context) {}
 
             void Report(AstDiagnosticLevel level, const Location& loc, const std::string& message) {
                 if (m_muted || m_env.dead) {
@@ -825,12 +829,55 @@ namespace tool::gsc::ast {
                 node.SetTypes(AstTypeSet::Of(ADT_INTEGER)); // bool
             }
 
+            // check the types of the params of an operator of the VM
+            void CheckOperatorParams(const AstCall& node) {
+                if (!m_context || node.targetKind != CALLTARGET_NAME || !node.nsp.empty()) {
+                    return;
+                }
+                const AstOperatorSignature* signature{ m_context->GetOperatorSignature(node.name) };
+                if (!signature) {
+                    return;
+                }
+                for (size_t i = 0; i < node.args.size(); i++) {
+                    AstDataType expected{ i < signature->params.size() ? signature->params[i] : signature->variadic };
+                    const AstExpr* arg{ node.args[i].get() };
+                    if (expected == ADT_ANY || !arg) {
+                        continue;
+                    }
+                    bool valid{};
+                    bool invalid{};
+                    arg->types.ForEach([&](AstDataType type) {
+                        // a hash can be used as a string
+                        if (type == ADT_ANY || type == expected || (expected == ADT_STRING && IsXHash(type))) {
+                            valid = true;
+                        } else {
+                            invalid = true;
+                        }
+                    });
+                    if (!invalid) {
+                        continue;
+                    }
+                    Report(
+                        valid ? AST_DIAG_HINT : AST_DIAG_WARNING,
+                        arg->loc,
+                        std::format(
+                            "The param {} of {} should be of type {}, but it is {}",
+                            i + 1,
+                            node.name,
+                            AstTypeSet::Of(expected).ToString(),
+                            arg->types.ToString()
+                        )
+                    );
+                }
+            }
+
             void Visit(AstCall& node) override {
                 Eval(node.self.get());
                 Eval(node.pointer.get());
                 for (ExprPtr& arg : node.args) {
                     Eval(arg.get());
                 }
+                CheckOperatorParams(node);
                 // the operators like waittill declare the variables of their params, their values are unknown
                 for (ExprPtr& arg : node.args) {
                     AstIdentifier* idf{ arg->As<AstIdentifier>() };
@@ -1156,13 +1203,13 @@ namespace tool::gsc::ast {
         };
     } // namespace
 
-    void ComputeAstTypes(AstProg& prog, std::vector<AstDiagnostic>& diagnostics) {
+    void ComputeAstTypes(AstProg& prog, std::vector<AstDiagnostic>& diagnostics, const AstResolveContext* context) {
         if (!prog.scope) {
             std::vector<AstDiagnostic> ignored{};
             ResolveAstNames(prog, nullptr, ignored);
         }
 
-        AstTypeVisitor visitor{ diagnostics, prog.scope.get() };
+        AstTypeVisitor visitor{ diagnostics, prog.scope.get(), context };
         prog.VisitChildren(visitor);
 
         // ADT_FUNCTION is the type of a function reference or of a lambda, not of a function declaration

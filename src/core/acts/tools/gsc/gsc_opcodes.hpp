@@ -57,6 +57,14 @@ namespace tool::gsc::opcode {
         VPFD_UNPACK = 1 << 5,
         VPFD_STRING_PARAM = 1 << 6,
     };
+    // type of a param of an operator function, checked by the compiler
+    enum VmOperatorParamType : uint8_t {
+        VOPT_ANY = 0,
+        VOPT_STRING,
+        VOPT_INTEGER,
+        VOPT_ARRAY,
+        VOPT_STRUCT,
+    };
     struct GlobalVariableDef {
         const char* name;
         OPCode getOpCode{};
@@ -69,6 +77,10 @@ namespace tool::gsc::opcode {
         int flags;
         int minParam;
         int maxParam;
+        // types of the first params
+        std::vector<VmOperatorParamType> paramTypes;
+        // type of the params after paramTypes
+        VmOperatorParamType variadicType;
 
         constexpr bool HasFlag(uint64_t flag) { return (flags & flag) == flag; }
     };
@@ -195,6 +207,9 @@ namespace tool::gsc::opcode {
         );
         void RegisterVMOperatorFunction(
             const char* name, const char* usage, OPCode opcode, int flags, int minArgs = 0, int maxArgs = 255
+        );
+        void SetVMOperatorParamTypes(
+            const char* name, std::vector<VmOperatorParamType> paramTypes, VmOperatorParamType variadicType = VOPT_ANY
         );
         VmHashFunc* GetVMHashOPCode(const char* type);
         VmHashFunc* GetVMHashOPCode(char type);

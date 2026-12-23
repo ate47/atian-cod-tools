@@ -42,6 +42,8 @@ namespace tool::gsc::opcode {
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
                 1
             );
+            // the params of the event are a struct
+            vt8->SetVMOperatorParamTypes("notify", { VOPT_STRING }, VOPT_STRUCT);
             vt8->RegisterVMOperatorFunction(
                 "endon",
                 "<caller> endon(event+)",

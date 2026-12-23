@@ -1535,7 +1535,7 @@ namespace tool::gsc::ast {
         result.prog = builder.BuildProg(progCtx);
         if (result.prog) {
             ResolveAstNames(*result.prog, context, result.diagnostics);
-            ComputeAstTypes(*result.prog, result.diagnostics);
+            ComputeAstTypes(*result.prog, result.diagnostics, context);
         }
         return result;
     }

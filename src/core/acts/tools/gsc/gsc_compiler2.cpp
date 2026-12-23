@@ -77,6 +77,29 @@ namespace tool::gsc::compiler {
             }
         }
 
+        auto toAstType = [](VmOperatorParamType type) {
+            switch (type) {
+            case VOPT_STRING:
+                return ADT_STRING;
+            case VOPT_INTEGER:
+                return ADT_INTEGER;
+            case VOPT_ARRAY:
+                return ADT_ARRAY;
+            case VOPT_STRUCT:
+                return ADT_STRUCT;
+            default:
+                return ADT_ANY;
+            }
+        };
+        for (std::pair<const uint64_t, FunctionOperator>& op : vmInfo->opFuncs) {
+            AstOperatorSignature signature{};
+            for (VmOperatorParamType type : op.second.paramTypes) {
+                signature.params.push_back(toAstType(type));
+            }
+            signature.variadic = toAstType(op.second.variadicType);
+            resolveContext.AddOperatorSignature(op.second.name, std::move(signature));
+        }
+
         AstParseResult parsed{ ParseGscAst(info.container.data, &resolveContext) };
 
         std::function<void()> printDiagnostics = [&info, &parsed]() {
