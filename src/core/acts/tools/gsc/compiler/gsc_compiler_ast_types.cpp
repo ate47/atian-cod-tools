@@ -864,7 +864,7 @@ namespace tool::gsc::ast {
                             "The param {} of {} should be of type {}, but it is {}",
                             i + 1,
                             node.name,
-                            AstTypeSet::Of(expected).ToString(),
+                            expected == ADT_STRING ? "string or xhash" : AstTypeSet::Of(expected).ToString(),
                             arg->types.ToString()
                         )
                     );

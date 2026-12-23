@@ -405,7 +405,7 @@ TEST_CASE("typing: the condition that can have another type is a hint", "[gsc][a
 
 TEST_CASE("typing: the params of the operators have the types of the VM", "[gsc][ast][typing]") {
     AstResolveContext context{};
-    context.AddOperatorSignature("notify", { { ADT_STRING }, ADT_STRUCT });
+    context.AddOperatorSignature("notify", { { ADT_STRING, ADT_STRUCT } });
     context.AddOperatorSignature("endon", { {}, ADT_STRING });
     context.AddOperatorSignature("flat_args", { { ADT_ARRAY, ADT_INTEGER } });
 
@@ -420,6 +420,7 @@ TEST_CASE("typing: the params of the operators have the types of the VM", "[gsc]
         { "self NOTIFY(\"demo_event\");", 0 },
         { "a = flat_args(array(), 2);", 0 },
         { "a = flat_args(a, a.size);", 0 },
+        { "self notify(#\"demo_event\", { #info: 42 }, 1, \"a\");", 0 },
         { "self notify(42);", 1 },
         { "self notify(\"demo_event\", 42);", 1 },
         { "self endon(\"death\", 1);", 1 },

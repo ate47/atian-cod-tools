@@ -52,6 +52,8 @@ namespace tool::gsc::opcode {
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
                 1
             );
+            // notify(xhash|string event, struct? data, any* params)
+            vt937->SetVMOperatorParamTypes("notify", { VOPT_STRING, VOPT_STRUCT });
             vt937->RegisterVMOperatorFunction(
                 "endon",
                 "<caller> endon(event+)",
