@@ -77,26 +77,39 @@ namespace tool::gsc::compiler {
             }
         }
 
-        auto toAstType = [](VmOperatorParamType type) {
+        auto toAstTypes = [](VmOperatorParamType type) {
+            auto of = [](std::initializer_list<AstDataType> types) {
+                AstTypeSet set{ AstTypeSet::Empty() };
+                for (AstDataType t : types) {
+                    set = set.Union(AstTypeSet::Of(t));
+                }
+                return set;
+            };
             switch (type) {
             case VOPT_STRING:
-                return ADT_STRING;
+                return of({ ADT_STRING, ADT_XHASH, ADT_XHASH_ASSET, ADT_XHASH_DVAR, ADT_XHASH32, ADT_XHASH_SCR });
             case VOPT_INTEGER:
-                return ADT_INTEGER;
+                return of({ ADT_INTEGER });
+            case VOPT_NUMBER:
+                return of({ ADT_INTEGER, ADT_FLOAT });
             case VOPT_ARRAY:
-                return ADT_ARRAY;
+                return of({ ADT_ARRAY });
             case VOPT_STRUCT:
-                return ADT_STRUCT;
+                return of({ ADT_STRUCT });
+            case VOPT_VECTOR:
+                return of({ ADT_VECTOR2, ADT_VECTOR3, ADT_VECTOR4 });
+            case VOPT_FUNCTION:
+                return of({ ADT_FUNCTION });
             default:
-                return ADT_ANY;
+                return AstTypeSet::Any();
             }
         };
         for (std::pair<const uint64_t, FunctionOperator>& op : vmInfo->opFuncs) {
             AstOperatorSignature signature{};
             for (VmOperatorParamType type : op.second.paramTypes) {
-                signature.params.push_back(toAstType(type));
+                signature.params.push_back(toAstTypes(type));
             }
-            signature.variadic = toAstType(op.second.variadicType);
+            signature.variadic = toAstTypes(op.second.variadicType);
             resolveContext.AddOperatorSignature(op.second.name, std::move(signature));
         }
 

@@ -230,7 +230,8 @@ namespace tool::gsc::opcode {
     void VmInfo::RegisterVmName(uint64_t hash) { g_vmMap[hash] = vmMagic; }
 
     void VmInfo::RegisterVMOperatorFunction(
-        const char* name, const char* usage, OPCode opcode, int flags, int minArgs, int maxArgs
+        const char* name, const char* usage, OPCode opcode, int flags, int minArgs, int maxArgs,
+        std::vector<VmOperatorParamType> paramTypes, VmOperatorParamType variadicType
     ) {
         uint64_t funcHash = HashField(name);
 
@@ -247,29 +248,8 @@ namespace tool::gsc::opcode {
         gv.minParam = minArgs;
         gv.maxParam = maxArgs;
 
-        // types common to all the VMs, a VM can override them with SetVMOperatorParamTypes
-        std::string_view func{ name };
-        if (func == "notify") {
-            gv.paramTypes = { VOPT_STRING };
-        } else if (func == "endon") {
-            gv.variadicType = VOPT_STRING;
-        } else if (func == "flat_args") {
-            gv.paramTypes = { VOPT_ARRAY, VOPT_INTEGER };
-        }
-    }
-
-    void VmInfo::SetVMOperatorParamTypes(
-        const char* name, std::vector<VmOperatorParamType> paramTypes, VmOperatorParamType variadicType
-    ) {
-        std::unordered_map<uint64_t, FunctionOperator>::iterator it{ opFuncs.find(HashField(name)) };
-
-        if (it == opFuncs.end()) {
-            LOG_ERROR("Unknown operator function for vm {}, func: {}", this->name, name);
-            return;
-        }
-
-        it->second.paramTypes = std::move(paramTypes);
-        it->second.variadicType = variadicType;
+        gv.paramTypes = std::move(paramTypes);
+        gv.variadicType = variadicType;
     }
 
     void VmInfo::RegisterVMGlobalVariable(const char* name, OPCode getOpCode, OPCode refOpCode) {

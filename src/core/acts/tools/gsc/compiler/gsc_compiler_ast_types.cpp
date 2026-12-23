@@ -839,16 +839,16 @@ namespace tool::gsc::ast {
                     return;
                 }
                 for (size_t i = 0; i < node.args.size(); i++) {
-                    AstDataType expected{ i < signature->params.size() ? signature->params[i] : signature->variadic };
+                    const AstTypeSet& expected{ i < signature->params.size() ? signature->params[i]
+                                                                             : signature->variadic };
                     const AstExpr* arg{ node.args[i].get() };
-                    if (expected == ADT_ANY || !arg) {
+                    if (expected.unknown || !arg) {
                         continue;
                     }
                     bool valid{};
                     bool invalid{};
                     arg->types.ForEach([&](AstDataType type) {
-                        // a hash can be used as a string
-                        if (type == ADT_ANY || type == expected || (expected == ADT_STRING && IsXHash(type))) {
+                        if (type == ADT_ANY || expected.Has(type)) {
                             valid = true;
                         } else {
                             invalid = true;
@@ -864,7 +864,8 @@ namespace tool::gsc::ast {
                             "The param {} of {} should be of type {}, but it is {}",
                             i + 1,
                             node.name,
-                            expected == ADT_STRING ? "string or xhash" : AstTypeSet::Of(expected).ToString(),
+                            // the string params accept all the hashes
+                            expected.Has(ADT_STRING) ? "string or xhash" : expected.ToString(),
                             arg->types.ToString()
                         )
                     );

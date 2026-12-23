@@ -1300,11 +1300,11 @@ namespace tool::gsc::ast {
         bool HasErrors() const;
     };
 
-    // expected types of the params of an operator, ADT_ANY to not check a param
+    // expected types of the params of an operator, AstTypeSet::Any() to not check a param
     struct AstOperatorSignature {
-        std::vector<AstDataType> params;
-        // type of the params after params
-        AstDataType variadic{ ADT_ANY };
+        std::vector<AstTypeSet> params;
+        // types of the params after params
+        AstTypeSet variadic{};
     };
 
     /*
