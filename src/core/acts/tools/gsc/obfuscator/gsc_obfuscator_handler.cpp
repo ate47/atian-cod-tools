@@ -469,7 +469,7 @@ namespace tool::gsc::obfuscator::handler {
 
                 char* s{ scriptFile->Ptr<char>(str.string) };
                 ValidateStringInScript(s, "string ref");
-                opt.privateFileData.RenamedString(s);
+                opt.privateFileData.RenamedString(scriptFile->SkipStringHeader(s));
             }
         }
     }

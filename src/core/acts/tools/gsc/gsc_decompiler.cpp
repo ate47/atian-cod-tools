@@ -627,7 +627,7 @@ namespace tool::gsc {
                     char* cstr = encryptedString;
 
                     if (!ctx.opt.m_noStrDecrypt) {
-                        cstr = scriptfile->DecryptString(cstr);
+                        cstr = scriptfile->ReadString(cstr);
                     }
 
                     size_t dlen{ strlen(cstr) };
