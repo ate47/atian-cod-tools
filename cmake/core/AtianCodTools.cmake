@@ -20,6 +20,8 @@ if (NOT BUILD_TESTS)
     # the tests are only compiled with BUILD_TESTS
     list(FILTER ACTS_SOURCES EXCLUDE REGEX ".*/src/core/acts/tests/.*")
 endif()
+include("${CMAKE_SOURCE_DIR}/cmake/modules.cmake")
+acts_filter_modules(ACTS_SOURCES)
 file(GLOB_RECURSE ACTS_INCLUDE_SOURCES
     "${CMAKE_SOURCE_DIR}/include/*.h"
     "${CMAKE_SOURCE_DIR}/include/*.hpp"

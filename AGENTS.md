@@ -75,6 +75,39 @@ Linux specific rules: the MSVC-isms (`__int64`, `__fastcall`, `_ReturnAddress`, 
 `includes_shared.hpp`, the platform code is in `platform/platform_linux.cpp`, use `hook::memory::ToPtr` to convert
 function pointers or lambdas to `void*`, and declare the `operator<<` of a type in the namespace of the type.
 
+## Partial builds
+
+To compile faster, only build the modules you're working on with the `ACTS_MODULES` CMake option (default `all`).
+It takes `core` (no module) or a `;` separated list of module names, the required modules are added automatically:
+
+```text
+cmake --preset linux-tests -DACTS_MODULES=core
+cmake --preset linux-tests "-DACTS_MODULES=fastfile_linker;bo4"
+cmake --preset linux-tests -DACTS_MODULES=all
+```
+
+The value is kept in the CMake cache, set it back to `all` to build everything. Changing it keeps the objects
+already compiled. The GSC compiler and decompiler and the sources outside these folders are always built.
+
+| Module | Sources (in `src/core/acts/`) | Requires |
+|--------|-------------------------------|----------|
+| `gsc` | always built (`tools/gsc/`) | |
+| `gsc_obfuscator` | `tools/gsc/obfuscator/`, `tools/gsc/gsc_obfuscator*` | `fastfile_common` |
+| `gsc_injector` | `tools/gsc/injector/`, `tools/gsc/gsc_injector*` | `bo3`, `bo4`, `bo6`, `cw` |
+| `fastfile_common` | `tools/fastfile/` (without the folders below) | |
+| `fastfile_linker` | `tools/fastfile/linkers/`, `compressors/` | `fastfile_common`, `bo3`, `cw` |
+| `fastfile_unlinker` | `tools/fastfile/handlers/`, `decompressors/` | `fastfile_common`, `bo3`, `bo4`, `bo6`, `bo7`, `cw`, `mw19`, `mw22`, `sp23` |
+| `bo3`, `bo6`, `bo7`, `mw19`, `mw22`, `sp23` | `tools/<module>/` | |
+| `bo4` | `tools/bo4/`, `mods/t8_*` | |
+| `cw` | `tools/cw/`, `mods/t9_*` | |
+| `cordycep` | `tools/cordycep/` | `bo4`, `bo6`, `cw`, `mw19`, `sp23` |
+
+The modules are declared in `cmake/modules.cmake`. When adding a dependency between modules, add it to this file and
+to this table, and check that the module still links alone.
+
+Partial builds are meant for the CLI: they are checked on Linux only, and the Qt UI needs all the modules (use
+`NO_QT_BUILD=ON`).
+
 ## ACTS CLI
 
 The command-line executable uses this structure:

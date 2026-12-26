@@ -43,6 +43,15 @@ cd atian-cod-tools
 git submodule update --init --recursive
 ```
 
+## Partial builds
+
+While working on one part of acts, you can compile only some modules with `-DACTS_MODULES`, for example
+`"-DACTS_MODULES=fastfile_linker;bo4"`, or `core` for none of them. The GSC compiler and decompiler are always
+built and the required modules are added automatically. The module list is in
+[`AGENTS.md`](https://github.com/ate47/atian-cod-tools/blob/main/AGENTS.md#partial-builds).
+
+The default is `all`. Partial builds are meant for the CLI and are checked on Linux only.
+
 ## Windows
 
 ### Requirements
