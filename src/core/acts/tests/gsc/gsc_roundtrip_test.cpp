@@ -71,7 +71,7 @@ namespace {
         const char* name;
         opcode::VMId vm;
         opcode::Platform platform;
-        // the script can't have the string header (GetStringHeader calls)
+        // compile without the string header (GetStringHeader calls)
         bool noStringHeader;
         uint32_t features;
     };
@@ -93,7 +93,7 @@ namespace {
         { "cw",
           opcode::VMI_T9_38,
           opcode::PLATFORM_PC,
-          true,
+          false,
           F_ALL & ~(F_BUILTIN_CALL | F_ISTRING | F_PATH_CALL | F_ANIM_REF) },
         { "mwiii",
           opcode::VMI_JUP_8B,

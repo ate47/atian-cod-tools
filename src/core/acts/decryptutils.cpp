@@ -76,6 +76,8 @@ namespace acts::decryptutils {
         return DecryptStringImpl(str);
     }
 
+    bool IsDecryptModuleLoaded() { return DecryptStringImpl != nullptr; }
+
     bool LoadDecryptModule(hook::module_mapper::Module& mod) {
         hook::scan_container::ScanContainer& scan{ mod.GetScanContainer() };
         return LoadDecryptModule0([&scan](const char* path, const char* name) { return scan.Scan(path, name); });

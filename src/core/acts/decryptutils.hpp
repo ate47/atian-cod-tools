@@ -9,6 +9,10 @@ namespace acts::decryptutils {
      */
     char* DecryptString(char* str);
     /*
+     * @return true if a decryption implementation was loaded
+     */
+    bool IsDecryptModuleLoaded();
+    /*
      * Load a decryption implementation from an executable
      * @param exec the executable
      */
