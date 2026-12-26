@@ -383,6 +383,10 @@ namespace tool::gsc {
         virtual char* DecryptString(char* str) = 0;
         // header to encrypt a non ascii string
         virtual std::pair<const char*, size_t> GetStringHeader(size_t len);
+        // skip the string header if the string has one and no decryption module is loaded
+        char* SkipStringHeader(char* str);
+        // read a string of the script, without its header or decrypted
+        char* ReadString(char* str);
         virtual byte RemapFlagsImport(byte flags);
         virtual byte RemapFlagsExport(byte flags);
         virtual uint16_t GetAnimTreeSingleCount() = 0;

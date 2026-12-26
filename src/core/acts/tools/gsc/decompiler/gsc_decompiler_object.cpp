@@ -1,4 +1,5 @@
 #include <includes.hpp>
+#include <decryptutils.hpp>
 #include <tools/gsc/decompiler/gsc_decompiler_object.hpp>
 #include <tools/gsc/decompiler/gsc_decompiler_asm.hpp>
 #include <tools/gsc/gsc_iw.hpp>
@@ -1098,6 +1099,29 @@ namespace tool::gsc {
     std::pair<const char*, size_t> GSCOBJHandler::GetStringHeader(size_t len) {
         return { "", 0 }; // no encryption header by default
     }
+    char* GSCOBJHandler::SkipStringHeader(char* str) {
+        // the decryption module has to read the header by itself
+        if (!str || acts::decryptutils::IsDecryptModuleLoaded()) {
+            return str;
+        }
+
+        // copy the first byte, the header is stored in a shared buffer
+        auto [emptyHeader, headerSize] = GetStringHeader(0);
+        if (!headerSize || *str != *emptyHeader) {
+            return str;
+        }
+
+        // the header depends on the length of the string
+        char* value{ str + headerSize };
+        auto [header, size] = GetStringHeader(std::strlen(value));
+        return std::memcmp(str, header, size) ? str : value;
+    }
+
+    char* GSCOBJHandler::ReadString(char* str) {
+        char* value{ SkipStringHeader(str) };
+        return value != str ? value : DecryptString(str);
+    }
+
     int GSCOBJHandler::PatchCode(T8GSCOBJContext& ctx) {
         size_t opcodeSize = ctx.m_vmInfo->HasFlag(VmFlags::VMF_OPCODE_U16) ? 2 : 1;
         if (ctx.m_vmInfo->HasFlag(VmFlags::VMF_IW_LIKE)) {
@@ -1111,7 +1135,7 @@ namespace tool::gsc {
                     char* s = Ptr<char>(unk2c->address);
 
                     if (!ctx.opt.m_noStrDecrypt) {
-                        s = DecryptString(s);
+                        s = ReadString(s);
                     }
 
                     if (ctx.gdctx.dumpStringsStore) {
@@ -1154,7 +1178,8 @@ namespace tool::gsc {
                                 );
                                 str = ctx.CloneString(utils::va("<dev string:x%x>", val->string));
                             } else {
-                                str = (const char*)&ctx.dbgData[val->string];
+                                char* dstr{ (char*)&ctx.dbgData[val->string] };
+                                str = ctx.opt.m_noStrDecrypt ? dstr : SkipStringHeader(dstr);
                             }
                         } else {
                             // no gdb
@@ -1201,7 +1226,7 @@ namespace tool::gsc {
                     char* cstr = Ptr<char>(str->string);
 
                     if (!ctx.opt.m_noStrDecrypt) {
-                        cstr = DecryptString(cstr);
+                        cstr = ReadString(cstr);
                     }
                     rcstr = cstr;
                 } else {
@@ -1278,8 +1303,8 @@ namespace tool::gsc {
                     auto* s2 = Ptr<char>(animt->address_str2);
 
                     if (!ctx.opt.m_noStrDecrypt) {
-                        s1 = DecryptString(s1);
-                        s2 = DecryptString(s2);
+                        s1 = ReadString(s1);
+                        s2 = ReadString(s2);
                     }
                     if (ctx.gdctx.stringsLoc) {
                         ctx.gdctx.stringsLoc->push_back(s1);
@@ -1473,7 +1498,8 @@ namespace tool::gsc {
                             );
                             str = ctx.CloneString(utils::va("<dev string:x%x>", val->string));
                         } else {
-                            str = (const char*)&ctx.dbgData[val->string];
+                            char* dstr{ (char*)&ctx.dbgData[val->string] };
+                            str = ctx.opt.m_noStrDecrypt ? dstr : SkipStringHeader(dstr);
                         }
                     } else {
                         // no gdb
@@ -1524,7 +1550,7 @@ namespace tool::gsc {
             if (str->string) {
                 char* cstr = Ptr<char>(str->string);
                 if (!ctx.opt.m_noStrDecrypt) {
-                    cstr = DecryptString(cstr);
+                    cstr = ReadString(cstr);
                 }
                 rcstr = cstr;
             } else {
