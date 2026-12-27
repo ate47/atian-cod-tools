@@ -27,7 +27,7 @@ sitemap: false
       "name": {{ site.title | jsonify }},
       "description": {{ site.description | jsonify }},
       "url": {{ site.url | jsonify }},
-      "inLanguage": "en",
+      "inLanguage": {{ site.lang | default: "en" | jsonify }},
       "license": {{ lod.software.license | jsonify }},
       "codeRepository": {{ lod.software.repository | jsonify }},
       "author": { "@id": {{ author_id | jsonify }} },
@@ -129,7 +129,7 @@ sitemap: false
       "@type": "TechArticle",
       "name": {{ p.title | jsonify }},
       "url": {{ p.url | absolute_url | jsonify }},
-      "inLanguage": "en",
+      "inLanguage": {{ site.lang | default: "en" | jsonify }},
       "license": {{ lod.software.license | jsonify }},
       "author": { "@id": {{ author_id | jsonify }} },
       {%- if p.description %}

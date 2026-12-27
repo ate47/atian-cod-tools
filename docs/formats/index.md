@@ -1,12 +1,12 @@
 ---
-title: File Formats
+title: formats.index.title
 layout: default
 nav_order: 6
 has_children: true
 permalink: /formats/
 ---
 
-# File Formats
+# {% t formats.index.title %} {#file-formats}
 {: .no_toc }
 
-Description of the file formats used or created by acts.
+{% t formats.index.file-formats.1 %}

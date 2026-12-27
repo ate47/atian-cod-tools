@@ -1,16 +1,15 @@
 ---
-title: Black Ops 6 Errors
+title: data.bo6.title
 layout: default
-parent: Data
+parent: data.index.title
 nav_order: 2
 ---
 
-# Black Ops 6 Errors
+# {% t data.bo6.title %} {#black-ops-6-errors}
 {: .no_toc }
 
-List of the runtime errors known for Black Ops 6.
+{% t data.bo6.black-ops-6-errors.1 %}
 
-This page is generated from [config/errors_t10.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t10.tsv),
-{{ site.data.errors_t10.size }} errors.
+{% t data.bo6.black-ops-6-errors.2 %}
 
 {% include errors_table.html errors=site.data.errors_t10 %}

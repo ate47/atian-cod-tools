@@ -1,12 +1,12 @@
 ---
-title: Developer
+title: dev.index.title
 layout: default
 nav_order: 9999
 has_children: true
 permalink: /dev/
 ---
 
-# Developer
+# {% t dev.index.title %} {#developer}
 {: .no_toc }
 
-Documentation for the people building, extending or reverse engineering with acts.
+{% t dev.index.developer.1 %}

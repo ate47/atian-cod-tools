@@ -1,0 +1,1885 @@
+{
+  "name": "English",
+  "config": {},
+  "strings": {
+    "ui.language": "Language",
+    "ui.toc": "Table of contents",
+    "ui.search_placeholder": "Search Atian Tools",
+    "ui.legal": "Legal notice",
+    "ui.legal_url": "https://atesab.fr/en/legal/",
+    "data.bo4-cw.title": "Black Ops 4/Cold War Errors",
+    "data.bo4-cw.black-ops-4cold-war-errors.1": [
+      "List of the runtime errors known for Black Ops 4 and Cold War, they use the same codes. See",
+      "[T8/T9 Runtime Errors]({% link dev/t89-runtime-errors.md %}) to know how to read them."
+    ],
+    "data.bo4-cw.black-ops-4cold-war-errors.2": [
+      "This page is generated from [config/errors_t89.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t89.tsv),",
+      "{{ site.data.errors_t89.size }} errors."
+    ],
+    "data.bo6.title": "Black Ops 6 Errors",
+    "data.bo6.black-ops-6-errors.1": "List of the runtime errors known for Black Ops 6.",
+    "data.bo6.black-ops-6-errors.2": [
+      "This page is generated from [config/errors_t10.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t10.tsv),",
+      "{{ site.data.errors_t10.size }} errors."
+    ],
+    "data.index.title": "Data",
+    "data.index.data.1": "Lists generated from the data files of the repository (`config/`), by game.",
+    "dev.compile.title": "Build from source",
+    "dev.compile.build-from-source.1": [
+      "How to compile acts on Windows and Linux, and what changes with the GPL-3 build.",
+      "{: .fs-6 .fw-300 }"
+    ],
+    "dev.compile.overview": "Overview",
+    "dev.compile.overview.1": [
+      "acts uses [CMake](https://cmake.org/) as its build system and [vcpkg](https://github.com/microsoft/vcpkg)",
+      "(manifest mode) for its dependencies. Everything is configured through the presets in",
+      "`CMakePresets.json`."
+    ],
+    "dev.compile.overview.2": [
+      "| Platform | What is built | Preset |",
+      "|----------|---------------|--------|",
+      "| Windows  | Everything (CLI, Qt UI, game DLLs) | `default` |",
+      "| Linux    | Shared library, common library and CLI only | `linux` |"
+    ],
+    "dev.compile.get-the-sources": "Get the sources",
+    "dev.compile.get-the-sources.1": "The repository uses submodules, clone it recursively:",
+    "dev.compile.windows": "Windows",
+    "dev.compile.requirements": "Requirements",
+    "dev.compile.requirements.1": [
+      "- Visual Studio with the *Desktop development with C++* workload (MSVC v143 toolset)",
+      "- [CMake](https://cmake.org/download/)",
+      "- [Qt 6](https://www.qt.io/download-open-source), only for the UI. Skip it with `-DNO_QT_BUILD=ON`",
+      "- LLVM `clang-format`, only to run the format targets",
+      "- Java, only to develop the GSC grammar (ANTLR)"
+    ],
+    "dev.compile.configure": "Configure",
+    "dev.compile.configure.1": "This creates the Visual Studio solution in `build/` (`AtianCodTools.slnx`).",
+    "dev.compile.compile": "Compile",
+    "dev.compile.compile.1": "The binaries are written in `build/bin/Release/`. You can also open the solution in Visual Studio.",
+    "dev.compile.tests": "Tests",
+    "dev.compile.tests.1": "The `default` preset enables `BUILD_TESTS`. After building, run:",
+    "dev.compile.visual-studio": "Visual Studio",
+    "dev.compile.visual-studio.1": [
+      "The IDE can be used to build and debug acts: open `build/AtianCodTools.slnx` and select the",
+      "`acts` project as the startup project."
+    ],
+    "dev.compile.visual-studio.2": [
+      "To discover and run the tests in the Test Explorer, install the",
+      "[Catch2 Test Adapter](https://marketplace.visualstudio.com/items?itemName=JohnnyHendriks.ext01)",
+      "extension (*Extensions > Manage Extensions*). The configuration step generates",
+      "`build/AtianCodTools.runsettings`, select it in *Test > Configure Run Settings > Select Solution",
+      "Wide runsettings File*. It tells the adapter to run the tests of `acts-common` through the",
+      "`test-acts.exe` helper. The tests are only available when `BUILD_TESTS` is on."
+    ],
+    "dev.compile.package": "Package",
+    "dev.compile.package.1": "The archive is created in `build/package/acts.zip` with the licenses.",
+    "dev.compile.package.2": [
+      "{: .important }",
+      "The licenses must always be distributed with acts."
+    ],
+    "dev.compile.linux": "Linux",
+    "dev.compile.linux.1": [
+      "Only the cross-platform parts are built: the shared library, `acts-common` and the CLI. The game",
+      "process tools, the Qt UI, the game DLLs and the hooks are Windows only."
+    ],
+    "dev.compile.linux.2": "The package is created with `scripts/package.ps1` (PowerShell 7) and named `acts-linux.zip`.",
+    "dev.compile.cmake-options": "CMake options",
+    "dev.compile.cmake-options.1": [
+      "| Option | Default | Description |",
+      "|--------|---------|-------------|",
+      "| `CI_BUILD` | `OFF` | CI/dev build define |",
+      "| `GPL_BUILD` | `OFF` | [GPL-3 build](#gpl-3-build) |",
+      "| `BUILD_TESTS` | `OFF` (`ON` in the presets) | Build the Catch2 tests |",
+      "| `STATIC_ACTS` | `OFF` | Build `acts-common` as a static library instead of a DLL |",
+      "| `ALL_PLATFORM_ACTS` | `OFF` | Only build the cross-platform modules (forced on Linux) |",
+      "| `NO_QT_BUILD` | `OFF` | Do not build the Qt UI |",
+      "| `PRERELEASE_BUILD` | `OFF` | Prerelease build define |"
+    ],
+    "dev.compile.formatting": "Formatting",
+    "dev.compile.formatting.1": "The code is formatted with clang-format.",
+    "dev.compile.gpl-3-build": "GPL-3 build",
+    "dev.compile.gpl-3-build.1": [
+      "acts can be distributed under the [MIT](https://github.com/ate47/atian-cod-tools/blob/main/licenses/mit.md)",
+      "or the [GPL-3](https://github.com/ate47/atian-cod-tools/blob/main/licenses/gpl3.md) license. The",
+      "default build is **MIT and contains no GPL code**."
+    ],
+    "dev.compile.gpl-3-build.2": [
+      "Some features depend on [xensik/gsc-tool](https://github.com/xensik/gsc-tool) (GPL-3), for example",
+      "the `scriptfile` support of the recent Call of Duty games (marked `gpl*` in the README). They are",
+      "only compiled with `GPL_BUILD`, which adds the targets from `cmake/deps-gpl/` and the `GPL_BUILD`",
+      "define, and appends `-gpl` to the version string."
+    ],
+    "dev.compile.gpl-3-build.3": [
+      "{: .warning }",
+      "The result of a GPL build can only be distributed under the GPL-3 license. Use this build only when",
+      "working on GPL code, and never include GPL code in the default build."
+    ],
+    "dev.compile.release": "Release",
+    "dev.compile.custom-release": "Custom release",
+    "dev.compile.custom-release.1": "After a compilation, `scripts/package.ps1` creates an acts package, see [Package](#package).",
+    "dev.compile.deploy-a-release": "Deploy a release",
+    "dev.compile.deploy-a-release.1": [
+      "When code is pushed to the repository, GitHub Actions compiles it and publishes the result in the",
+      "[releases](https://github.com/ate47/atian-cod-tools/releases). The `latest_build` tag contains the",
+      "latest build."
+    ],
+    "dev.compile.deploy-a-release.2": "To release a new version, call `scripts/setversion.ps1` with the version:",
+    "dev.compile.deploy-a-release.3": [
+      "It updates the version file. The file `release/RELEASE.MD` contains the release note. The workflow",
+      "`.github/workflows/build.yml` can then be triggered with a release build."
+    ],
+    "dev.compile.contribute": "Contribute",
+    "dev.compile.contribute.1": [
+      "See [CONTRIBUTING.md](https://github.com/ate47/atian-cod-tools/blob/main/.github/CONTRIBUTING.md)",
+      "to add a feature."
+    ],
+    "dev.compile.continuous-integration": "Continuous integration",
+    "dev.compile.continuous-integration.1": [
+      "The GitHub workflow uses the `ci` (or `ci-gpl`) presets, checks the format, runs the tests and",
+      "packages the result. Use the same presets locally to reproduce a CI failure."
+    ],
+    "dev.dictionary.title": "Dictionary",
+    "dev.dictionary.dictionary.1": "Dictionary about names used in the Call of Duty resources",
+    "dev.dictionary.a": "A",
+    "dev.dictionary.a.1": [
+      "- (GSC) API function: GSC engine function implemented in C++",
+      "- asset: Resource used by the game"
+    ],
+    "dev.dictionary.b": "B",
+    "dev.dictionary.b.1": [
+      "- bdiff: Algorithm to patch old data to new data, used in fastfiles.",
+      "- Background cache; BG cache: Cached string or hash to reduce the data usage between the client and server (Network constant string version for Treyarch games)"
+    ],
+    "dev.dictionary.c": "C",
+    "dev.dictionary.c.1": [
+      "- Call of Duty; cod: the game",
+      "- Command Buffer; cbuff: Buffer containing commands to send the game",
+      "- CDB: Compressed hash data structure",
+      "- Cerberus; cer: code name for Black Ops 6",
+      "- Client Script Code (CSC): GSC script to run on the client side"
+    ],
+    "dev.dictionary.d": "D",
+    "dev.dictionary.d.1": [
+      "- Data Definition Language (DDL): Structure definition",
+      "- (GSC) Detour: GSC function types detouring the execution of an existing function",
+      "- (GSC) Developer block; dev block: Block of code in a GSC script only executed when in dev modes, allows to call dev functions",
+      "- (GSC) Developer function; dev function: Function only callable from a dev block and usually stripped from the retail games."
+    ],
+    "dev.dictionary.f": "F",
+    "dev.dictionary.f.1": "- Fast File; ff: Asset archives used in the COD titles",
+    "dev.dictionary.g": "G",
+    "dev.dictionary.g.1": [
+      "- Game Script Code (GSC): COD script",
+      "- GSC Object: Compiled gsc script"
+    ],
+    "dev.dictionary.h": "H",
+    "dev.dictionary.h.1": [
+      "- (Fast File) Handler: System to simulate the loading of a fast file",
+      "- Hash: numerical value obtained from a string value"
+    ],
+    "dev.dictionary.i": "I",
+    "dev.dictionary.i.1": [
+      "- IDC: Script used by IDA",
+      "- Infinity Ward; IW: Game dev",
+      "- IW1,IW2, ...: Infinity Ward game number 1 (IW1), number 2 (IW2)... Modern Warfare 2019 = IW8"
+    ],
+    "dev.dictionary.j": "J",
+    "dev.dictionary.j.1": "- Jupiter; jup: code name for Modern Warfare III (2023)",
+    "dev.dictionary.l": "L",
+    "dev.dictionary.l.1": [
+      "- (GSC) Lazy Link: GSC Script function reference getting the value at runtime to avoid linking issues",
+      "- (Fast File) Linker: System to create a fast file",
+      "- Localize: Translation data for a text entry",
+      "- Lua: Scripting language, used for interface",
+      "- Lua Interface; lui: Lua script for interface"
+    ],
+    "dev.dictionary.n": "N",
+    "dev.dictionary.n.1": "- Network constant string; net const string; ncs: Cached string or hash to reduce the data usage between the client and server (BG cache version for IW games)",
+    "dev.dictionary.o": "O",
+    "dev.dictionary.o.1": "- Oodle: Compression library used to compress FF",
+    "dev.dictionary.t": "T",
+    "dev.dictionary.t.1": [
+      "- Treyarch: Game dev",
+      "- T1,T2, ...: Treyarch game number 1 (T1), number 2 (T2)... Black Ops 4 = T8"
+    ],
+    "dev.dictionary.r": "R",
+    "dev.dictionary.r.1": "- Raw file: Raw asset, usually text",
+    "dev.dictionary.s": "S",
+    "dev.dictionary.s.1": [
+      "- Saturn; sat: code name for Black Ops 7",
+      "- Scr String: Cached string id",
+      "- Script File: Old Infinity Ward compiled gsc script format",
+      "- Script Parse Tree; spt: Treyarch compiled gsc object",
+      "- Sledgehammer Games: Game dev",
+      "- S1,S2, ..: Sledgehammer Games game number 1 (S1), number 2 (S2)... Vanguard = S4"
+    ],
+    "dev.dictionary.x": "X",
+    "dev.dictionary.x.1": [
+      "- XFile: fast file",
+      "- XFile block: fast file memory type"
+    ],
+    "dev.dictionary.w": "W",
+    "dev.dictionary.w.1": "- WNI: Compressed hash data structure",
+    "dev.hash-algorithms.title": "Hash Algorithms",
+    "dev.hash-algorithms.hash-algorithms.1": "For a c++ implementation, the [hash_mini.hpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/shared/utils/hash_mini.hpp) standalone header can be used.",
+    "dev.hash-algorithms.hash-algorithms.2": "It exists different hash algorithms used by Call of duty, this page is explaining them.",
+    "dev.hash-algorithms.list-and-usages": "List and usages",
+    "dev.hash-algorithms.list-and-usages.1": "Here is the list of all the algorithm and their usages.",
+    "dev.hash-algorithms.list-and-usages.2": [
+      "- **Base FNV1A 63** : #\"\" operator in bo4, cw, mwiii gsc, name of the XAssets in bo4 and cws",
+      "- **Base FNV1A 64** : #\"\" operator in bo6 gsc, some XAssets values in bo6",
+      "- **IW Resources** : Name of the XAssets in the mwii/mwiii/bo6, r\"\" and %\"\" gsc operator in bo6,mwii,mwiii",
+      "- **MWII/III Scr** : Scr hash in mwii/mwiii, &\"\" gsc operator in mwii/mwiii",
+      "- **Black Ops 3 Scr** : All the hashes in bo3 gsc and old versions of black ops 4",
+      "- **hash_bo4cw_scr** : Scr hash in bo4/cw",
+      "- **Black Ops 6 Scr** : Scr hash in bo6, &\"\" gsc operator in bo6",
+      "- **Black Ops 6 SP Scr** : Scr hash in bo6 campaign, &\"\" gsc operator in bo6 campaign",
+      "- **Black Ops 6 Omnvars** : Omnvar hash in bo6, @o\"\" lua operator in bo6",
+      "- **IW Dvars** : Dvar hash in mwii/mwiii/bo6, @\"\" gsc operator in mwii/mwiii/bo6"
+    ],
+    "dev.hash-algorithms.fnv1a": "FNV1A",
+    "dev.hash-algorithms.fnv1a.1": "The [FNV](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function) hash functions are a set of functions converting a string to a number called hash. In call of duty variation of the FNV1A function is used.",
+    "dev.hash-algorithms.fnv1a.2": "The base algorithm is",
+    "dev.hash-algorithms.fnv1a.3": "The function is then tuned using the FNV_OFFSET, FNV_PRIME and RESULT_MASK.",
+    "dev.hash-algorithms.fnv1a.4": [
+      "| name          | FNV_OFFSET           | FNV_PRIME       | RESULT_MASK          | Size |",
+      "| ------------- | -------------------- | --------------- | -------------------- | ---- |",
+      "| Base FNV1A 63 | `0xcbf29ce484222325` | `0x100000001b3` | `0x7FFFFFFFFFFFFFFF` | 63   |",
+      "| Base FNV1A 64 | `0xcbf29ce484222325` | `0x100000001b3` | `0xFFFFFFFFFFFFFFFF` | 64   |",
+      "| Base FNV1A 32 | `0x811C9DC5`         | `0x1000193`     | `0xFFFFFFFF`         | 32   |",
+      "| IW Resources  | `0x47F5817A5EF961BA` | `0x100000001b3` | `0x7FFFFFFFFFFFFFFF` | 63   |",
+      "| MWII/III Scr  | `0x79D6530B0BB9B5D1` | `0x10000000233` | `0x7FFFFFFFFFFFFFFF` | 63   |"
+    ],
+    "dev.hash-algorithms.fnv1a.5": "It is then do some variations to the function, ",
+    "dev.hash-algorithms.fnv1a.6": "First in Black Ops 3, the last character `\\0` is considered, multiplying another time the IV",
+    "dev.hash-algorithms.fnv1a.7": [
+      "| name            | FNV_OFFSET   | FNV_PRIME   | RESULT_MASK  | Size |",
+      "| --------------- | ------------ | ----------- | ------------ | ---- |",
+      "| Black Ops 3 Scr | `0x4B9ACE2F` | `0x1000193` | `0xFFFFFFFF` | 32   |"
+    ],
+    "dev.hash-algorithms.fnv1a.8": "During MWII another type was introduced, the secure hashes. They introduce a particular string between the first character and the rest of the string.",
+    "dev.hash-algorithms.fnv1a.9": [
+      "| name                | FNV_OFFSET           | FNV_PRIME       | SEC_STRING         | RESULT_MASK          | Size |",
+      "| ------------------- | -------------------- | --------------- | ------------------ | -------------------- | ---- |",
+      "| IW Dvars            | `0xD86A3B09566EBAAC` | `0x10000000233` | `q6n-+7=tyytg94_*` | `0xFFFFFFFFFFFFFFFF` | 64   |",
+      "| Black Ops 6 Scr     | `0x1C2F2E3C8A257D07` | `0x10000000233` | `zt@f3yp(d[kkd=_@` | `0xFFFFFFFFFFFFFFFF` | 64   |",
+      "| Black Ops 6 Omnvars | `0xCBF28CE593123345` | `0x100000002C1` | `gvbs9*vpm@mh@krh` | `0xFFFFFFFFFFFFFFFF` | 64   |"
+    ],
+    "dev.hash-algorithms.fnv1a.10": "During the Black Ops 6 development, another version of the secure string was used with the string being after string to hash. These hashes are only used in the campaign.",
+    "dev.hash-algorithms.fnv1a.11": [
+      "| name               | FNV_OFFSET           | FNV_PRIME       | SEC_STRING         | RESULT_MASK          | Size |",
+      "| ------------------ | -------------------- | --------------- | ------------------ | -------------------- | ---- |",
+      "| Black Ops 6 SP Scr | `0x1C2F2E3C8A257D07` | `0x10000000233` | `zt@f3yp(d[kkd=_@` | `0xFFFFFFFFFFFFFFFF` | 64   |"
+    ],
+    "dev.hash-algorithms.black-ops-4cw-scr-hashes": "Black Ops 4/CW Scr hashes",
+    "dev.hash-algorithms.black-ops-4cw-scr-hashes.1": "In Black Ops 4 and CW, a 32 bits hash is used, I don't know its name, but the algorithm is:",
+    "dev.index.title": "Developer",
+    "dev.index.developer.1": "Documentation for the people building, extending or reverse engineering with acts.",
+    "dev.lib.extending.title": "Extending ACTS",
+    "dev.lib.extending.extending-acts.1": "A module (a DLL or a plugin) using the library can add its own tools to ACTS at runtime.",
+    "dev.lib.extending.example-plugin": "Example plugin",
+    "dev.lib.extending.example-plugin.1": [
+      "[atian-cod-tools-plugin-example](https://github.com/ate47/atian-cod-tools-plugin-example) is an example",
+      "plugin using the library, it can be used as a starting point for a new plugin."
+    ],
+    "dev.lib.extending.example-plugin.2": "A plugin is a DLL, to use it, add it in the `bin/plugins/` directory of ACTS.",
+    "dev.lib.extending.register-a-cli-tool": "Register a CLI tool",
+    "dev.lib.extending.register-a-cli-tool.1": [
+      "`tool.h` registers a tool in the CLI, it works like the `ADD_TOOL` macro used inside ACTS (see",
+      "`acts --help` to list the tools)."
+    ],
+    "dev.lib.extending.register-a-cli-tool.2": "A category can be added (and hidden from the help) with `ActsAPITool_RegisterActsCategory`.",
+    "dev.lib.extending.register-an-mcp-tool": "Register an MCP tool",
+    "dev.lib.extending.register-an-mcp-tool.1": [
+      "`mcp.h` adds a tool to the [MCP server]({% link mcp/index.md %}). The tool is available on the `/mcp` and",
+      "`/mcp/{category}` endpoints, and can return several contents (texts, images)."
+    ],
+    "dev.lib.extending.register-an-mcp-tool.2": [
+      "Use `ActsAPIMcp_Result_AddImage` to return an image and `ActsAPIMcp_Result_SetError` to report an error",
+      "the model can read. The handler is called from the thread driving the server, make sure it can run",
+      "there (the Qt main thread for the UI)."
+    ],
+    "dev.lib.extending.register-an-mcp-tool.3": [
+      "Remember to document the tool in [mcp/]({% link mcp/index.md %}), see the",
+      "[UI tools]({% link mcp/ui.md %}) for an example of tools registered with this API."
+    ],
+    "dev.lib.getting-started.title": "Getting started",
+    "dev.lib.getting-started.include-the-headers": "Include the headers",
+    "dev.lib.getting-started.include-the-headers.1": [
+      "Add the `include` directory of the package to the include paths and include the headers you need with the",
+      "`acts_api/` prefix:"
+    ],
+    "dev.lib.getting-started.include-the-headers.2": [
+      "Every header includes `api.h`, which defines the status codes, the handles and the export macros.",
+      "Don't include `internal.h` and `internal_ui.h`, they are used by the ACTS executables and aren't ABI safe."
+    ],
+    "dev.lib.getting-started.link-the-library": "Link the library",
+    "dev.lib.getting-started.windows": "Windows",
+    "dev.lib.getting-started.windows.1": [
+      "Link with `lib/acts-common.lib` and put `bin/acts-common.dll` (and the files it needs) next to your",
+      "executable. With CMake:"
+    ],
+    "dev.lib.getting-started.windows.2": "Use `lib/acts-common-ui.lib` for the UI library, only if you use the UI API (`api_ui.h`).",
+    "dev.lib.getting-started.linux": "Linux",
+    "dev.lib.getting-started.linux.1": "The package has no `lib/` directory, link directly with the shared object of `bin/`:",
+    "dev.lib.getting-started.static-library": "Static library",
+    "dev.lib.getting-started.static-library.1": [
+      "When ACTS is built with the `STATIC_ACTS` CMake option (see [Build from source]({% link dev/compile.md %})),",
+      "define `ACTS_COMMON_STATIC` before including the headers, otherwise they declare the functions as imported",
+      "from the DLL."
+    ],
+    "dev.lib.getting-started.check-the-version": "Check the version",
+    "dev.lib.getting-started.check-the-version.1": [
+      "The headers and the library have to come from the same build, the API isn't stable between the builds.",
+      "Always validate the version before using the other functions:"
+    ],
+    "dev.lib.getting-started.status-messages-and-handles": "Status, messages and handles",
+    "dev.lib.getting-started.status-messages-and-handles.1": [
+      "- The functions returning an `ActsStatus` return `ACTS_STATUS_OK` on success. Use `ACTS_OK(status)` and",
+      "  `ACTS_NOT_OK(status)` to test it.",
+      "- When a function fails, `ActsGetAPILastMessage()` returns the error message of the current thread.",
+      "- Objects (GSC VM, compiler context, server, ...) are `ActsHandle`. A handle returned as",
+      "  `INVALID_ACTS_HANDLE_VALUE` is an error, test it with `IS_ACTS_HANDLE_VALID(handle)`, and release it with",
+      "  `ActsAPICloseHandle(handle)`."
+    ],
+    "dev.lib.getting-started.examples": "Examples",
+    "dev.lib.getting-started.examples.1": [
+      "The `examples` directory of the package contains a small program for several modules, each file starts",
+      "by validating the version:"
+    ],
+    "dev.lib.getting-started.examples.2": [
+      "| File | Content |",
+      "|------|---------|",
+      "| `api.c` | Version information and version check |",
+      "| `logs.c` | Logging and log levels |",
+      "| `config.c` | Configuration values |",
+      "| `hash.c` | Hash functions and hash index |",
+      "| `gsc_compiler.c` | GSC compiler |",
+      "| `main.c` | Calls all the examples |"
+    ],
+    "dev.lib.getting-started.examples.3": [
+      "The sources are available in the",
+      "[repository](https://github.com/ate47/atian-cod-tools/tree/main/examples)."
+    ],
+    "dev.lib.headers.title": "Headers",
+    "dev.lib.headers.headers.1": [
+      "Content of the",
+      "[include/acts_api](https://github.com/ate47/atian-cod-tools/tree/main/include/acts_api) directory. The",
+      "functions are prefixed by the name of their module (`ActsAPIHash_`, `ActsAPIGsc_`, ...), each function is",
+      "documented in its header."
+    ],
+    "dev.lib.headers.common-library": "Common library",
+    "dev.lib.headers.common-library.1": "Some examples of what the headers contain, the full list is in the directory:",
+    "dev.lib.headers.common-library.2": [
+      "| Header | Content |",
+      "|--------|---------|",
+      "| `api.h` | Status codes, handles, assertion macros, `ActsAPICloseHandle` |",
+      "| `version.h` | Library version and `ActsAPIVersion_ValidateVersion` |",
+      "| `logs.h` | Logging macros (`ACTSLOG_INFO`, `ACTSLOG_ERRORF`, ...) and log level |",
+      "| `hash.h` | Hash functions of the games and hash index |",
+      "| `gsc.h` | GSC VM, platforms and opcodes |",
+      "| `gsc_compiler.h` | Compile a GSC script |",
+      "| `tool.h` | Register a tool in the ACTS CLI |",
+      "| `mcp.h` | Register a tool in the MCP server |"
+    ],
+    "dev.lib.headers.common-ui-library": "Common UI library",
+    "dev.lib.headers.common-ui-library.1": [
+      "| Header | Content |",
+      "|--------|---------|",
+      "| `api_ui.h` | Common definitions of the UI library |"
+    ],
+    "dev.lib.headers.internal-headers": "Internal headers",
+    "dev.lib.headers.internal-headers.1": [
+      "| Header | Content |",
+      "|--------|---------|",
+      "| `internal.h` | Entry points used by the ACTS executables |",
+      "| `internal_ui.h` | Entry point used by the ACTS UI executable |",
+      "| `version_info.h` | Build version, generated by CMake |"
+    ],
+    "dev.lib.headers.internal-headers.2": [
+      "{: .warning }",
+      "The internal headers aren't meant to be used by external projects, the functions aren't ABI safe and",
+      "can change without notice."
+    ],
+    "dev.lib.index.title": "Library",
+    "dev.lib.index.library.1": [
+      "Every build of ACTS (the release, the dev build and the Linux build) contains the libraries and the headers",
+      "used by the tools. They can be used to reuse the existing resources (hashes, GSC VM, compiler,",
+      "decompiler, compression, ...) in another project, without compiling ACTS."
+    ],
+    "dev.lib.index.package-content": "Package content",
+    "dev.lib.index.package-content.1": [
+      "The zip (`acts.zip`, `acts-dev.zip` or `acts-linux.zip`, see the",
+      "[releases](https://github.com/ate47/atian-cod-tools/releases/latest)) contains an `acts` directory:"
+    ],
+    "dev.lib.index.package-content.2": [
+      "| Directory | Content |",
+      "|-----------|---------|",
+      "| `bin/` | The binaries, the library has to be next to (or findable from) your executable at runtime. Also contains the `data` and `package_index` directories used by the libraries (hash index, GSC string index) |",
+      "| `lib/` | The import libraries to link with on Windows |",
+      "| `include/` | The headers of the API, see [Headers]({% link dev/lib/headers.md %}) |",
+      "| `examples/` | Small C programs using the API (version check, logs, config, hash, GSC compiler) |"
+    ],
+    "dev.lib.index.package-content.3": [
+      "{: .note }",
+      "On Linux, the package only contains the shared objects (`.so`) in `bin/`, the `lib/` directory is empty,",
+      "link directly with the shared object."
+    ],
+    "dev.lib.index.package-content.4": "The dev package (`acts-dev.zip`) also contains the `.pdb` files of the binaries.",
+    "dev.lib.index.common-library-and-ui-library": "Common library and UI library",
+    "dev.lib.index.common-library-and-ui-library.1": "The project has two libraries:",
+    "dev.lib.index.common-library-and-ui-library.2": [
+      "- `acts-common`: the common library. It contains the CLI tools and the API described in",
+      "  [Headers]({% link dev/lib/headers.md %}). It doesn't depend on the UI library.",
+      "- `acts-common-ui`: the common UI library. It contains the Qt widgets, it depends on the common library.",
+      "  Its headers end with `_ui` (`api_ui.h`, `internal_ui.h`)."
+    ],
+    "dev.lib.index.common-library-and-ui-library.3": [
+      "The API is a **C API**: the functions are `extern \"C\"`, so it can be used from C, C++ and any language",
+      "able to call a C library."
+    ],
+    "dev.lib.index.pages": "Pages",
+    "dev.lib.index.pages.1": [
+      "- [Getting started]({% link dev/lib/getting-started.md %}): include the headers, link the library and check the version.",
+      "- [Headers]({% link dev/lib/headers.md %}): content of each header of `include/acts_api/`.",
+      "- [Extending ACTS]({% link dev/lib/extending.md %}): register a tool or an MCP tool from your own module."
+    ],
+    "dev.lib.index.pages.2": [
+      "The headers are in",
+      "[include/acts_api](https://github.com/ate47/atian-cod-tools/tree/main/include/acts_api), the examples in",
+      "[examples](https://github.com/ate47/atian-cod-tools/tree/main/examples)."
+    ],
+    "dev.related-repositories.title": "Related Repositories",
+    "dev.related-repositories.related-repositories.1": "Here are the Atian Tools related repositories",
+    "dev.related-repositories.related-repositories.2": [
+      "- [ate47/t8-atian-menu](https://github.com/ate47/t8-atian-menu/tree/master/docs/notes) : All the notes and dump generated by this tool. (All games)",
+      "- [ate47/BOHashTool](https://github.com/ate47/BOHashTool) : Tool to test hashes with error (en/de)coder for Black Ops games.",
+      "- [ate47/HashIndex](https://github.com/ate47/HashIndex) : Hashes storage generated to hash files.",
+      "- [ate47/oldcod-source](https://github.com/ate47/oldcod-source) : Repository where the GSC decompiler is tested.",
+      "- [ate47/cod-source](https://github.com/ate47/cod-source) : Repository where the Fast File handlers are tested."
+    ],
+    "dev.t89-runtime-errors.title": "T8/T9 Runtime Errors",
+    "dev.t89-runtime-errors.runtime-errors": "Runtime errors",
+    "dev.t89-runtime-errors.runtime-errors.1": "In Black Ops 4 and Cold War, the runtime errors are displayed using 3 words and 1 number, for example `Zebra 112 Vicious Stallion`.",
+    "dev.t89-runtime-errors.runtime-errors.2": "These 4 words are a string representation of a 32 bits unsigned integer, each part has respectively 2^6, 2^10, 2^8 and 2^8 possibilities, for a total of 2^6 × 2^10 × 2^8 × 2^8 = 2^32 possibilities. This is why each part is important, and anyone saying I have the error \"Zebra something\" is useless without context.",
+    "dev.t89-runtime-errors.runtime-errors.3": "The UI tool T8/9 Error or the `errdec/errenc` tools can be used to convert these errors to numbers.",
+    "dev.t89-runtime-errors.runtime-errors.4": "**Using the UI**",
+    "dev.t89-runtime-errors.runtime-errors.5": "![image](https://github.com/user-attachments/assets/c7cf54fe-1029-4998-bb93-f66ad1bc596c)",
+    "dev.t89-runtime-errors.runtime-errors.6": "**Using the CLI**",
+    "dev.t89-runtime-errors.find-errors": "Find errors",
+    "dev.t89-runtime-errors.find-errors.1": "The number can then be searched inside an exe dump to find the reason.",
+    "dev.t89-runtime-errors.find-errors.2": "**IDA decompilation with the number**",
+    "dev.t89-runtime-errors.find-errors.3": "![image](https://github.com/user-attachments/assets/07200782-c564-467c-9090-98192f19ef4a)",
+    "dev.t89-runtime-errors.errors-list": "Errors list",
+    "dev.t89-runtime-errors.errors-list.1": "The errors from CW and BO4 are using the same ID, I have a list in [config/errors_t89.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t89.tsv), also available on the [Black Ops 4/Cold War errors]({% link data/bo4-cw.md %}) page.",
+    "dev.t89-runtime-errors.c-info": "C++ info",
+    "dev.t89-runtime-errors.c-info.1": "A list of each word extracted from the game with the code to decode them is available in [error_coder.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/coder/error_coder.cpp)",
+    "fastfiles.dumper.title": "Dumper",
+    "fastfiles.dumper.dumper.1": "acts contains a fast file dumper, on the supported games, it allows extracting different kind of assets.",
+    "fastfiles.dumper.usage": "Usage",
+    "fastfiles.dumper.usage.1": "The tool has the name `fastfile`. The syntax is",
+    "fastfiles.dumper.usage.2": [
+      "- `<handler>` is the handler to use to read the data",
+      "- `<path/to/file.ff>` is the fastfile location"
+    ],
+    "fastfiles.dumper.usage.3": "The option `-R` prints the handlers list",
+    "fastfiles.dumper.usage.4": "For example, to dump all the GSC script from the fastfile `zm_zod_patch.ff` of a Black Ops 3 install, the command is:",
+    "fastfiles.dumper.usage.5": "![output](https://github.com/user-attachments/assets/3d541be4-ca91-467c-89b8-0da699c68f01)",
+    "fastfiles.dumper.oodle-formats": "Oodle formats",
+    "fastfiles.dumper.oodle-formats.1": "Some games after bo3 are using the [Oodle compression](https://www.radgametools.com/oodle.htm), acts will need you to copy inside your acts the `oo2core_X_win64.dll` file of your Call of Duty install (X the version) into the `bin/deps` directory of acts.",
+    "fastfiles.dumper.oodle-formats.2": "If you are using the [`game_dump`]({% link tools/exe-dumper.md %}) tool, the oodle dll will be added to deps by default.",
+    "fastfiles.dumper.patch-files": "Patch files",
+    "fastfiles.dumper.patch-files.1": "Patch (`.fd` or `.fp`) files might be available with the fast file. To use get the latest version of the fastfile data, the patch should be loaded using the `-p` option.",
+    "fastfiles.dumper.patch-files.2": "Secondary patch (`.fc`) files might also be available to patch the fast file after the patch files. The secondary patch files can be loaded using the `-c` option. If patch files (`.fp` or `.fd`) are present, the `-p` option should also be added.",
+    "fastfiles.dumper.game-dumpers": "Game dumpers",
+    "fastfiles.dumper.game-dumpers.1": "To use game dependant dumpers, you might need a dump of your exe. To create one you can use the [`game_dump` tool]({% link tools/exe-dumper.md %}) with the path of the game. For example with Black Ops 3",
+    "fastfiles.dumper.game-dumpers.2": "Then the game dumper can be used. For example, to dump the assets using the Black Ops 3 dump tool, the command is",
+    "fastfiles.dumper.game-dumpers.3": "(some assets might not be available to dump)",
+    "fastfiles.dumper.filter": "Filter",
+    "fastfiles.dumper.asset-types": "Asset Types",
+    "fastfiles.dumper.asset-types.1": "To only dump certain asset types, the `-a [asset]` option can be used. Use a coma for multiple assets. for example to only dump the gsc and lua compiled files, the command is",
+    "fastfiles.dumper.file-names": "File Names",
+    "fastfiles.dumper.file-names.1": "To filter the file names different options are available",
+    "fastfiles.dumper.file-names.2": [
+      "- `-w [regex]` : filter only the fastfiles matching this pattern\\*",
+      "- `-W [regex]` : ignore the fastfiles matching this pattern\\*",
+      "- `-I [path]` : path ignore"
+    ],
+    "fastfiles.dumper.file-names.3": "The patterns are done using [regular expressions](https://en.wikipedia.org/wiki/Regular_expression), not wildcards.",
+    "fastfiles.dumper.file-names.4": "**Some use cases**",
+    "fastfiles.dumper.file-names.5": "In mwii, the sp files are in the `sp22` directory and the mp files are at the root directory, the mp executable can't dump sp files so we need to ignore them. I suggest this command using `-I`",
+    "fastfiles.dumper.file-names.6": "In iw9 games, a lot of fastfiles are there for graphic data, they usually end with `_tr` or start with `ww_` / `techsets_`. I suggest this command using `-W`",
+    "fastfiles.dumper.file-names.7": "It might also be interesting to only dump the localized fastfiles, for French localized I suggest this command using `-w`",
+    "fastfiles.index.title": "Fast Files",
+    "fastfiles.index.fast-files.1": "Fast Files (ff) are compressed archives containing the different assets of the Call of Duty games.",
+    "fastfiles.linker.title": "Linker",
+    "fastfiles.linker.linker.1": "acts contains a fast file linker, on the supported games, it allows linking different kind of assets into a fastfile.",
+    "fastfiles.linker.linker.2": "The tool has the name `fastfilelinker`. The syntax is",
+    "fastfiles.linker.usage": "Usage",
+    "fastfiles.linker.usage.1": "To configure the linker, a .zone file is required. I tried to use the similar syntax as [OpenAssetTools](https://github.com/Laupetin/OpenAssetTools), which is close to the Black Ops 3 mod tool syntax.",
+    "fastfiles.linker.usage.2": "We will use the example of Black Ops 4.",
+    "fastfiles.linker.usage.3": "When a line starts by `>`, it means it contains a config. For the first line `game` is the config name and `bo4` its value.",
+    "fastfiles.linker.usage.4": "The comments are defined by `//` or `/* ... */`.",
+    "fastfiles.linker.usage.5": "Otherwise if a line isn't blank, it is considered as an asset description with the format `type,name`.",
+    "fastfiles.linker.zone-configs": "Zone configs",
+    "fastfiles.linker.zone-configs.1": "Here base configs to use to start",
+    "fastfiles.linker.zone-configs.2": "**demo.zone**",
+    "fastfiles.linker.zone-configs.3": "All the available are defined here:",
+    "fastfiles.linker.zone-configs.4": [
+      "- `game` - Target game",
+      "- `name` - Name of the created fast file",
+      "- `compression` - Compression format, needs to be supported by the game, values:",
+      "    - `none` - no compression (default)",
+      "    - `zlib` - zlib",
+      "    - `zlib_hc` - zlib with high compression",
+      "    - `lz4` - lz4",
+      "    - `lz4_hc` - lz4 with high compression",
+      "    - `oodle_kraken` - oodle kraken (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))",
+      "    - `oodle_mermaid` - oodle mermaid (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))",
+      "    - `oodle_selkie` - oodle selkie (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))",
+      "    - `oodle_lzna` - oodle lzna (deprecated by oodle) (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))",
+      "- `compression.high` - Try to compress the data as much as possible (might be slower), ignored for _hc compression. values: `true`, `false`, default: `false`",
+      "- `gsc.opModTool` - use mod tool opcodes, default true",
+      "- `gsc.gendbg` - generate script preprocessor file, default false",
+      "- `gsc.dev` - generate script debug file, default false",
+      "- `gsc.noDevCallInline` - do not inline the devcalls into `/# #/`, default false",
+      "- `gsc.devBlockAsComment` - use dev blocks `/# #/` as comment markers, default false",
+      "- `gsc.defs` - Defines used by the gsc preprocessor, coma separated `name(=value)?`",
+      "- `lua.defs` - Defines used by the gsc preprocessor, coma separated `name(=value)?`"
+    ],
+    "fastfiles.linker.zone-assets": "Zone assets",
+    "fastfiles.linker.zone-assets.1": "To add an asset, use the type and then the name, if the asset is supported, it'll be added to the fastfile.",
+    "fastfiles.linker.zone-assets.2": "For example with a script.",
+    "fastfiles.linker.zone-assets.3": "**demo.zone**",
+    "fastfiles.linker.zone-assets.4": "For supported games, a `!` can be added before the script name to force its loading.",
+    "fastfiles.linker.zone-assets.5": "**demo.zone**",
+    "formats.acef.title": "ACEF",
+    "formats.acef.acef.1": "The acts extension format (acef) file format is an internal format for acts, it's a way to provide extensions to acts, but it is also used as a storage file.",
+    "formats.acef.file-structure": "File structure",
+    "formats.acef.file-structure.1": "It is composed of:",
+    "formats.acef.file-structure.2": [
+      "- file magic `0x46454341` (32 bits integer)",
+      "- file version (16 bits integer)",
+      "- file flags (16 bits integer)",
+      "- header size (32 bits integer)",
+      "- size of an object (32 bits integer)",
+      "- number of objects (32 bits integer)",
+      "- size compressed (32 bits integer)",
+      "- size decompressed (32 bits integer)",
+      "- max size of a compressed object (32 bits integer)",
+      "- compress information (64 bits integer)"
+    ],
+    "formats.acef.file-structure.3": "The flags are described by this table",
+    "formats.acef.file-structure.4": [
+      "| Value  | Description |",
+      "| ------ | ----------- |",
+      "| 0x0001 | Big endian  |"
+    ],
+    "formats.acef.file-structure.5": [
+      "Compress information are described in the enum in [compress_utils.hpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/shared/utils/compress_utils.hpp#L6). ",
+      "Bits 0-7 bits is the compression algorithm",
+      "Bit 8 bit says the high compression algorithm was used",
+      "Bit 13 bit says the stored compression algorithm was used",
+      "Other bits are used by the compression algorithms."
+    ],
+    "formats.acef.file-structure.6": [
+      "| Value  | Description                                                                             |",
+      "| ------ | --------------------------------------------------------------------------------------- |",
+      "| 0x0000 | Invalid                                                                                 |",
+      "| 0x0001 | No compression                                                                          |",
+      "| 0x0002 | [zlib](https://github.com/madler/zlib)                                                  |",
+      "| 0x0003 | [lzma](https://en.wikipedia.org/wiki/Lempel%E2%80%93Ziv%E2%80%93Markov_chain_algorithm) |",
+      "| 0x0004 | [lz4](https://github.com/lz4/lz4)                                                       |",
+      "| 0x0005 | [oodle](https://www.radgametools.com/oodle.htm)                                         |",
+      "| 0x0006 | [zstd](https://github.com/facebook/zstd)                                                |",
+      "| 0x0007 | [zlib gzip](https://github.com/madler/zlib)                                             |",
+      "| 0x0008 | [zlib deflate](https://github.com/madler/zlib)                                          |",
+      "| 0x0100 | High compression                                                                        |",
+      "| 0x2000 | Stored compression                                                                      |"
+    ],
+    "formats.acef.file-structure.7": "After `header size` bytes, the file will contain `number of objects` times these data:",
+    "formats.acef.file-structure.8": [
+      "- compressed size (32 bits integer)",
+      "- uncompressed size (32 bits integer)",
+      "- file offset (32 bits integer)",
+      "- data offset (32 bits integer)",
+      "- object ID (64 bits integer)"
+    ],
+    "formats.acef.file-structure.9": "After `size of an object` bytes, the object will have `compressed size` bytes of compressed data.",
+    "formats.acef.file-usage": "File usage",
+    "formats.acef.file-usage.1": "The object ID is hashed using the [fnv1a64](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function) hash with the 64th bit removed.",
+    "formats.acef.file-usage.2": "Each file is built as an object list, they can be decompressed independently or in one buffer using the `size decompressed` header, the `data offset` object header describe the relative location in the decompressed data.",
+    "formats.acef.extensions": "Extensions",
+    "formats.acef.hash": "Hash",
+    "formats.acef.hash.1": [
+      "Name: `acts.hash`",
+      "Description: Contains hashes, test to compare with [wni]({% link formats/wni.md %}).",
+      "Structure:"
+    ],
+    "formats.acef.hash.2": [
+      "- Number of hashes (64 bits integer)",
+      "- Number of hashes times:",
+      "  - Hash ID (64 bits integer)",
+      "  - Hash Value (0 byte ended string)"
+    ],
+    "formats.acef.opcodes": "Opcodes",
+    "formats.acef.opcodes.1": [
+      "Name: `acts.opcodes`",
+      "Description: Contains opcodes to extend the GSC compiler/decompiler.",
+      "Structure:",
+      "- VM magic (64 bits integer)",
+      "- Platform (64 bits integer) : 1=pc, ps=2,xbox=3,alpha=4,test=5",
+      "- Opcodes (until the end)",
+      "  - opcode id (16 bits integer)",
+      "  - opcode value (16 bits integer)"
+    ],
+    "formats.acef.gscbin-opaque-strings": "GSCBIN Opaque Strings",
+    "formats.acef.gscbin-opaque-strings.1": [
+      "Name: `acts.gscbinopaque.[magic]`, magic is the hex of the VM magic.",
+      "Description: Contains opaque strings to extend the GSC compiler/decompiler with gscbin VMs.",
+      "Structure:",
+      "- Strings count (32 bits integer)",
+      "- locations (strings count 32 bits integer)",
+      "- strings (strings count 0 byte ended strings)"
+    ],
+    "formats.acef.gscbin-opaque-strings.2": "Note: the locations contains the offset inside the strings buffer, a 0 location means that it is not described in this file.",
+    "formats.cdb.title": "CDB Hash Storage",
+    "formats.cdb.cdb-hash-storage.1": "The cdb file format is a common format to share hashes, its file structure is in unaligned little endian:",
+    "formats.cdb.cdb-hash-storage.2": "It is composed of:",
+    "formats.cdb.cdb-hash-storage.3": [
+      "- file magic `0x42444E50` (32 bits integer)",
+      "- number of entries (32 bits integer)",
+      "- compressed size of the data (32 bits integer)",
+      "- decompressed size of the data (32 bits integer)",
+      "- [LZ4](https://github.com/lz4/lz4) compressed data (compressed size of the data bytes)"
+    ],
+    "formats.cdb.cdb-hash-storage.4": "The decompressed data is :",
+    "formats.cdb.cdb-hash-storage.5": [
+      "- number of entries the unhashed value (0 bit terminated string)",
+      "- number of entries the hash value (64 bits unsigned integer)"
+    ],
+    "formats.cdb.cdb-hash-storage.6": "Depending on the origin of the hash, a 63 or 60 bits mask might have been applied. For an optimal usage, it is suggested to apply a 60 bits mask to each hash while loading or querying a dataset. i.e. `(hash & 0xFFFFFFFFFFFFFFF)`.",
+    "formats.gsc-addon.title": "ACTS GSC Addon",
+    "formats.gsc-addon.acts-gsc-addon.1": "The acts GSC addon format is a format to expand the information stored by gsc files. It is compiled directly inside the gsc file.",
+    "formats.gsc-addon.acts-gsc-addon.2": "These information can be used by a custom gsc linker to provide more features. (detours) The decompiler can also read these information.",
+    "formats.gsc-addon.file-structure": "File structure",
+    "formats.gsc-addon.file-structure.1": "The header is first composed of these field:",
+    "formats.gsc-addon.file-structure.2": [
+      "- file magic `0x0d0a42494124` (64 bits integer)",
+      "- file version (8 bits integer)",
+      "- padding (24 bits integer)",
+      "- flags (32 bits integer)"
+    ],
+    "formats.gsc-addon.file-structure.3": "It is located directly after the original GSC header, its location is then non static between GSC revisions.",
+    "formats.gsc-addon.file-structure.4": "Depending on the file version, the header can then have these fields:",
+    "formats.gsc-addon.version-0x10": "version `0x10`",
+    "formats.gsc-addon.version-0x10.1": [
+      "- detours offset (32 bits integer)",
+      "- detours count (32 bits integer)",
+      "- checksum offset (32 bits integer)"
+    ],
+    "formats.gsc-addon.information": "Information",
+    "formats.gsc-addon.detours-table": "Detours table",
+    "formats.gsc-addon.detours-table.1": "The detours table can be obtained at the index described by detours offset and contains detours count detours.",
+    "formats.gsc-addon.detours-table.2": "A detour is defined by this structure",
+    "formats.gsc-addon.detours-table.3": [
+      "- hashed function namespace (64 bits integer)",
+      "- hashed function name (64 bits integer)",
+      "- hashed function script (64 bits integer)",
+      "- detour stub location in the gsc file (32 bits integer)",
+      "- detour stub size (32 bits integer)"
+    ],
+    "formats.gsc-addon.detours-table.4": "> It can be used to implement function detours within a custom linker.",
+    "formats.gsc-addon.checksum-offset": "Checksum offset",
+    "formats.gsc-addon.checksum-offset.1": "Not to be confused with the checksum. The checksum offset is the address of the checksum data in the gsc script.",
+    "formats.gsc-addon.checksum-offset.2": "Depending on the game, it has a different meaning",
+    "formats.gsc-addon.checksum-offset.3": [
+      "- **MWIII and after**: Address of the string to set the checksum value, the string max size is at least 20 characters.",
+      "- **CW**: Address of the checksum emit opcode."
+    ],
+    "formats.gsc-addon.checksum-offset.4": "> If no checksum was provided during the compilation and the injector replace a particular script, its checksum should be replaced.",
+    "formats.gsc-debug.title": "ACTS GSC Debug File",
+    "formats.gsc-debug.acts-gsc-debug-file.1": "The acts GSC debug file format is a format to describe the GSC scripts compiled using the acts gsc compiler using the `-d` `--debug` option.",
+    "formats.gsc-debug.acts-gsc-debug-file.2": "These information can be used by a custom gsc linker to provide more features. (detours, dev blocks, better log messages, unhashed strings, etc.) The decompiler can also read these information.",
+    "formats.gsc-debug.file-structure": "File structure",
+    "formats.gsc-debug.file-structure.1": "The header is first composed of these field:",
+    "formats.gsc-debug.file-structure.2": [
+      "- file magic `0x0d0a42444124` (64 bits integer)",
+      "- file version (8 bits integer)",
+      "- padding (24 bits)",
+      "- flags (32 bits integer)",
+      "- acts version (64 bits integer)"
+    ],
+    "formats.gsc-debug.file-structure.3": "Depending on the file version, the header can then have these fields:",
+    "formats.gsc-debug.version-0x10": "version `0x10`",
+    "formats.gsc-debug.version-0x10.1": [
+      "- strings offset (32 bits integer)",
+      "- strings count (32 bits integer)"
+    ],
+    "formats.gsc-debug.version-0x11": "version `0x11`",
+    "formats.gsc-debug.version-0x11.1": [
+      "- detours offset (32 bits integer)",
+      "- detours count (32 bits integer)"
+    ],
+    "formats.gsc-debug.version-0x12": "version `0x12`",
+    "formats.gsc-debug.version-0x12.1": [
+      "- dev blocks offset (32 bits integer)",
+      "- dev blocks count (32 bits integer)",
+      "- lazy links offset (32 bits integer)",
+      "- lazy links count (32 bits integer)"
+    ],
+    "formats.gsc-debug.version-0x13": "version `0x13`",
+    "formats.gsc-debug.version-0x13.1": "- checksum offset (32 bits integer)",
+    "formats.gsc-debug.version-0x14": "version `0x14`",
+    "formats.gsc-debug.version-0x14.1": [
+      "- dev strings offset (32 bits integer)",
+      "- dev strings count (32 bits integer)"
+    ],
+    "formats.gsc-debug.version-0x15": "version `0x15`",
+    "formats.gsc-debug.version-0x15.1": [
+      "- source lines offset (32 bits integer)",
+      "- source lines count (32 bits integer)",
+      "- source files offset (32 bits integer)",
+      "- source files count (32 bits integer)"
+    ],
+    "formats.gsc-debug.version-0x16": "version `0x16`",
+    "formats.gsc-debug.version-0x16.1": "- checksum (32 bits integer)",
+    "formats.gsc-debug.flags": "Flags",
+    "formats.gsc-debug.flags.1": "The flags are defining the compilation information",
+    "formats.gsc-debug.flags.2": [
+      "| Value  | Name        | Description                |",
+      "| ------ | ----------- | -------------------------- |",
+      "| 0x0001 | Obfuscated  | obfuscated option was used |",
+      "| 0x0002 | Debug       | debug option was used      |",
+      "| 0x0004 | Client      | This is a client script    |"
+    ],
+    "formats.gsc-debug.flags.3": "The 7th bits to 9th (included) are used to describe the compilation platform. See [gsc_opcodes_load.hpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/gsc/gsc_opcodes_load.hpp) for a platform list.",
+    "formats.gsc-debug.information": "Information",
+    "formats.gsc-debug.strings-table": "Strings table",
+    "formats.gsc-debug.strings-table.1": "The strings table can be obtained at the index described by strings offset and contains strings count strings.",
+    "formats.gsc-debug.strings-table.2": "A string is a 32 bits integer representing the string location in the debug file.",
+    "formats.gsc-debug.strings-table.3": "> It can be used to unhash the different hashes of the script.",
+    "formats.gsc-debug.detours-table": "Detours table",
+    "formats.gsc-debug.detours-table.1": "The detours table can be obtained at the index described by detours offset and contains detours count detours.",
+    "formats.gsc-debug.detours-table.2": "A detour is defined by this structure",
+    "formats.gsc-debug.detours-table.3": [
+      "- hashed function namespace (64 bits integer)",
+      "- hashed function name (64 bits integer)",
+      "- hashed function script (64 bits integer)",
+      "- detour stub location in the gsc file (32 bits integer)",
+      "- detour stub size (32 bits integer)"
+    ],
+    "formats.gsc-debug.detours-table.4": "> It can be used to implement function detours within a custom linker.",
+    "formats.gsc-debug.dev-blocks-table": "Dev blocks table",
+    "formats.gsc-debug.dev-blocks-table.1": "The dev blocks table can be obtained at the index described by dev blocks offset and dev blocks count dev blocks.",
+    "formats.gsc-debug.dev-blocks-table.2": "A dev block is a 32 bits integer representing the opcode location in the gsc file.",
+    "formats.gsc-debug.dev-blocks-table.3": "> It can be used to replace the begin dev block opcodes with custom ones or to nop them.",
+    "formats.gsc-debug.lazy-links-table": "Lazy links table",
+    "formats.gsc-debug.lazy-links-table.1": "The lazy links table can be obtained at the index described by lazy links offset and lazy links count dev blocks.",
+    "formats.gsc-debug.lazy-links-table.2": "A lazy link is defined by this structure",
+    "formats.gsc-debug.lazy-links-table.3": [
+      "- lazy link function namespace (64 bits integer)",
+      "- lazy link function name (64 bits integer)",
+      "- lazy link function script (64 bits integer)",
+      "- number of addresses (32 bits integer)"
+    ],
+    "formats.gsc-debug.lazy-links-table.4": "then number of addresses times 32 bits integer representing the opcode location in the gsc file.",
+    "formats.gsc-debug.lazy-links-table.5": "> It can be used to replace the lazy links operation with prelinked links, reducing the overhead of constantly searching the same functions.",
+    "formats.gsc-debug.checksum-offset": "Checksum offset",
+    "formats.gsc-debug.checksum-offset.1": "Not to be confused with the checksum. The checksum offset is the address of the checksum data in the gsc script.",
+    "formats.gsc-debug.checksum-offset.2": "Depending on the game, it has a different meaning",
+    "formats.gsc-debug.checksum-offset.3": [
+      "- **MWIII and after**: Address of the string to set the checksum value, the string max size is at least 20 characters.",
+      "- **CW**: Address of the checksum emit opcode."
+    ],
+    "formats.gsc-debug.checksum-offset.4": "> If no checksum was provided during the compilation and the injector replace a particular script, its checksum should be replaced.",
+    "formats.gsc-debug.dev-strings-table": "Dev strings table",
+    "formats.gsc-debug.dev-strings-table.1": "The dev strings table isn't used anymore.",
+    "formats.gsc-debug.source-lines-table": "Source lines table",
+    "formats.gsc-debug.source-lines-table.1": "The source lines table can be obtained at the index described by source lines offset and contains source lines count lines.",
+    "formats.gsc-debug.source-lines-table.2": "A line is defined by this structure",
+    "formats.gsc-debug.source-lines-table.3": [
+      "- start offset in the gsc file (32 bits integer)",
+      "- end offset in the gsc file (32 bits integer)",
+      "- line number in the source file (64 bits integer)"
+    ],
+    "formats.gsc-debug.source-lines-table.4": "> It can be used to know the location in the source script of an opcode.",
+    "formats.gsc-debug.source-files-table": "Source files table",
+    "formats.gsc-debug.source-files-table.1": "The source files table can be obtained at the index described by source files offset and contains source files count files.",
+    "formats.gsc-debug.source-files-table.2": "A file is defined by this structure",
+    "formats.gsc-debug.source-files-table.3": [
+      "- file name offset in the debug file (32 bits integer)",
+      "- line start (64 bits integer)",
+      "- line end (64 bits integer)"
+    ],
+    "formats.gsc-debug.source-files-table.4": "> It can be used to know the name of a file for a particular line.",
+    "formats.gsc-debug.checksum": "Checksum",
+    "formats.gsc-debug.checksum.1": "Not to be confused with the checksum offset. The checksum is the checksum of the gsc script.",
+    "formats.gsc-debug.checksum.2": "> It can be used to validate that a debug file is corresponding to a gsc script.",
+    "formats.index.title": "File Formats",
+    "formats.index.file-formats.1": "Description of the file formats used or created by acts.",
+    "formats.wni.title": "WNI Hash Storage",
+    "formats.wni.wni-hash-storage.1": "The wni file format is a common format to share hashes, its file structure is in unaligned little endian:",
+    "formats.wni.wni-hash-storage.2": "It is composed of:",
+    "formats.wni.wni-hash-storage.3": [
+      "- file magic `0x20494E57` (32 bits integer)",
+      "- file version `1` (16 bits integer)",
+      "- number of entries (32 bits integer)",
+      "- compressed size of the data (32 bits integer)",
+      "- decompressed size of the data (32 bits integer)",
+      "- [LZ4](https://github.com/lz4/lz4) compressed data (compressed size of the data bytes)"
+    ],
+    "formats.wni.wni-hash-storage.4": "The decompressed data is number of entries times this data structure:",
+    "formats.wni.wni-hash-storage.5": [
+      "- hashed value (64 bits unsigned integer)",
+      "- unhashed value (0 bit terminated string)"
+    ],
+    "formats.wni.wni-hash-storage.6": "Depending on the origin of the hash, a 63 or 60 bits mask might have been applied. For an optimal usage, it is suggested to apply a 60 bits mask to each hash while loading or querying a dataset. i.e. `(hash & 0xFFFFFFFFFFFFFFF)`.",
+    "gsc.compiler.title": "Compiler",
+    "gsc.compiler.compiler.1": [
+      "The GSC compiler (`gscc`) compiles `.gsc` (server) and `.csc` (client) source files into compiled",
+      "scripts for a game VM. The accepted language is described in the [syntax page]({% link gsc/syntax.md %})."
+    ],
+    "gsc.compiler.usage": "Usage",
+    "gsc.compiler.usage.1": [
+      "The game is required (`-g`), run `acts gscc -h` to get the list of the games and platforms supported",
+      "by your build."
+    ],
+    "gsc.compiler.inputs-and-outputs": "Inputs and outputs",
+    "gsc.compiler.inputs-and-outputs.1": [
+      "- An input can be a file or a directory, a directory is read recursively. Without input, the current",
+      "  directory is used.",
+      "- `.gsc` files are compiled in the server script and `.csc` files in the client script (only with",
+      "  `-c`). `.gcsc` files are used for both.",
+      "- All the input files are merged in **one** script. Use `-f` to compile each file in its own script,",
+      "  the output tree then follows the input one.",
+      "- The output is `<output>.gscc` (server) and `<output>.cscc` (client), the default output is",
+      "  `compiled`.",
+      "- If debug data is produced, it is written next to the output as `<output>.gsc.gdb` or",
+      "  `<output>.csc.gdb`."
+    ],
+    "gsc.compiler.options": "Options",
+    "gsc.compiler.options.1": [
+      "| Option | Description |",
+      "|--------|-------------|",
+      "| `-h`, `--help` | Print the help |",
+      "| `-g`, `--game [g]` | Game (VM) to compile for, required |",
+      "| `-p`, `--platform [p]` | Platform (`pc`, `ps`, `xbox`, `pc_alpha`, ...), the available values depend on the game |",
+      "| `-o`, `--output [f]` | Output file, without the extension (default `compiled`) |",
+      "| `-c`, `--csc` | Also build the client script from the `.csc` files |",
+      "| `-f`, `--file` | Compile each file in an independent script |",
+      "| `-D[name]` | Define a preprocessor variable, see [Preprocessor](#preprocessor) |",
+      "| `-d`, `--dbg` | Add dev options |",
+      "| `-O`, `--obfuscate` | Obfuscate some parts of the code |",
+      "| `--ast` | Use the AST compiler |",
+      "| `--mod-tool` | Use the mod tool opcodes (if available) |",
+      "| `--detour [t]` | Detour compilation type: `none` (default), `acts` or `gsic` |",
+      "| `--crc [c]`, `--crc-client [c]` | Checksum of the server/client script, in hexadecimal |",
+      "| `--gen-crc` | Don't use the default checksum of the VM |",
+      "| `--name [n]`, `--name-client [n]` | Name of the server/client script |",
+      "| `--namespace [n]`, `--namespace-client [n]` | File namespace of the server/client script |",
+      "| `--dev-block-as-comment` | Consider `/# #/` as comment markers |",
+      "| `--define-as-constxpr` | Consider `#define` as constexpr |",
+      "| `--no-devcall-inline` | Don't inline the dev calls inside `/# #/` blocks |"
+    ],
+    "gsc.compiler.options.2": "These options are only shown in the help with the debug logger (`acts -l d gscc -h`):",
+    "gsc.compiler.options.3": [
+      "| Option | Description |",
+      "|--------|-------------|",
+      "| `--preproc [f]` | Write the result of the preprocessor into `f` |",
+      "| `--no-optimizer` | Disable the optimizer (AST compiler) |",
+      "| `--no-string-header` | Disable the string header |"
+    ],
+    "gsc.compiler.preprocessor": "Preprocessor",
+    "gsc.compiler.preprocessor.1": "The preprocessor runs before the parser. These variables are defined by the compiler:",
+    "gsc.compiler.preprocessor.2": [
+      "| Variable | Defined when |",
+      "|----------|--------------|",
+      "| `_GSC` / `_CSC` | Compiling a server / client script |",
+      "| `_<GAME>` | Always, `<GAME>` is the code name of the VM in upper case |",
+      "| `_<PLATFORM>` | Always, the platform name in upper case |",
+      "| `_SUPPORTS_GCSC` | Always |",
+      "| `_SUPPORTS_DETOURS` | A detour type other than `none` is used |",
+      "| `_SUPPORTS_LAZYLINK` | The VM has the lazy link opcode |"
+    ],
+    "gsc.compiler.preprocessor.3": "Use `-D` to define your own variables and `#ifdef` to check them:",
+    "gsc.compiler.preprocessor.4": [
+      "`#insert` paths are searched relative to the working directory and to the directory of the compiled",
+      "file. To see what the preprocessor produced, use `--preproc` with the debug logger enabled."
+    ],
+    "gsc.compiler.compilers": "Compilers",
+    "gsc.compiler.compilers.1": [
+      "Two compilers are available: the default one and the AST compiler (`--ast`), which builds an",
+      "abstract syntax tree before generating the code and has an optimizer. If a script fails to compile",
+      "with one, try the other."
+    ],
+    "gsc.compiler.errors": "Errors",
+    "gsc.compiler.errors.1": [
+      "- `No game set`: add `-g [game]`.",
+      "- `No file produced` (with `-f`): the inputs don't contain any `.gsc`, `.csc` or `.gcsc` file.",
+      "- `N error(s) detected, abort`: the syntax errors are printed with their line and column before",
+      "  this message, fix them first."
+    ],
+    "gsc.compiler.sources": "Sources",
+    "gsc.compiler.sources.1": [
+      "The compilers are in",
+      "[gsc_compiler.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/gsc/gsc_compiler.cpp)",
+      "(default) and",
+      "[gsc_compiler2.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/gsc/gsc_compiler2.cpp)",
+      "(AST)."
+    ],
+    "gsc.decompiler.title": "Decompiler",
+    "gsc.decompiler.decompiler.1": [
+      "The GSC decompiler (`gscd`) decompiles the compiled GSC scripts of a dump into GSC code, or",
+      "disassembles them into ASM. It supports the different game VMs, see [VM features]({% link gsc/vm-features.md %})."
+    ],
+    "gsc.decompiler.usage": "Usage",
+    "gsc.decompiler.usage.1": [
+      "The input is a compiled script or a directory (read recursively). At least `-g` or `-a` is needed to",
+      "produce something."
+    ],
+    "gsc.decompiler.options": "Options",
+    "gsc.decompiler.options.1": "To get the full list of options you can use:",
+    "gsc.decompiler.options.2": [
+      "| Option | Description |",
+      "|--------|-------------|",
+      "| `-g`, `--gsc` | Produce GSC (decompile the scripts) |",
+      "| `-a`, `--asm` | Produce ASM (disassemble the scripts) |",
+      "| `-t`, `--type [t]` | Platform of the scripts: `pc` (default), `ps`, `xbox` or `pc_alpha` |",
+      "| `-o`, `--output [d]` | Output directory for the ASM/GSC (default: next to the input, in `.gscasm`) |",
+      "| `-v`, `--vm` | Only decompile a particular VM |",
+      "| `-H`, `--header` | Write the file header |",
+      "| `-f`, `--format [f]` | Code formatter: `treyarch` (default), `serious`, `xen`, `iw`, `acts_old` or `custom` |",
+      "| `-l`, `--rloc` | Write the relative location of the function code |",
+      "| `-L`, `--floc` | Write the file location of the function code |",
+      "| `-C`, `--copyright [t]` | Comment text put in front of every file |",
+      "| `-m`, `--hashmap [f]` | Write the hash map into `f` |",
+      "| `--dumpstrings [f]` | Dump the strings into `f` |",
+      "| `--vtable-dump [f]` | Dump the vtable information into `f` |",
+      "| `--path-output` | Use the script path for the output name |",
+      "| `-s`, `--skip-data` | Dump the skip data (gscbin VMs only), requires `--path-output` |",
+      "| `-d`, `--gdb` | Dump the GDB (debug) data |",
+      "| `--gdb-small` | Dump only the important GDB data |",
+      "| `--gdb-dump [zip]` | Write a zip containing the GDB data |",
+      "| `-O`, `--output-dbg [d]` | Output directory for the debug data (default: same as `--output`) |",
+      "| `--input-dbg [d]` | Input directory of the debug data (default: none) |"
+    ],
+    "gsc.decompiler.debug-options": "Debug options",
+    "gsc.decompiler.debug-options.1": "The dev options are only shown with the debug logger:",
+    "gsc.decompiler.debug-options.2": "Some useful ones:",
+    "gsc.decompiler.debug-options.3": [
+      "| Option | Description |",
+      "|--------|-------------|",
+      "| `-V`, `--vars` | Show all the function variables |",
+      "| `-I`, `--imports` | Write the imports |",
+      "| `-S`, `--strings` | Write the strings |",
+      "| `-F`, `--nofuncheader` | No function header |",
+      "| `-U`, `--noincludes` | No includes |",
+      "| `--hideop` | Hide the opcode values in the disassembly |",
+      "| `--displaystack` | Display the stack in the disassembly |",
+      "| `--jumpdelta`, `--markjump` | Show the jump delta / jump type |",
+      "| `--rawhash` | Add the raw hashes to the export dump |",
+      "| `--ignore-devblocks` | Ignore the dev blocks data |",
+      "| `--no-str-decrypt` | Don't decrypt the strings |",
+      "| `--vm-split` | Split the output by VM |",
+      "| `-i`, `--ignore [t]` | Ignore decompilation steps, to see the code before a pattern is applied (`a` all, `d` devblocks, `s` switch, `e` foreach, `w` while, `i` if, `f` for, `r` return, `R` bool return, `c` class members, `D` inline devblocks, `S` special patterns) |"
+    ],
+    "gsc.decompiler.decompile-scripts": "Decompile scripts",
+    "gsc.decompiler.decompile-scripts.1": "Assuming you have a dump in the directory `gsc_dump`, you might want to decompile all of them into `gsc_dump_decomp`. The base command to do that is:",
+    "gsc.decompiler.decompile-scripts.2": "If the dump is from a PlayStation game, only `-t ps` should be added",
+    "gsc.decompiler.using-non-public-vms": "Using non-public VMs",
+    "gsc.decompiler.using-non-public-vms.1": "If the decompiler for the VM you are using isn't public or fully public, you might have `InvalidOpCode` lines in the decompilation, for example",
+    "gsc.decompiler.using-non-public-vms.2": "It means that the code cannot be properly decompiled.",
+    "gsc.decompiler.using-encrypted-scripts": "Using encrypted scripts",
+    "gsc.decompiler.using-encrypted-scripts.1": "All the VMs after BO4 are encrypted (except the scripts from the MWIII vm before June), for BO4 the decryption function is available inside acts, but for the other VMs, you need first to decrypt the scripts.",
+    "gsc.decompiler.using-encrypted-scripts.2": "If the script isn't decrypted first, the strings won't be available, giving results like:",
+    "gsc.decompiler.using-encrypted-scripts.3": "To decrypt the scripts, you need first to get a dump of the game.",
+    "gsc.decompiler.decrypting-while-decompiling": "Decrypting while decompiling",
+    "gsc.decompiler.decrypting-while-decompiling.1": "The global option `--decrypt-mod [exe]` can be used to decrypt the strings while decompiling.",
+    "gsc.decompiler.decrypting-while-decompiling.2": "The command to use the exe to decrypt is",
+    "gsc.decompiler.decrypting-while-decompiling.3": "By decompiling again, you will have all the strings decrypted:",
+    "gsc.decompiler.decrypting-before-decompiling": "Decrypting before decompiling",
+    "gsc.decompiler.decrypting-before-decompiling.1": "The tool `scripts_decrypt` can be used to decrypt a dump before using the decompiler.",
+    "gsc.decompiler.decrypting-before-decompiling.2": "For example to decrypt the directory `gsc_dump` into `gsc_dump_dec` for Black Ops Cold War(cw) using the dumped exe `BlackOpsColdWar.exe`, you can use this command",
+    "gsc.decompiler.decrypting-before-decompiling.3": "By decompiling again, you will have all the strings decrypted.",
+    "gsc.index.title": "GSC",
+    "gsc.index.gsc.1": "The GSC (Game Script Code) language is used by the Call of Duty engines to control gameplay logic, missions, AI, and various in-game events.",
+    "gsc.syntax.title": "Syntax",
+    "gsc.syntax.syntax.1": "The Atian Tools GSC syntax is a mix to accept most of the existing codes.",
+    "gsc.syntax.syntax.2": "The grammar is defined within the ANTLR4 G4 file [gsc.g4](https://github.com/ate47/atian-cod-tools/blob/main/grammar/gsc.g4).",
+    "gsc.syntax.base-code": "Base code",
+    "gsc.syntax.base-code.1": "Base code for most scripts.",
+    "gsc.syntax.advanced": "Advanced",
+    "gsc.syntax.advanced.1": "Here is the advanced section, these parts are usually used by advanced programmers.",
+    "gsc.vm-features.title": "VM Features",
+    "gsc.vm-features.vm-features.1": "This page is about the different changes between the GSC VMs. This is not a full list.",
+    "gsc.vm-features.vm-features.2": "Except if mentioned, the opcodes are replaced from one version to another.",
+    "gsc.vm-features.black-ops-3": "Black Ops 3",
+    "gsc.vm-features.0x1a-to-0x1b": "0x1A to 0x1B",
+    "gsc.vm-features.0x1a-to-0x1b.1": "- Usage of 8 bits opcodes instead of 16 bits opcodes",
+    "gsc.vm-features.0x1b-to-0x1c": "0x1B to 0x1C",
+    "gsc.vm-features.0x1b-to-0x1c.1": "- Usage of 16 bits opcodes with a flag used to describe the mod tool `0x4000` opcodes. 8192 limits",
+    "gsc.vm-features.black-ops-4": "Black Ops 4",
+    "gsc.vm-features.0x1c-to-0x31": "0x1C to 0x31",
+    "gsc.vm-features.0x1c-to-0x31.1": [
+      "- Hash the strings in switches.",
+      "- opcodes limit is now 4096, the mod tool flag is `0x1000`",
+      "- Usage of linked global variables. (OP_GetGlobal instead of OP_GetLevel)",
+      "- Usage of event_handler instead of callbacks called by the engine.",
+      "- waittill is returning a structure instead of using variables.",
+      "- waittilltimeout and waittillmatchtimeout operators.",
+      "- waittillmatch is using a struct instead of a name.",
+      "- array/struct inline init (`[...]` and `{...}`)"
+    ],
+    "gsc.vm-features.0x31-to-0x34": "0x31 to 0x34",
+    "gsc.vm-features.0x31-to-0x34.1": [
+      "- Splitting into two different hashes, XHash(64 bits) and XHashScr(32 bits). The bo3 hashing isn't used any more.",
+      "- Usage of XHash to store the script names.",
+      "- requires implements array in scripts. (unknown usage)",
+      "- childthread calls.",
+      "- animations are now handled by the engine instead of custom operators."
+    ],
+    "gsc.vm-features.0x34-to-0x35": "0x34 to 0x35",
+    "gsc.vm-features.0x34-to-0x35.1": "- Strings encryption",
+    "gsc.vm-features.0x35-to-0x36": "0x35 to 0x36",
+    "gsc.vm-features.0x35-to-0x36.1": "- tbd",
+    "gsc.vm-features.black-ops-cold-war": "Black Ops Cold War",
+    "gsc.vm-features.0x36-to-0x37": "0x36 to 0x37",
+    "gsc.vm-features.0x36-to-0x37.1": [
+      "- parameter reference (`*` in param names)",
+      "- endoncallbackparam operator",
+      "- &var operator",
+      "- new iterator style",
+      "- new merge of some operators (example: OP_Inc + OP_EvalLocalVarRef = OP_IncLocalVar)"
+    ],
+    "gsc.vm-features.0x37-to-0x38": "0x37 to 0x38",
+    "gsc.vm-features.0x37-to-0x38.1": [
+      "- Checksum emit functions",
+      "- Reorder header"
+    ],
+    "gsc.vm-features.modern-warfare-iii": "Modern Warfare III",
+    "gsc.vm-features.mw22-to-0x8a": "mw22 to 0x8a",
+    "gsc.vm-features.mw22-to-0x8a.1": [
+      "- autoexec functions",
+      "- code for varargs, not used",
+      "- usage of gscobj format instead of gscbin",
+      "- remove string encryption (probably an error, the code was there to decrypt them)",
+      "- All the variables are now created at the start of the function"
+    ],
+    "gsc.vm-features.0x8a-to-0x8b": "0x8a to 0x8b",
+    "gsc.vm-features.0x8a-to-0x8b.1": [
+      "- Add strings inside inlined dev block into devblock strings",
+      "- Checksum emit functions",
+      "- Strings encryption",
+      "- OP_RegisterVariable replaced with OP_RegisterMultipleVariables"
+    ],
+    "gsc.vm-features.black-ops-6": "Black Ops 6",
+    "gsc.vm-features.0x8b-to-0x06": "0x8b to 0x06",
+    "gsc.vm-features.0x8b-to-0x06.1": [
+      "- remove inline file calls (example: `scripts\\engine\\system::register`)",
+      "- flat_args operator",
+      "- Replace XHashScr algorithm, now using secure hashes",
+      "- Hash IStrings",
+      "- Usage of event_handler instead of callbacks called by the engine.",
+      "- varargs parameter"
+    ],
+    "gsc.vm-features.0x06-to-0x07": "0x06 to 0x07",
+    "gsc.vm-features.0x06-to-0x07.1": "- tbd",
+    "gsc.vm-features.0x07-to-0x0b": "0x07 to 0x0b",
+    "gsc.vm-features.0x07-to-0x0b.1": "- Campaign version, use T10Sp XHashScr algorithm",
+    "gsc.vm-features.0x0b-to-0x0c": "0x0b to 0x0c",
+    "gsc.vm-features.0x0b-to-0x0c.1": [
+      "- Multiplayer version, use T10 XHashScr algorithm",
+      "- Keep opcodes from 0x0b"
+    ],
+    "gsc.vm-features.0x0c-to-0x0d": "0x0c to 0x0d",
+    "gsc.vm-features.0x0c-to-0x0d.1": [
+      "- Campaign version, use T10Sp XHashScr algorithm",
+      "- Keep opcodes from 0x0b"
+    ],
+    "gsc.vm-features.0x0d-to-0x0e": "0x0d to 0x0e",
+    "gsc.vm-features.0x0d-to-0x0e.1": "- Multiplayer version, use T10 XHashScr algorithm",
+    "gsc.vm-features.0x0e-to-0x10": "0x0e to 0x10",
+    "gsc.vm-features.0x0e-to-0x10.1": [
+      "- missing 0x0f",
+      "- new foreach format using getarraykeys instead of iterators."
+    ],
+    "gsc.vm-features.0x10-to-0x11": "0x10 to 0x11",
+    "gsc.vm-features.0x10-to-0x11.1": "- better constant values optimiser",
+    "gsc.vm-features.0x11-to-0x12": "0x11 to 0x12",
+    "gsc.vm-features.0x11-to-0x12.1": [
+      "- `utility::array_contains_key` converted to operator `T10_ArrayContainsKey`",
+      "- add operators to eval multiple local variable: `EvalLocalVariableCachedTriple` / `EvalLocalVariableCachedDouble`, double was in t9"
+    ],
+    "gsc.vm-features.0x12-to-0x14": "0x12 to 0x14",
+    "gsc.vm-features.v1": "V1",
+    "gsc.vm-features.v1.1": [
+      "- missing 0x13",
+      "- tbd"
+    ],
+    "gsc.vm-features.v2": "V2",
+    "gsc.vm-features.v2.1": "- new opcodes",
+    "gsc.vm-features.black-ops-7": "Black Ops 7",
+    "gsc.vm-features.0x14": "0x14",
+    "gsc.vm-features.v2-beta": "V2 (beta)",
+    "gsc.vm-features.v2-beta.1": "- Same structure and opcodes as Black Ops 6 0x14 revision",
+    "gsc.vm-features.v3": "V3",
+    "gsc.vm-features.v3.1": [
+      "- add `SAT_GetOmnVarHash` opcode and omnvar hash type",
+      "- new opcodes"
+    ],
+    "gsc.vm-features.0x14-to-0x16": "0x14 to 0x16",
+    "gsc.vm-features.0x14-to-0x16.1": "- use hash for notify",
+    "gsc.vm-features.0x16-to-0x18": "0x16 to 0x18",
+    "gsc.vm-features.0x16-to-0x18.1": [
+      "- optimize `return undefined;` to `return;`",
+      "- waittill returns something"
+    ],
+    "gsc.vm-features.0x18-to-0x19": "0x18 to 0x19",
+    "gsc.vm-features.0x18-to-0x19.1": [
+      "- endon operator doesn't use static amount of parameters (=can be used with flat_args)",
+      "- same opcodes as vm 0x18"
+    ],
+    "gsc.vm-features.0x19-to-0x1a": "0x19 to 0x1a",
+    "gsc.vm-features.0x19-to-0x1a.1": "- tbd",
+    "gsc.vm-features.modern-warfare-iv": "Modern Warfare IV",
+    "gsc.vm-features.0x1a": "0x1a",
+    "gsc.vm-features.0x1a.1": "- new opcodes",
+    "gsc.vm-features.0x1a-to-0x1b-1": "0x1a to 0x1b",
+    "gsc.vm-features.0x1a-to-0x1b-1.1": "- Remove pointer BuiltinFunctionCallPointer and BuiltinMethodCallPointer operators",
+    "gsc.vm-features.0x1b-to-0x1c-1": "0x1b to 0x1c",
+    "gsc.vm-features.0x1b-to-0x1c-1.1": "- Replace integer encoding, no GetByte/GetNegByte operator, add NegUnsignedLongInteger",
+    "index.title": "Home",
+    "index.atian-tools": "Atian Tools",
+    "index.atian-tools.1": [
+      "Toolkit to handle different tasks, mainly linked with Call of Duty.",
+      "{: .fs-6 .fw-300 }"
+    ],
+    "index.atian-tools.2": [
+      "[Download latest release](https://github.com/ate47/atian-cod-tools/releases/latest){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }",
+      "[Dev build](https://github.com/ate47/atian-cod-tools/releases/tag/latest_build){: .btn .fs-5 .mb-4 .mb-md-0 }"
+    ],
+    "index.downloads": "Downloads",
+    "index.downloads.1": [
+      "| Channel | Link | Notes |",
+      "|---------|------|-------|",
+      "| Release | [Latest release](https://github.com/ate47/atian-cod-tools/releases/latest) | Recommended |",
+      "| Dev | [Latest dev build](https://github.com/ate47/atian-cod-tools/releases/tag/latest_build) | Might be unstable |"
+    ],
+    "index.documentation": "Documentation",
+    "index.documentation.1": [
+      "| Section | Content |",
+      "|---------|---------|",
+      "| [Tools]({% link tools/index.md %}) | Hashes, executable and XAsset dumpers, the hash UI |",
+      "| [UI]({% link ui/index.md %}) | Screenshots and description of each tool of the UI |",
+      "| [GSC]({% link gsc/index.md %}) | Syntax, compiler, decompiler and VM differences |",
+      "| [Fast Files]({% link fastfiles/index.md %}) | Dump and link fast files |",
+      "| [File Formats]({% link formats/index.md %}) | ACEF, CDB, WNI, GSC addon and debug files |",
+      "| [MCP Server]({% link mcp/index.md %}) | Let an AI client use the ACTS tools (hashes, GSC VM, decompiler, dumps) |",
+      "| [Data]({% link data/index.md %}) | Lists generated from the data files: runtime errors of Black Ops 4, Cold War and Black Ops 6 |",
+      "| [Developer]({% link dev/index.md %}) | [Build from source]({% link dev/compile.md %}), dictionary, hash algorithms, runtime errors |"
+    ],
+    "index.credits": "Credits",
+    "index.credits.1": [
+      "- [Serious's t8-compiler](https://github.com/shiversoftdev/t7-compiler) for some opcodes for Black Ops 4, it sped up the process of understanding the internal game functions. Also for the childthread operator syntax.",
+      "- [JariKCoding's CoDLuaDecompiler](https://github.com/JariKCoding/CoDLuaDecompiler) to understand the Lua HK scripting format.",
+      "- [Jake-NotTheMuss's hksc](https://github.com/Jake-NotTheMuss/hksc), modified to support BO4 Lua compilation for the fast file linker."
+    ],
+    "mcp.common.title": "Common tools",
+    "mcp.common.common-tools.1": [
+      "Tools of the `common` category, available on `http://127.0.0.1:22808/mcp/common` and",
+      "`http://127.0.0.1:22808/mcp`. See [MCP Server]({% link mcp/index.md %}) to start the server."
+    ],
+    "mcp.common.hashes": "Hashes",
+    "mcp.common.hash_lookup": "hash_lookup",
+    "mcp.common.hash_lookup.1": "Lookup hashes in the hash database (see the [hash tool]({% link tools/hash.md %})).",
+    "mcp.common.hash_lookup.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `hash` (required) | string or string[] | Hash or array of hashes (`hash_xxx` pattern) |"
+    ],
+    "mcp.common.hash_lookup.3": [
+      "Returns, for each hash, the string, `unknown hash` or `bad format`. The answer is an array if the",
+      "input is an array."
+    ],
+    "mcp.common.executable-dumps": "Executable dumps",
+    "mcp.common.executable-dumps.1": [
+      "These tools run the executable to dump it, the result can then be used by ACTS (see the",
+      "[executable dumper]({% link tools/exe-dumper.md %})). The default output is",
+      "`deps/<exe name>_dump.exe` in the ACTS directory."
+    ],
+    "mcp.common.list_game_dumps": "list_game_dumps",
+    "mcp.common.list_game_dumps.1": "List the games supported by `dump_game`. No argument.",
+    "mcp.common.list_game_dumps.2": [
+      "Returns an array of `{ id, exe, dlls, rebuildIAT }`: the game id, the exe (relative to the game",
+      "directory), the dlls copied next to the dump and if the import table needs to be rebuilt."
+    ],
+    "mcp.common.dump_game": "dump_game",
+    "mcp.common.dump_game.1": [
+      "Dump the exe of a game so it can be used by ACTS. The exe is started to be dumped and the required",
+      "dlls are copied next to the dump."
+    ],
+    "mcp.common.dump_game.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `id` (required) | string | Game id, see `list_game_dumps` |",
+      "| `path` (required) | string | Game directory |",
+      "| `output` | string | Output file |"
+    ],
+    "mcp.common.dump_game.3": "Returns `{ installedDlls[], output }`.",
+    "mcp.common.dump_exe": "dump_exe",
+    "mcp.common.dump_exe.1": [
+      "Dump an exe protected by an anti-cheat/packer: the exe is started under a debugger and its unpacked",
+      "image is written into `output`. To dump a game, prefer `dump_game`."
+    ],
+    "mcp.common.dump_exe.2": [
+      "{: .warning }",
+      "This tool runs the exe."
+    ],
+    "mcp.common.dump_exe.3": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `exe` (required) | string | Path of the exe to dump |",
+      "| `output` | string | Output file |",
+      "| `rebuildIAT` | boolean | Rebuild the import table, required for the games where the anti-cheat mixes it |"
+    ],
+    "mcp.common.dump_exe.4": "Returns `{ output }`.",
+    "mcp.common.dump_process": "dump_process",
+    "mcp.common.dump_process.1": "Dump the main module of a running process by its pid.",
+    "mcp.common.dump_process.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `pid` (required) | integer | Process id |",
+      "| `output` | string | Output file |",
+      "| `rebuildIAT` | boolean | Rebuild the import table |"
+    ],
+    "mcp.common.dump_process.3": "Returns `{ output }`.",
+    "mcp.common.development": "Development",
+    "mcp.common.development.1": [
+      "`blank_tool` (no argument) and `blank_tool_args` (`value`: string, required) are placeholders used to",
+      "test the server, they do nothing. They aren't available in the CI builds."
+    ],
+    "mcp.gsc.title": "GSC tools",
+    "mcp.gsc.gsc-tools.1": [
+      "Tools of the `gsc` category, available on `http://127.0.0.1:22808/mcp/gsc` and",
+      "`http://127.0.0.1:22808/mcp`. See [MCP Server]({% link mcp/index.md %}) to start the server and the",
+      "[GSC section]({% link gsc/index.md %}) for the language."
+    ],
+    "mcp.gsc.gsc-tools.2": "Common arguments:",
+    "mcp.gsc.gsc-tools.3": [
+      "- `vm`: the `internalName` of a VM, from `list_gsc_vm`.",
+      "- `platform`: a platform id, from `list_gsc_platforms`. A VM only defines some of them.",
+      "- `path`: a compiled GSC/CSC file, or a directory searched recursively. The VM is read from the magic",
+      "  of each file."
+    ],
+    "mcp.gsc.gsc-tools.4": [
+      "{: .note }",
+      "The opcodes edited by `set_gsc_vm_opcodes` and `remove_gsc_vm_opcodes` are kept in memory by the",
+      "running server, they are used by the other tools (decompiler, comparison, ...) until the server is",
+      "stopped. Use `dump_gsc_vm_opcodes` to save them."
+    ],
+    "mcp.gsc.vm-information": "VM information",
+    "mcp.gsc.list_gsc_vm": "list_gsc_vm",
+    "mcp.gsc.list_gsc_vm.1": [
+      "List the GSC VM and their platforms. No argument. Returns an array of",
+      "`{ internalName, name, platforms[] }`."
+    ],
+    "mcp.gsc.list_gsc_platforms": "list_gsc_platforms",
+    "mcp.gsc.list_gsc_platforms.1": [
+      "List the platform ids usable in the `platform` arguments. No argument. Returns an array of",
+      "`{ id, name }`."
+    ],
+    "mcp.gsc.get_gsc_vm_info": "get_gsc_vm_info",
+    "mcp.gsc.get_gsc_vm_info.1": [
+      "Get all the information about a VM: names, magic, flags, platforms, hash opcodes, global variables,",
+      "operator functions and datatypes. Use `get_gsc_vm_opcodes` for the opcode values."
+    ],
+    "mcp.gsc.get_gsc_vm_info.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `vm` (required) | string | VM internalName |"
+    ],
+    "mcp.gsc.opcodes": "Opcodes",
+    "mcp.gsc.list_gsc_opcode_names": "list_gsc_opcode_names",
+    "mcp.gsc.list_gsc_opcode_names.1": "List the opcode names usable in the other opcode tools.",
+    "mcp.gsc.list_gsc_opcode_names.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `filter` | string | Case insensitive substring |"
+    ],
+    "mcp.gsc.get_gsc_vm_opcodes": "get_gsc_vm_opcodes",
+    "mcp.gsc.get_gsc_vm_opcodes.1": "Get the opcodes defined by a VM for a platform. Returns an array of `{ opcode, values[] }`.",
+    "mcp.gsc.get_gsc_vm_opcodes.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `vm` (required) | string | VM internalName |",
+      "| `platform` (required) | string | Platform id |"
+    ],
+    "mcp.gsc.dump_gsc_vm_opcodes": "dump_gsc_vm_opcodes",
+    "mcp.gsc.dump_gsc_vm_opcodes.1": [
+      "Dump the opcodes of a VM for a platform in the actsop csv format",
+      "(`VM,PLATFORM,OPCODE,VALUES`, values in hex, the values not used are in the `Undefined` line). The",
+      "csv is returned, or written into `output` if it is set."
+    ],
+    "mcp.gsc.dump_gsc_vm_opcodes.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `vm` (required) | string | VM internalName |",
+      "| `platform` (required) | string | Platform id |",
+      "| `output` | string | File to write the dump into |",
+      "| `dumpType` | `csv` or `cpp` | `csv` (default), or `cpp` for one `vminfo->RegisterOpCode(PLATFORM_X, OPCODE_Y, 0x.., ...);` line per opcode (the format of the opcode registries, without the `Undefined` pool) |",
+      "| `compact` | boolean | csv only: only list the unused values below the highest used one |"
+    ],
+    "mcp.gsc.dump_gsc_vm_opcodes.3": [
+      "{: .note }",
+      "Some clients can show this tool without arguments in their tool list, the arguments above are",
+      "still accepted."
+    ],
+    "mcp.gsc.set_gsc_vm_opcodes": "set_gsc_vm_opcodes",
+    "mcp.gsc.set_gsc_vm_opcodes.1": "Add or replace opcode values in a VM for a platform. A value already used is replaced.",
+    "mcp.gsc.set_gsc_vm_opcodes.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `vm` (required) | string | VM internalName |",
+      "| `platform` (required) | string | Platform id |",
+      "| `opcodes` (required) | array | Entries `{ opcode, values[] }`, `opcode` is a name from `list_gsc_opcode_names` and `values` integers (0-65535) |"
+    ],
+    "mcp.gsc.remove_gsc_vm_opcodes": "remove_gsc_vm_opcodes",
+    "mcp.gsc.remove_gsc_vm_opcodes.1": "Remove opcode values from a VM for a platform.",
+    "mcp.gsc.remove_gsc_vm_opcodes.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `vm` (required) | string | VM internalName |",
+      "| `platform` (required) | string | Platform id |",
+      "| `values` (required) | integer[] | Opcode values to remove (0-65535) |"
+    ],
+    "mcp.gsc.translate_gsc_opcodes": "translate_gsc_opcodes",
+    "mcp.gsc.translate_gsc_opcodes.1": [
+      "Translate the opcodes of a VM to another by comparing the compiled scripts",
+      "(`.gscc`/`.cscc`/`.gscbin`/`.cscbin`) of two directories: the same scripts compiled for the old and",
+      "the new VM, with similar code segments. The VM are read from the magic of the files."
+    ],
+    "mcp.gsc.translate_gsc_opcodes.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `old` (required) | string | Directory of the compiled scripts of the old VM |",
+      "| `new` (required) | string | Directory of the compiled scripts of the new VM |",
+      "| `platform` | string | Platform of the old VM opcodes (`pc` by default) |",
+      "| `export` | boolean | Also compare the functions of the scripts with a different code segment (experimental) |",
+      "| `apply` | string | Platform of the new VM to register the mappings without conflicts into (like `set_gsc_vm_opcodes`) |"
+    ],
+    "mcp.gsc.translate_gsc_opcodes.3": "Returns `{ oldVm, newVm, oldScripts, newScripts, mappings, conflicts, unmapped, applied? }`:",
+    "mcp.gsc.translate_gsc_opcodes.4": [
+      "- `mappings`: entries `{ opcode, values[] }`, the old opcode name and its new values.",
+      "- `conflicts`: opcodes with several values in a byte VM, or sharing a value with another opcode.",
+      "- `unmapped`: opcodes of the old VM without any new value."
+    ],
+    "mcp.gsc.translate_gsc_opcodes.5": [
+      "This is the first step to port the opcodes to a new VM revision, the remaining ones can be found",
+      "with `compare_gsc_function`."
+    ],
+    "mcp.gsc.scripts": "Scripts",
+    "mcp.gsc.get_gsc_script_data": "get_gsc_script_data",
+    "mcp.gsc.get_gsc_script_data.1": "Read the header data of the compiled GSC/CSC files of a path.",
+    "mcp.gsc.get_gsc_script_data.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `path` (required) | string | Compiled file or directory |"
+    ],
+    "mcp.gsc.get_gsc_script_data.3": [
+      "Returns an array of `{ path, success, error?, vm, magic, fileSize, name, checksum, ... }` with the",
+      "count and offset of the includes, exports, imports, strings, devStrings, globalVariables,",
+      "animTreesSingle, animTreesDouble and tokens, plus `cseg` and `exportList` (the functions: name,",
+      "namespace, fileNamespace, checksum, address, size, paramCount, flags). Names are strings, or",
+      "`type_hash` when unknown."
+    ],
+    "mcp.gsc.search_gsc_scripts": "search_gsc_scripts",
+    "mcp.gsc.search_gsc_scripts.1": [
+      "Search the compiled GSC/CSC files of a path. The filters are optional and combined with AND. The",
+      "names must be exact, they are hashed with the hash of the VM of each script."
+    ],
+    "mcp.gsc.search_gsc_scripts.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `path` (required) | string | Compiled file or directory |",
+      "| `script` | string | Exact script name |",
+      "| `function` | string | Exact function name (an export of the script) |",
+      "| `namespace` | string | Exact namespace name, can also be the file namespace |",
+      "| `counts` | object | `{ includes\\|exports\\|imports\\|strings\\|devStrings\\|globalVariables\\|animTreesSingle\\|animTreesDouble\\|tokens: { min?, max? } }` |"
+    ],
+    "mcp.gsc.search_gsc_scripts.3": [
+      "Returns `{ matches: [ { path, vm, name, counts, exports? } ], scanned, failed }`, `exports` being the",
+      "matching functions."
+    ],
+    "mcp.gsc.decompiler": "Decompiler",
+    "mcp.gsc.decompile_gsc_file": "decompile_gsc_file",
+    "mcp.gsc.decompile_gsc_file.1": [
+      "Decompile or disassemble the compiled GSC/CSC files of a path with the current VM opcodes (see the",
+      "[decompiler]({% link gsc/decompiler.md %}))."
+    ],
+    "mcp.gsc.decompile_gsc_file.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `path` (required) | string | Compiled file or directory |",
+      "| `platform` | string | Platform id (`pc` by default). A platform not defined by the VM of a file is reported as an error of the file |",
+      "| `mode` | string | `decompile` (default), `asm`, `both` or `status` (only the files with errors, without the output) |",
+      "| `exports` | array | Restrict the output to some functions, entries `{ function, namespace?, script? }` with exact names (`script` requires `namespace`) |",
+      "| `maxErrors` | integer | Stop the loop over the files once this number of errors is reached |",
+      "| `useInternalNames` | boolean | Print the opcode names of `list_gsc_opcode_names`/`set_gsc_vm_opcodes` in the asm |",
+      "| `summary` | boolean | Group the errors by message (`{ message, count, scripts[], functions[] }` samples) instead of listing the files |",
+      "| `outputFile` | string | Write the full json result into a file and only return the totals |",
+      "| `header` | boolean | Add the header of the script |",
+      "| `hideOpcodeValues` | boolean | Hide the opcode values in the asm |"
+    ],
+    "mcp.gsc.decompile_gsc_file.3": [
+      "Returns `{ files: [ { path, success, error?, errors[], output } ], processed, totalFiles, totalErrors,",
+      "stoppedEarly }`. Each error is `{ message, function, namespace, script }` (missing opcodes, ...)."
+    ],
+    "mcp.gsc.decompile_gsc_file.4": [
+      "{: .important }",
+      "For a big dump, use `summary` and `outputFile` to keep the answer small."
+    ],
+    "mcp.gsc.compare_gsc_function": "compare_gsc_function",
+    "mcp.gsc.compare_gsc_function.1": [
+      "Disassemble the same function in two dumps with the internal opcode names and without the opcode",
+      "values, and return only the differences. The script is found by its name in each directory."
+    ],
+    "mcp.gsc.compare_gsc_function.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `old` (required) | string | Directory (or file) of the old dump |",
+      "| `new` (required) | string | Directory (or file) of the new dump |",
+      "| `function` (required) | string | Function name |",
+      "| `namespace` (required) | string | Namespace name |",
+      "| `script` (required) | string | Exact script name |",
+      "| `platform` | string | Platform of the old dump (`pc` by default) |",
+      "| `newPlatform` | string | Platform of the new dump (same as `platform` by default) |",
+      "| `full` | boolean | Add both complete listings |"
+    ],
+    "mcp.gsc.compare_gsc_function.3": [
+      "Returns `{ oldFile, newFile, oldLines, newLines, equalLines, identical, hunks }`, with the hunks",
+      "`{ before, old[], new[], after, sameSize }` where `before`/`after` are the matching lines around a",
+      "difference. A hunk with the same number of lines on both sides, where the new line is an unknown",
+      "opcode, gives the candidate opcode of that unknown value."
+    ],
+    "mcp.gsc.example-port-the-opcodes-to-a-new-vm-revision": "Example: port the opcodes to a new VM revision",
+    "mcp.gsc.example-port-the-opcodes-to-a-new-vm-revision.1": [
+      "1. `list_gsc_vm` to find the VM, then `translate_gsc_opcodes` with the dumps of the old and new",
+      "   scripts and `apply` set to the platform.",
+      "2. `decompile_gsc_file` with `mode` `status`, `summary` and `outputFile` to list the missing opcodes.",
+      "3. `compare_gsc_function` on a function using a missing opcode to find the candidate, then",
+      "   `set_gsc_vm_opcodes` to register it. Repeat from step 2.",
+      "4. `dump_gsc_vm_opcodes` with `dumpType` `cpp` to get the lines to add to the opcode registry."
+    ],
+    "mcp.index.title": "MCP Server",
+    "mcp.index.mcp-server.1": [
+      "ACTS embeds a [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) server, it lets an AI",
+      "client (Claude Code, VS Code, ...) call ACTS tools directly: hash lookup, GSC decompilation, GSC VM",
+      "opcodes edition, executable dumping, ..."
+    ],
+    "mcp.index.start-the-server": "Start the server",
+    "mcp.index.using-the-ui": "Using the UI",
+    "mcp.index.using-the-ui.1": [
+      "The server can be started from the UI, in the [MCP Servers]({% link ui/mcp-servers.md %}) tool. If the",
+      "server is enabled there, it is started automatically with the UI. This is required to use the",
+      "[UI tools]({% link mcp/ui.md %}), which are not available with `acts http_server`."
+    ],
+    "mcp.index.using-the-cli": "Using the CLI",
+    "mcp.index.using-the-cli.1": "Run the `http_server` tool in a console and keep it opened while the client is using it:",
+    "mcp.index.using-the-cli.2": "The server only listens on the local machine by default, it creates these MCP endpoints:",
+    "mcp.index.using-the-cli.3": [
+      "| Endpoint | Tools |",
+      "|----------|-------|",
+      "| `http://127.0.0.1:22808/mcp` | All the tools |",
+      "| `http://127.0.0.1:22808/mcp/{category}` | Only the tools of a category |"
+    ],
+    "mcp.index.using-the-cli.4": "The categories are:",
+    "mcp.index.using-the-cli.5": [
+      "| Category | Endpoint | Content |",
+      "|----------|----------|---------|",
+      "| [common]({% link mcp/common.md %}) | `http://127.0.0.1:22808/mcp/common` | Hash lookup, executable and game dumps |",
+      "| [gsc]({% link mcp/gsc.md %}) | `http://127.0.0.1:22808/mcp/gsc` | GSC VM, opcodes, scripts and decompiler |",
+      "| [ui]({% link mcp/ui.md %}) | `http://127.0.0.1:22808/mcp/ui` | Qt UI windows and screenshots (server started from the UI) |"
+    ],
+    "mcp.index.using-the-cli.6": [
+      "Use a category endpoint to give a client only the tools it needs, a smaller tool list is easier for",
+      "the model to use."
+    ],
+    "mcp.index.using-the-cli.7": [
+      "Opening `http://127.0.0.1:22808/` in a browser (GET) prints the server information with the endpoints",
+      "and the list of the tools with their schemas."
+    ],
+    "mcp.index.options": "Options",
+    "mcp.index.options.1": [
+      "| Option | Description |",
+      "|--------|-------------|",
+      "| `--host [host]`, `-H` | Server host (default `127.0.0.1`) |",
+      "| `--port [port]`, `-p` | Server port (default `22808`) |",
+      "| `--no-mcp` | Disable the MCP server |",
+      "| `--help`, `-h` | Show the help |"
+    ],
+    "mcp.index.options.2": [
+      "{: .warning }",
+      "The tools can read and write files and run executables (`dump_exe`, `dump_game`) with your",
+      "user rights. Keep the default local host and don't expose the server to a network you don't trust."
+    ],
+    "mcp.index.options.3": [
+      "{: .note }",
+      "The server uses the Streamable HTTP transport (JSON answers over `POST`), the notification stream",
+      "(`GET`) isn't supported. The state of the server (for example the opcodes edited with the",
+      "[GSC tools]({% link mcp/gsc.md %})) is kept in memory until the `http_server` process is stopped."
+    ],
+    "mcp.index.add-the-server-to-a-client": "Add the server to a client",
+    "mcp.index.claude-code": "Claude Code",
+    "mcp.index.claude-code.1": "With the server running, add it with the `claude` command line:",
+    "mcp.index.claude-code.2": [
+      "Use `--scope project` to write the server in a `.mcp.json` file shared with the repository or",
+      "`--scope user` to use it in all your projects (the default is `local`, only for you in the current",
+      "project). Then check the server:"
+    ],
+    "mcp.index.claude-code.3": [
+      "Inside Claude Code, `/mcp` shows the status of the servers. The tools are named",
+      "`mcp__acts__<tool>` (`mcp__acts-gsc__<tool>` for a category server named `acts-gsc`)."
+    ],
+    "mcp.index.claude-code.4": "The same configuration as a `.mcp.json` file:",
+    "mcp.index.other-clients": "Other clients",
+    "mcp.index.other-clients.1": [
+      "Any client supporting the HTTP MCP transport can use the endpoint URL. For example, in VS Code",
+      "(`.vscode/mcp.json`):"
+    ],
+    "mcp.index.other-clients.2": "If the client only supports `stdio` servers, use a HTTP bridge such as `mcp-remote`:",
+    "mcp.index.tools": "Tools",
+    "mcp.index.tools.1": "The list of the tools is also available with `acts mcp_tools`.",
+    "mcp.index.tools.2": [
+      "- [Common tools]({% link mcp/common.md %})",
+      "- [GSC tools]({% link mcp/gsc.md %})",
+      "- [UI tools]({% link mcp/ui.md %})"
+    ],
+    "mcp.index.sources": "Sources",
+    "mcp.index.sources.1": [
+      "The tools are registered with `ADD_MCP_TOOL` in",
+      "[mcp_tool.hpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/mcp/mcp_tool.hpp),",
+      "the server is in",
+      "[http.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/http/http.cpp)."
+    ],
+    "mcp.ui.title": "UI tools",
+    "mcp.ui.ui-tools.1": [
+      "Tools of the `ui` category, available on `http://127.0.0.1:22808/mcp/ui` and",
+      "`http://127.0.0.1:22808/mcp`. See [MCP Server]({% link mcp/index.md %}) to start the server."
+    ],
+    "mcp.ui.ui-tools.2": [
+      "{: .warning }",
+      "The UI tools are only available when the server is started **from the UI**, not with",
+      "`acts http_server`. Enable it in the [MCP Servers]({% link ui/mcp-servers.md %}) tool of the UI, it",
+      "is then started automatically with the UI."
+    ],
+    "mcp.ui.ui-tools.3": [
+      "These tools control the windows of the Qt UI (`acts-ui3`). They let a client open a tool, find its window and take a screenshot of it, for example to",
+      "illustrate this documentation."
+    ],
+    "mcp.ui.tools-and-windows": "Tools and windows",
+    "mcp.ui.ui_list_tools": "ui_list_tools",
+    "mcp.ui.ui_list_tools.1": "List the tools (widgets) the UI can open. No argument.",
+    "mcp.ui.ui_list_tools.2": [
+      "Returns an array of `{ id, name, menu, supportsFile, allowMultiple }`, for example",
+      "`{ \"id\": \"Hash\", \"name\": \"Hash\", \"menu\": \"Utilities\", \"supportsFile\": false, \"allowMultiple\": false }`.",
+      "The `id` is the one to use with `ui_open_tool`."
+    ],
+    "mcp.ui.ui_list_windows": "ui_list_windows",
+    "mcp.ui.ui_list_windows.1": "List the open windows of the UI. No argument.",
+    "mcp.ui.ui_list_windows.2": [
+      "Returns an array of `{ id, title, class, width, height, active }`. The `id` is the one to use in the",
+      "`window` argument of the other tools, a title can also be used."
+    ],
+    "mcp.ui.ui_open_tool": "ui_open_tool",
+    "mcp.ui.ui_open_tool.1": "Open a tool of the UI, and return its window.",
+    "mcp.ui.ui_open_tool.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `tool` (required) | string | Tool id, see `ui_list_tools` |",
+      "| `file` | string | Optional file to open with the tool |"
+    ],
+    "mcp.ui.ui_resize_window": "ui_resize_window",
+    "mcp.ui.ui_resize_window.1": [
+      "Resize a window of the UI, or the full application window if no window is given. Useful to get",
+      "screenshots with a consistent size."
+    ],
+    "mcp.ui.ui_resize_window.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `window` | integer or string | Window id or title, see `ui_list_windows`. If not set, the full application window |",
+      "| `width` (required) | integer | New width |",
+      "| `height` (required) | integer | New height |"
+    ],
+    "mcp.ui.ui_close_window": "ui_close_window",
+    "mcp.ui.ui_close_window.1": "Close a window of the UI.",
+    "mcp.ui.ui_close_window.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `window` (required) | integer or string | Window id or title, see `ui_list_windows` |"
+    ],
+    "mcp.ui.screenshots": "Screenshots",
+    "mcp.ui.ui_screenshot": "ui_screenshot",
+    "mcp.ui.ui_screenshot.1": [
+      "Take a screenshot (png image) of a window of the UI, or of the full application window if no window is",
+      "given."
+    ],
+    "mcp.ui.ui_screenshot.2": [
+      "| Argument | Type | Description |",
+      "|----------|------|-------------|",
+      "| `window` | integer or string | Window id or title, see `ui_list_windows`. If not set, the full application window |",
+      "| `contentOnly` | boolean | Only the content of the window, without the title bar |",
+      "| `output` | string | Optional `.png` file to write, the directory must exist |"
+    ],
+    "mcp.ui.ui_screenshot.3": [
+      "Returns the image, followed by a text with the title and the size of the window, and the path of the",
+      "file if `output` is used."
+    ],
+    "mcp.ui.ui_screenshot.4": [
+      "{: .warning }",
+      "`output` writes a file with your user rights. Only `.png` files in an existing directory are accepted."
+    ],
+    "mcp.ui.example": "Example",
+    "mcp.ui.example.1": "The tools can be chained by the client to illustrate a page:",
+    "mcp.ui.example.2": [
+      "1. `ui_list_tools` to find the id of the tool, for example `Hash`.",
+      "2. `ui_open_tool` with `{ \"tool\": \"Hash\" }`.",
+      "3. `ui_resize_window` with `{ \"window\": \"Hash\", \"width\": 900, \"height\": 600 }`.",
+      "4. `ui_screenshot` with `{ \"window\": \"Hash\", \"output\": \"docs/img/ui-hash.png\" }`."
+    ],
+    "mcp.ui.sources": "Sources",
+    "mcp.ui.sources.1": [
+      "The tools are in",
+      "[mcp_ui.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts-ui/mcp_ui.cpp), they",
+      "are registered with the [MCP SDK](https://github.com/ate47/atian-cod-tools/blob/main/include/acts_api/mcp.h)",
+      "(`ActsAPIMcp_RegisterTool`), which lets a module add tools to the MCP server at runtime and return",
+      "several contents (texts, images)."
+    ],
+    "tools.exe-dumper.title": "Executable Dumper",
+    "tools.exe-dumper.executable-dumper.1": "For now this is an experimental feature allowing to dump a packed executable. The generated dump is enough for an usage with the Fastfile handlers.",
+    "tools.exe-dumper.dumper": "Dumper",
+    "tools.exe-dumper.dumper.1": "This tool allows to dump a packed executable.",
+    "tools.exe-dumper.using-the-ui": "Using the UI",
+    "tools.exe-dumper.using-the-ui.1": "![Using the UI](https://github.com/user-attachments/assets/cc40e38c-b6d6-4b38-a497-ea151578b64e)",
+    "tools.exe-dumper.using-the-ui.2": "An optional check `Rebuild import table` is available, it might be required with protected game like Black Ops Cold War or after.",
+    "tools.exe-dumper.using-the-cli": "Using the CLI",
+    "tools.exe-dumper.using-the-cli.1": "An optional param `--rebuildIAT` is available to rebuild import table, it might be required with protected game like Black Ops Cold War or after.",
+    "tools.exe-dumper.game-dumper": "Game Dumper",
+    "tools.exe-dumper.game-dumper.1": "For now only available in the cli, it allows to dump a game and the required dll giving its path.",
+    "tools.hash.title": "Hashes",
+    "tools.hash.hashes.1": "Atian Tools requires hashes to extract the information of some games, these hashes can be guessed or obtained using existing indexes.",
+    "tools.hash.lookup": "Lookup",
+    "tools.hash.lookup.1": "To have a lookup over the extracted hashes, you can use a file named `strings.txt` when using the process, it will be loaded automatically, one string per line.",
+    "tools.hash.lookup.2": "You can also use .wni or .cdb compiled files, create a directory with the name `package_index` and put the files in it.",
+    "tools.hash.lookup.3": "The tool `download_hash_index` allows to download the latest hash index from [ate47/HashIndex](https://github.com/ate47/HashIndex).",
+    "tools.hash.brute-force": "Brute force",
+    "tools.hash.brute-force.1": "The brute force tools search the unknown hashes (`hash_xxx`, `function_xxx`, ...) found in a directory or file, and write the strings matching them in the output file (`hash,string` lines, appended to the file). `[dir]` can be a file or a directory, `[output]` is the output file and `[algorithm]` is the name of the hash algorithm(s) to test.",
+    "tools.hash.brute-force.2": "The GPU tools require a GPU compatible with OpenCL.",
+    "tools.hash.hashbrute": "hashbrute",
+    "tools.hash.hashbrute.1": "Brute force over the letters of an alphabet using the CPU.",
+    "tools.hash.hashbrute.2": [
+      "- `prefix` / `suffix`: text added before / after each generated string, an empty string can be used to skip them.",
+      "- `dict`: the characters used to generate the strings, all the default characters if not set."
+    ],
+    "tools.hash.hashbrutegpu": "hashbrutegpu",
+    "tools.hash.hashbrutegpu.1": "Brute force over the letters of an alphabet using the GPU.",
+    "tools.hash.hashbrutedict": "hashbrutedict",
+    "tools.hash.hashbrutedict.1": "Brute force by combining the words of a dictionary using the CPU.",
+    "tools.hash.hashbrutedict.2": [
+      "- `dict`: the dictionary file, one word per line.",
+      "- `prefix` / `suffix`: text added before / after each combination.",
+      "- `middle`: text added between each word of a combination, `_` by default.",
+      "- `count`: maximum number of words in a combination, infinity by default."
+    ],
+    "tools.hash.hashbrutedictgpu": "hashbrutedictgpu",
+    "tools.hash.hashbrutedictgpu.1": "Same as `hashbrutedict`, using the GPU.",
+    "tools.hash.hashbrutedictgpu2": "hashbrutedictgpu2",
+    "tools.hash.hashbrutedictgpu2.1": "Same as `hashbrutedictgpu`, this version is faster but less stable.",
+    "tools.hash.replace-hashes": "Replace hashes",
+    "tools.hash.replace-hashes.1": "The tool `hashreplacer` replaces the hashes (`hash_xxx`, `file_xxx`, `var_xxx`, `function_xxx`, `namespace_xxx`, `event_xxx`, `script_xxx`, `class_xxx`, `_id_xxx`, `x64_xxx`) known by the loaded hash lookup in all the `.csv`, `.gsc`, `.csc`, `.txt`, `.json`, `.dec.lua` and `.ddl` files of a file or a directory. The files are modified in place and the replaced hashes are appended to the `[hashout]` file.",
+    "tools.hash.files": "Files",
+    "tools.hash.sort_file": "sort_file",
+    "tools.hash.sort_file.1": "Sorts, cleans and removes the duplicates of the csv hash files of a file or a directory, it is used to validate the files of [ate47/HashIndex](https://github.com/ate47/HashIndex).",
+    "tools.hash.sort_file.2": [
+      "- `--validate` / `-v`: only validates the files, without modifying them, an error is returned if a file needs an update.",
+      "- `--max-errors` / `-e`: maximum number of errors per file, 10 by default, 0 for no limit.",
+      "- `--hash-file` / `-f`: json file linking the csv files to their hash algorithms, to check that each string matches its hash."
+    ],
+    "tools.hash.wni_gen_csv": "wni_gen_csv",
+    "tools.hash.wni_gen_csv.1": "Generates a WNI file from a csv file, see the [WNI format]({% link formats/wni.md %}).",
+    "tools.hash.dzporter_cdb_gen_csv": "dzporter_cdb_gen_csv",
+    "tools.hash.dzporter_cdb_gen_csv.1": "Generates a CDB file from a csv file, see the [CDB format]({% link formats/cdb.md %}).",
+    "tools.index.title": "Tools",
+    "tools.index.tools.1": "Utilities of the acts command line and UI.",
+    "tools.t89-error-coder.title": "T8/T9 Error Coder",
+    "tools.t89-error-coder.t8t9-error-coder.1": [
+      "Encode and decode the runtime errors of Black Ops 4 and Cold War, like `Zebra 112 Vicious Stallion`, in your browser. See",
+      "[T8/T9 Runtime Errors]({% link dev/t89-runtime-errors.md %}) to know how they are built and",
+      "[Black Ops 4/Cold War Errors]({% link data/bo4-cw.md %}) for the known errors."
+    ],
+    "tools.t89-error-coder.t8t9-error-coder.2": [
+      "The words come from the [config/t89-errors](https://github.com/ate47/atian-cod-tools/tree/main/config/t89-errors) files (`type<j>/words<i>.csv`, the word list `i` of the type `j`), the same lists as the",
+      "[error_coder.cpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/coder/error_coder.cpp) tool (`errenc`/`errdec`)."
+    ],
+    "tools.t89-error-coder.encode": "Encode",
+    "tools.t89-error-coder.decode": "Decode",
+    "tools.t89-error-coder.ui.code": "Error code (decimal or <code>0x</code> hexadecimal)",
+    "tools.t89-error-coder.ui.alt": "Alternative",
+    "tools.t89-error-coder.ui.result": "Result:",
+    "tools.t89-error-coder.ui.words": "Error words",
+    "tools.t89-error-coder.ui.invalid": "Invalid number",
+    "tools.t89-error-coder.ui.toobig": "The number doesn't fit in 32 bits",
+    "tools.t89-error-coder.ui.need4": "4 words are needed",
+    "tools.t89-error-coder.ui.notype": "Can't find the type of ",
+    "tools.t89-error-coder.ui.unknown": "Unknown word ",
+    "tools.xasset-dumper.title": "XAsset Dumper",
+    "tools.xasset-dumper.xassets-dump": "XAssets dump",
+    "tools.xasset-dumper.xassets-dump.1": "For IW games, acts will load the assets from [Cordycep](https://github.com/Scobalula/Cordycep).",
+    "tools.xasset-dumper.xassets-dump.2": "The command to dump the pools is `dp [poolname]`, not all the pools are available for a dump.",
+    "tools.xasset-dumper.xassets-dump.3": "For example, to dump all the ddl from bo4, start bo4 and then in the terminal run",
+    "tools.xasset-dumper.xassets-dump.4": "It'll dump all the ddl files from the game memory.",
+    "tools.xasset-dumper.xassets-dump.5": "For some assets, it is required to be in the corresponding mode or map. When using Cordycep, the corresponding fastfile should be loaded.",
+    "tools.xasset-dumper.xasset-type-names": "XAsset type names",
+    "tools.xasset-dumper.xasset-type-names.1": "Most of the names can be found in [ate47/t8-atian-menu](https://github.com/ate47/t8-atian-menu/tree/master/docs/notes).",
+    "tools.xasset-dumper.xasset-type-names.2": "To find the names, the tool `exe_pool_dumper` can be used, it requires an exe dump.",
+    "tools.xasset-dumper.xasset-type-names.3": "To fetch the params, the tool without any param can be used.",
+    "tools.xasset-dumper.xasset-type-names.4": "For example to dump the pool names of cw, the command is",
+    "tools.xasset-dumper.xasset-type-names.5": "It'll create the file `pools.hpp`.",
+    "ui.bo6-ps4.title": "PS4 Tool",
+    "ui.bo6-ps4.ps4-tool.1": "Menu: `Games/Black Ops 6/PS4 Tool` (window title: *Black Ops 6 PS4 Pre-Alpha*)",
+    "ui.bo6-ps4.ps4-tool.2": "![Black Ops 6 PS4 window]({{ '/img/ui-tools/bo6-ps4-pre-alpha.png' | relative_url }})",
+    "ui.bo6-ps4.ps4-tool.3": "Control the Black Ops 6 pre-alpha running on a PS4.",
+    "ui.bo6-ps4.ps4-tool.4": [
+      "| Field | Description |",
+      "|-------|-------------|",
+      "| PS4 IP | IP of the PS4 |",
+      "| cbuff | Command to run, click **Send Command** to send it to the game |",
+      "| Gsc File | Compiled script (`.gscc`), click **Inject Script** to inject it |"
+    ],
+    "ui.bo6-ps4.ps4-tool.5": "The result is displayed at the bottom of the window. The fields are saved in the configuration.",
+    "ui.dll-injector.title": "DLL Injector",
+    "ui.dll-injector.dll-injector.1": "Menu: `Utilities/DLL Injector` (window title: *DLL Auto Injector*). Opens `.dll` files.",
+    "ui.dll-injector.dll-injector.2": "![DLL Auto Injector window]({{ '/img/ui-tools/dll-auto-injector.png' | relative_url }})",
+    "ui.dll-injector.dll-injector.3": "Wait for a game to start and inject a DLL into it automatically.",
+    "ui.dll-injector.dll-injector.4": [
+      "1. Select a preset in the list (`Black Ops 3`, `COD2020`, `Black Ops ColdWar`), or fill the fields",
+      "   manually:",
+      "   - the **DLL** to inject, a relative path is resolved from the ACTS directory,",
+      "   - the **name of the executable** to wait for (only the file name is kept when using `Open...`).",
+      "2. Leave the window open. Every second, the tool looks for a new process with this executable name and",
+      "   injects the DLL into it. A process is only injected once."
+    ],
+    "ui.dll-injector.dll-injector.5": [
+      "The status line at the bottom shows `Waiting....`, then the result of the injection. The two fields are",
+      "saved in the configuration."
+    ],
+    "ui.exe-dumper.title": "Executable Dumper",
+    "ui.exe-dumper.executable-dumper.1": "Menu: `Utilities/Executable Dumper`. Opens `.exe` files.",
+    "ui.exe-dumper.executable-dumper.2": "![Executable Dumper window]({{ '/img/ui-tools/executable-dumper.png' | relative_url }})",
+    "ui.exe-dumper.executable-dumper.3": "Dump a packed executable, the generated dump is enough for an usage with the fast file handlers.",
+    "ui.exe-dumper.executable-dumper.4": [
+      "1. Select the **Executable Path**.",
+      "2. Select the **Output Path** of the dump.",
+      "3. Check **Rebuild import table** to rebuild the import table, it might be required with protected games like Black Ops Cold War or after.",
+      "4. Click **Dump Executable**, the result is displayed under the button."
+    ],
+    "ui.exe-dumper.executable-dumper.5": [
+      "The button is disabled until an executable path is set. The same feature is available in the command line,",
+      "see [Executable Dumper]({% link tools/exe-dumper.md %})."
+    ],
+    "ui.gsc-injector.title": "GSC Injector",
+    "ui.gsc-injector.gsc-injector.1": "Menu: `GSC/GSC Injector`",
+    "ui.gsc-injector.gsc-injector.2": "![GSC Injector window]({{ '/img/ui-tools/gsc-injector.png' | relative_url }})",
+    "ui.gsc-injector.gsc-injector.3": [
+      "Inject a compiled GSC script into a game, replacing the script used by a hook. See [GSC]({% link gsc/index.md %})",
+      "to compile a script."
+    ],
+    "ui.gsc-injector.gsc-injector.4": [
+      "| Field | Description |",
+      "|-------|-------------|",
+      "| GSC Path | Compiled script (`.gscc` or `.cscc`) |",
+      "| Hook | Script to replace, a few common ones are suggested and the field is editable |",
+      "| PS4 IP | IP of the PS4, only for the PS4 injection |"
+    ],
+    "ui.gsc-injector.gsc-injector.5": [
+      "| Button | Description |",
+      "|--------|-------------|",
+      "| Decompile Script | Open the compiled script in the GSC Decompiler |",
+      "| Patch Easter Eggs (Zombies/PC) | Apply the easter egg patch to the PC game |",
+      "| Inject PC Script | Inject the script into the PC game, needs the GSC path and the hook |",
+      "| Inject PS4 Script | Inject the script into the PS4, needs the GSC path, the hook and the PS4 IP |"
+    ],
+    "ui.gsc-injector.gsc-injector.6": "The result of the action is displayed at the bottom of the window. The fields are saved in the configuration.",
+    "ui.hash.title": "Hash",
+    "ui.hash.hash.1": "Menu: `Utilities/Hash`",
+    "ui.hash.hash.2": "![Hash window]({{ '/img/ui-tools/hash.png' | relative_url }})",
+    "ui.hash.hash.3": [
+      "Hash a string with the hash functions used by the games (XHash variants, XXH32/64, DJB2, KVP...). Type",
+      "a value in `String` or in any other field, the other fields are updated."
+    ],
+    "ui.hash.hash.4": "The right side contains:",
+    "ui.hash.hash.5": [
+      "- **Custom hash**: compute a hash with custom FNV1a parameters (offset and prime), and reverse a hash",
+      "  using the reverse offset.",
+      "- **Hash lookup**: find a hashed value in the loaded hash index."
+    ],
+    "ui.hash.hash.6": [
+      "See [Hash UI]({% link ui/hash.md %}) for the details of each section and [Hashes]({% link tools/hash.md %})",
+      "to load the hash index."
+    ],
+    "ui.index.title": "UI",
+    "ui.index.ui.1": [
+      "The ACTS UI (`acts-ui3`) is a Qt application with a main area where each tool opens in its own window.",
+      "The tools are available in the menu bar, and a file can be opened with a tool when its extension is",
+      "supported (for example a `.dll` with the [DLL Injector]({% link ui/dll-injector.md %}))."
+    ],
+    "ui.index.ui.2": "![Atian Tools UI]({{ '/img/ui-main.png' | relative_url }})",
+    "ui.index.ui.3": [
+      "| Tool | Menu | Description |",
+      "|------|------|-------------|",
+      "| [Hash]({% link ui/hash.md %}) | Utilities | Hash a string with the game hash functions |",
+      "| [DLL Injector]({% link ui/dll-injector.md %}) | Utilities | Inject a DLL when a game starts |",
+      "| [Executable Dumper]({% link ui/exe-dumper.md %}) | Utilities | Dump a running executable |",
+      "| [GSC Injector]({% link ui/gsc-injector.md %}) | GSC | Decompile and inject a compiled GSC script |",
+      "| [BO4/CW Errors]({% link ui/t89-errors.md %}) | Games/Black Ops 4 | Encode and decode error codes |",
+      "| [PS4 Tool]({% link ui/bo6-ps4.md %}) | Games/Black Ops 6 | Send commands and scripts to a PS4 |",
+      "| [MCP Servers]({% link ui/mcp-servers.md %}) | Utilities | Start the MCP server used by AI clients |"
+    ],
+    "ui.index.ui.4": [
+      "{: .note }",
+      "The screenshots of this section can be generated with the [UI MCP tools]({% link mcp/ui.md %})."
+    ],
+    "ui.mcp-servers.title": "MCP Servers",
+    "ui.mcp-servers.mcp-servers.1": "Menu: `Utilities/MCP Servers`",
+    "ui.mcp-servers.mcp-servers.2": "![MCP Servers window]({{ '/img/ui-tools/mcp-servers.png' | relative_url }})",
+    "ui.mcp-servers.mcp-servers.3": [
+      "Start and configure the [MCP server]({% link mcp/index.md %}) embedded in the UI, so an AI client can use",
+      "the ACTS tools."
+    ],
+    "ui.mcp-servers.mcp-servers.4": [
+      "- **Enable http server**: start the http server.",
+      "- **Enable MCP tools**: serve the MCP tools on the server.",
+      "- **Host** and **Port**: address the server listens on (default `127.0.0.1:22808`). The status line under",
+      "  them shows if the server is running and the URL of the MCP server.",
+      "- **Endpoint / Tool** list: each endpoint (`/mcp`, `/mcp/common`, `/mcp/gsc`, ...) with its URL and its",
+      "  number of tools. Expand an endpoint to see its tools and their description.",
+      "- The text area below shows the URL and the tools of the selected endpoint.",
+      "- **Restart http server**: apply a new host or port.",
+      "- **Copy endpoint URL**: copy the URL of the selected endpoint, to use it in the client configuration."
+    ],
+    "ui.mcp-servers.mcp-servers.5": [
+      "When the server is started from the UI, the [UI tools]({% link mcp/ui.md %}) are also available, they",
+      "let a client open the tools of the UI and take screenshots of them."
+    ],
+    "ui.t89-errors.title": "BO4/CW Errors",
+    "ui.t89-errors.bo4cw-errors.1": "Menu: `Games/Black Ops 4/T89 Errors`",
+    "ui.t89-errors.bo4cw-errors.2": "![BO4/CW Errors window]({{ '/img/ui-tools/bo4-cw-errors.png' | relative_url }})",
+    "ui.t89-errors.bo4cw-errors.3": "Convert the error codes of Black Ops 4 and Black Ops Cold War, see [T8/T9 Runtime Errors]({% link dev/t89-runtime-errors.md %}).",
+    "ui.t89-errors.bo4cw-errors.4": [
+      "- **Error Encoder**: type a numeric `Error code` to get its `Encoded` form (four words). Check",
+      "  `Alternative` to use the alternative dictionary.",
+      "- **Error Decoder**: type the four words of an error in `Error message` to get the `Decoded code`."
+    ],
+    "ui.t89-errors.bo4cw-errors.5": "The result fields are read-only and are updated while typing, invalid input is reported in the result field."
+  }
+}

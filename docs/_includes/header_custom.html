@@ -1,0 +1,9 @@
+{%- comment -%} Language switcher, links to the same page in the other languages (see _plugins/i18n.rb). {%- endcomment -%}
+{%- if site.i18n_languages.size > 1 -%}
+<nav class="lang-switch" aria-label="{{ "ui.language" | t }}">
+  {%- for l in site.i18n_languages %}
+  {%- if l.current %}<span class="lang-switch-current" lang="{{ l.code }}" aria-current="true">{{ l.name }}</span>
+  {%- else %}<a href="{{ l.base | append: page.url }}" lang="{{ l.code }}" hreflang="{{ l.code }}">{{ l.name }}</a>{% endif %}
+  {%- endfor %}
+</nav>
+{%- endif -%}

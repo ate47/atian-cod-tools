@@ -1,36 +1,33 @@
 ---
-title: Getting started
+title: dev.lib.getting-started.title
 layout: default
-parent: Library
-grand_parent: Developer
+parent: dev.lib.index.title
+grand_parent: dev.index.title
 nav_order: 1
 ---
 
-# Getting started
+# {% t dev.lib.getting-started.title %} {#getting-started}
 {: .no_toc }
 
 1. TOC
 {:toc}
 
-## Include the headers
+## {% t dev.lib.getting-started.include-the-headers %} {#include-the-headers}
 
-Add the `include` directory of the package to the include paths and include the headers you need with the
-`acts_api/` prefix:
+{% t dev.lib.getting-started.include-the-headers.1 %}
 
 ```c
 #include <acts_api/version.h>
 #include <acts_api/hash.h>
 ```
 
-Every header includes `api.h`, which defines the status codes, the handles and the export macros.
-Don't include `internal.h` and `internal_ui.h`, they are used by the ACTS executables and aren't ABI safe.
+{% t dev.lib.getting-started.include-the-headers.2 %}
 
-## Link the library
+## {% t dev.lib.getting-started.link-the-library %} {#link-the-library}
 
-### Windows
+### {% t dev.lib.getting-started.windows %} {#windows}
 
-Link with `lib/acts-common.lib` and put `bin/acts-common.dll` (and the files it needs) next to your
-executable. With CMake:
+{% t dev.lib.getting-started.windows.1 %}
 
 ```cmake
 set(ACTS_DIR "C:/path/to/acts")
@@ -45,11 +42,11 @@ add_custom_command(TARGET myapp POST_BUILD
 )
 ```
 
-Use `lib/acts-common-ui.lib` for the UI library, only if you use the UI API (`api_ui.h`).
+{% t dev.lib.getting-started.windows.2 %}
 
-### Linux
+### {% t dev.lib.getting-started.linux %} {#linux}
 
-The package has no `lib/` directory, link directly with the shared object of `bin/`:
+{% t dev.lib.getting-started.linux.1 %}
 
 ```cmake
 add_executable(myapp main.c)
@@ -58,16 +55,13 @@ target_link_libraries(myapp PRIVATE "${ACTS_DIR}/bin/acts-common.so")
 set_target_properties(myapp PROPERTIES BUILD_RPATH "${ACTS_DIR}/bin")
 ```
 
-### Static library
+### {% t dev.lib.getting-started.static-library %} {#static-library}
 
-When ACTS is built with the `STATIC_ACTS` CMake option (see [Build from source]({% link dev/compile.md %})),
-define `ACTS_COMMON_STATIC` before including the headers, otherwise they declare the functions as imported
-from the DLL.
+{% t dev.lib.getting-started.static-library.1 %}
 
-## Check the version
+## {% t dev.lib.getting-started.check-the-version %} {#check-the-version}
 
-The headers and the library have to come from the same build, the API isn't stable between the builds.
-Always validate the version before using the other functions:
+{% t dev.lib.getting-started.check-the-version.1 %}
 
 ```c
 #include <stdio.h>
@@ -85,28 +79,14 @@ int main(int argc, const char* argv[]) {
 }
 ```
 
-## Status, messages and handles
+## {% t dev.lib.getting-started.status-messages-and-handles %} {#status-messages-and-handles}
 
-- The functions returning an `ActsStatus` return `ACTS_STATUS_OK` on success. Use `ACTS_OK(status)` and
-  `ACTS_NOT_OK(status)` to test it.
-- When a function fails, `ActsGetAPILastMessage()` returns the error message of the current thread.
-- Objects (GSC VM, compiler context, server, ...) are `ActsHandle`. A handle returned as
-  `INVALID_ACTS_HANDLE_VALUE` is an error, test it with `IS_ACTS_HANDLE_VALID(handle)`, and release it with
-  `ActsAPICloseHandle(handle)`.
+{% t dev.lib.getting-started.status-messages-and-handles.1 %}
 
-## Examples
+## {% t dev.lib.getting-started.examples %} {#examples}
 
-The `examples` directory of the package contains a small program for several modules, each file starts
-by validating the version:
+{% t dev.lib.getting-started.examples.1 %}
 
-| File | Content |
-|------|---------|
-| `api.c` | Version information and version check |
-| `logs.c` | Logging and log levels |
-| `config.c` | Configuration values |
-| `hash.c` | Hash functions and hash index |
-| `gsc_compiler.c` | GSC compiler |
-| `main.c` | Calls all the examples |
+{% t dev.lib.getting-started.examples.2 %}
 
-The sources are available in the
-[repository](https://github.com/ate47/atian-cod-tools/tree/main/examples).
+{% t dev.lib.getting-started.examples.3 %}
