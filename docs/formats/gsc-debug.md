@@ -1,166 +1,137 @@
 ---
-title: ACTS GSC Debug File
+title: formats.gsc-debug.title
 layout: default
-parent: File Formats
+parent: formats.index.title
 nav_order: 5
 ---
 
-# ACTS GSC Debug File
+# {% t formats.gsc-debug.title %} {#acts-gsc-debug-file}
 {: .no_toc }
 
-The acts GSC debug file format is a format to describe the GSC scripts compiled using the acts gsc compiler using the `-d` `--debug` option.
+{% t formats.gsc-debug.acts-gsc-debug-file.1 %}
 
-These information can be used by a custom gsc linker to provide more features. (detours, dev blocks, better log messages, unhashed strings, etc.) The decompiler can also read these information.
+{% t formats.gsc-debug.acts-gsc-debug-file.2 %}
 
-## File structure
+## {% t formats.gsc-debug.file-structure %} {#file-structure}
 
-The header is first composed of these field:
+{% t formats.gsc-debug.file-structure.1 %}
 
-- file magic `0x0d0a42444124` (64 bits integer)
-- file version (8 bits integer)
-- padding (24 bits)
-- flags (32 bits integer)
-- acts version (64 bits integer)
+{% t formats.gsc-debug.file-structure.2 %}
 
-Depending on the file version, the header can then have these fields:
+{% t formats.gsc-debug.file-structure.3 %}
 
-### version `0x10`
+### {% t formats.gsc-debug.version-0x10 %} {#version-0x10}
 
-- strings offset (32 bits integer)
-- strings count (32 bits integer)
+{% t formats.gsc-debug.version-0x10.1 %}
 
-### version `0x11`
+### {% t formats.gsc-debug.version-0x11 %} {#version-0x11}
 
-- detours offset (32 bits integer)
-- detours count (32 bits integer)
+{% t formats.gsc-debug.version-0x11.1 %}
 
-### version `0x12`
+### {% t formats.gsc-debug.version-0x12 %} {#version-0x12}
 
-- dev blocks offset (32 bits integer)
-- dev blocks count (32 bits integer)
-- lazy links offset (32 bits integer)
-- lazy links count (32 bits integer)
+{% t formats.gsc-debug.version-0x12.1 %}
 
-### version `0x13`
+### {% t formats.gsc-debug.version-0x13 %} {#version-0x13}
 
-- checksum offset (32 bits integer)
+{% t formats.gsc-debug.version-0x13.1 %}
 
-### version `0x14`
+### {% t formats.gsc-debug.version-0x14 %} {#version-0x14}
 
-- dev strings offset (32 bits integer)
-- dev strings count (32 bits integer)
+{% t formats.gsc-debug.version-0x14.1 %}
 
-### version `0x15`
+### {% t formats.gsc-debug.version-0x15 %} {#version-0x15}
 
-- source lines offset (32 bits integer)
-- source lines count (32 bits integer)
-- source files offset (32 bits integer)
-- source files count (32 bits integer)
+{% t formats.gsc-debug.version-0x15.1 %}
 
-### version `0x16`
+### {% t formats.gsc-debug.version-0x16 %} {#version-0x16}
 
-- checksum (32 bits integer)
+{% t formats.gsc-debug.version-0x16.1 %}
 
-## Flags
+## {% t formats.gsc-debug.flags %} {#flags}
 
-The flags are defining the compilation information
+{% t formats.gsc-debug.flags.1 %}
 
-| Value  | Name        | Description                |
-| ------ | ----------- | -------------------------- |
-| 0x0001 | Obfuscated  | obfuscated option was used |
-| 0x0002 | Debug       | debug option was used      |
-| 0x0004 | Client      | This is a client script    |
+{% t formats.gsc-debug.flags.2 %}
 
-The 7th bits to 9th (included) are used to describe the compilation platform. See [gsc_opcodes_load.hpp](https://github.com/ate47/atian-cod-tools/blob/main/src/core/acts/tools/gsc/gsc_opcodes_load.hpp) for a platform list.
+{% t formats.gsc-debug.flags.3 %}
 
-## Information
+## {% t formats.gsc-debug.information %} {#information}
 
-### Strings table
+### {% t formats.gsc-debug.strings-table %} {#strings-table}
 
-The strings table can be obtained at the index described by strings offset and contains strings count strings.
+{% t formats.gsc-debug.strings-table.1 %}
 
-A string is a 32 bits integer representing the string location in the debug file.
+{% t formats.gsc-debug.strings-table.2 %}
 
-> It can be used to unhash the different hashes of the script.
+{% t formats.gsc-debug.strings-table.3 %}
 
-### Detours table
+### {% t formats.gsc-debug.detours-table %} {#detours-table}
 
-The detours table can be obtained at the index described by detours offset and contains detours count detours.
+{% t formats.gsc-debug.detours-table.1 %}
 
-A detour is defined by this structure
+{% t formats.gsc-debug.detours-table.2 %}
 
-- hashed function namespace (64 bits integer)
-- hashed function name (64 bits integer)
-- hashed function script (64 bits integer)
-- detour stub location in the gsc file (32 bits integer)
-- detour stub size (32 bits integer)
+{% t formats.gsc-debug.detours-table.3 %}
 
-> It can be used to implement function detours within a custom linker.
+{% t formats.gsc-debug.detours-table.4 %}
 
-### Dev blocks table
+### {% t formats.gsc-debug.dev-blocks-table %} {#dev-blocks-table}
 
-The dev blocks table can be obtained at the index described by dev blocks offset and dev blocks count dev blocks.
+{% t formats.gsc-debug.dev-blocks-table.1 %}
 
-A dev block is a 32 bits integer representing the opcode location in the gsc file.
+{% t formats.gsc-debug.dev-blocks-table.2 %}
 
-> It can be used to replace the begin dev block opcodes with custom ones or to nop them.
+{% t formats.gsc-debug.dev-blocks-table.3 %}
 
-### Lazy links table
+### {% t formats.gsc-debug.lazy-links-table %} {#lazy-links-table}
 
-The lazy links table can be obtained at the index described by lazy links offset and lazy links count dev blocks.
+{% t formats.gsc-debug.lazy-links-table.1 %}
 
-A lazy link is defined by this structure
+{% t formats.gsc-debug.lazy-links-table.2 %}
 
-- lazy link function namespace (64 bits integer)
-- lazy link function name (64 bits integer)
-- lazy link function script (64 bits integer)
-- number of addresses (32 bits integer)
+{% t formats.gsc-debug.lazy-links-table.3 %}
 
-then number of addresses times 32 bits integer representing the opcode location in the gsc file.
+{% t formats.gsc-debug.lazy-links-table.4 %}
 
-> It can be used to replace the lazy links operation with prelinked links, reducing the overhead of constantly searching the same functions.
+{% t formats.gsc-debug.lazy-links-table.5 %}
 
-### Checksum offset 
+### {% t formats.gsc-debug.checksum-offset %} {#checksum-offset}
 
-Not to be confused with the checksum. The checksum offset is the address of the checksum data in the gsc script.
+{% t formats.gsc-debug.checksum-offset.1 %}
 
-Depending on the game, it has a different meaning
+{% t formats.gsc-debug.checksum-offset.2 %}
 
-- **MWIII and after**: Address of the string to set the checksum value, the string max size is at least 20 characters.
-- **CW**: Address of the checksum emit opcode.
+{% t formats.gsc-debug.checksum-offset.3 %}
 
-> If no checksum was provided during the compilation and the injector replace a particular script, its checksum should be replaced.
+{% t formats.gsc-debug.checksum-offset.4 %}
 
-### Dev strings table
+### {% t formats.gsc-debug.dev-strings-table %} {#dev-strings-table}
 
-The dev strings table isn't used anymore.
+{% t formats.gsc-debug.dev-strings-table.1 %}
 
-### Source lines table
+### {% t formats.gsc-debug.source-lines-table %} {#source-lines-table}
 
-The source lines table can be obtained at the index described by source lines offset and contains source lines count lines.
+{% t formats.gsc-debug.source-lines-table.1 %}
 
-A line is defined by this structure
+{% t formats.gsc-debug.source-lines-table.2 %}
 
-- start offset in the gsc file (32 bits integer)
-- end offset in the gsc file (32 bits integer)
-- line number in the source file (64 bits integer)
+{% t formats.gsc-debug.source-lines-table.3 %}
 
-> It can be used to know the location in the source script of an opcode.
+{% t formats.gsc-debug.source-lines-table.4 %}
 
-### Source files table
+### {% t formats.gsc-debug.source-files-table %} {#source-files-table}
 
-The source files table can be obtained at the index described by source files offset and contains source files count files.
+{% t formats.gsc-debug.source-files-table.1 %}
 
-A file is defined by this structure
+{% t formats.gsc-debug.source-files-table.2 %}
 
-- file name offset in the debug file (32 bits integer)
-- line start (64 bits integer)
-- line end (64 bits integer)
+{% t formats.gsc-debug.source-files-table.3 %}
 
-> It can be used to know the name of a file for a particular line.
+{% t formats.gsc-debug.source-files-table.4 %}
 
-### Checksum
+### {% t formats.gsc-debug.checksum %} {#checksum}
 
-Not to be confused with the checksum offset. The checksum is the checksum of the gsc script.
+{% t formats.gsc-debug.checksum.1 %}
 
-> It can be used to validate that a debug file is corresponding to a gsc script.
+{% t formats.gsc-debug.checksum.2 %}

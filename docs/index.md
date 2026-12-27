@@ -1,42 +1,32 @@
 ---
-title: Home
+title: index.title
 layout: home
 nav_order: 1
 ---
 
-# Atian Tools
+# {% t index.atian-tools %} {#atian-tools}
 {: .fs-9 }
 
-Toolkit to handle different tasks, mainly linked with Call of Duty.
-{: .fs-6 .fw-300 }
+{% t index.atian-tools.1 %}
 
-[Download latest release](https://github.com/ate47/atian-cod-tools/releases/latest){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[Dev build](https://github.com/ate47/atian-cod-tools/releases/tag/latest_build){: .btn .fs-5 .mb-4 .mb-md-0 }
+{% t index.atian-tools.2 %}
+
+[![Build](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml/badge.svg)](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml)
+[![Docs](https://github.com/ate47/atian-cod-tools/actions/workflows/docs.yml/badge.svg)](https://github.com/ate47/atian-cod-tools/actions/workflows/docs.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/ate47/atian-cod-tools/blob/main/LICENSE.md)
+[![Issues](https://img.shields.io/github/issues/ate47/atian-cod-tools)](https://github.com/ate47/atian-cod-tools/issues)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/ate47)
 
 ---
 
-## Downloads
+## {% t index.downloads %} {#downloads}
 
-| Channel | Link | Notes |
-|---------|------|-------|
-| Release | [Latest release](https://github.com/ate47/atian-cod-tools/releases/latest) | Recommended |
-| Dev | [Latest dev build](https://github.com/ate47/atian-cod-tools/releases/tag/latest_build) | Might be unstable |
+{% t index.downloads.1 %}
 
-## Documentation
+## {% t index.documentation %} {#documentation}
 
-| Section | Content |
-|---------|---------|
-| [Tools]({% link tools/index.md %}) | Hashes, executable and XAsset dumpers, the hash UI |
-| [UI]({% link ui/index.md %}) | Screenshots and description of each tool of the UI |
-| [GSC]({% link gsc/index.md %}) | Syntax, compiler, decompiler and VM differences |
-| [Fast Files]({% link fastfiles/index.md %}) | Dump and link fast files |
-| [File Formats]({% link formats/index.md %}) | ACEF, CDB, WNI, GSC addon and debug files |
-| [MCP Server]({% link mcp/index.md %}) | Let an AI client use the ACTS tools (hashes, GSC VM, decompiler, dumps) |
-| [Data]({% link data/index.md %}) | Lists generated from the data files: runtime errors of Black Ops 4, Cold War and Black Ops 6 |
-| [Developer]({% link dev/index.md %}) | [Build from source]({% link dev/compile.md %}), dictionary, hash algorithms, runtime errors |
+{% t index.documentation.1 %}
 
-## Credits
+## {% t index.credits %} {#credits}
 
-- [Serious's t8-compiler](https://github.com/shiversoftdev/t7-compiler) for some opcodes for Black Ops 4, it sped up the process of understanding the internal game functions. Also for the childthread operator syntax.
-- [JariKCoding's CoDLuaDecompiler](https://github.com/JariKCoding/CoDLuaDecompiler) to understand the Lua HK scripting format.
-- [Jake-NotTheMuss's hksc](https://github.com/Jake-NotTheMuss/hksc), modified to support BO4 Lua compilation for the fast file linker.
+{% t index.credits.1 %}

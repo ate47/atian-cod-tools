@@ -1,23 +1,19 @@
 ---
-title: PS4 Tool
+title: ui.bo6-ps4.title
 layout: default
-parent: UI
+parent: ui.index.title
 nav_order: 6
 ---
 
-# PS4 Tool
+# {% t ui.bo6-ps4.title %} {#ps4-tool}
 {: .no_toc }
 
-Menu: `Games/Black Ops 6/PS4 Tool` (window title: *Black Ops 6 PS4 Pre-Alpha*)
+{% t ui.bo6-ps4.ps4-tool.1 %}
 
-![Black Ops 6 PS4 window]({{ '/img/ui-tools/bo6-ps4-pre-alpha.png' | relative_url }})
+{% t ui.bo6-ps4.ps4-tool.2 %}
 
-Control the Black Ops 6 pre-alpha running on a PS4.
+{% t ui.bo6-ps4.ps4-tool.3 %}
 
-| Field | Description |
-|-------|-------------|
-| PS4 IP | IP of the PS4 |
-| cbuff | Command to run, click **Send Command** to send it to the game |
-| Gsc File | Compiled script (`.gscc`), click **Inject Script** to inject it |
+{% t ui.bo6-ps4.ps4-tool.4 %}
 
-The result is displayed at the bottom of the window. The fields are saved in the configuration.
+{% t ui.bo6-ps4.ps4-tool.5 %}

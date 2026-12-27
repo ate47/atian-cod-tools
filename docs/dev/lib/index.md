@@ -1,26 +1,23 @@
 ---
-title: Library
+title: dev.lib.index.title
 layout: default
-parent: Developer
+parent: dev.index.title
 nav_order: 3
 has_children: true
 permalink: /dev/lib/
 ---
 
-# Library
+# {% t dev.lib.index.title %} {#library}
 {: .no_toc }
 
-Every build of ACTS (the release, the dev build and the Linux build) contains the libraries and the headers
-used by the tools. They can be used to reuse the existing resources (hashes, GSC VM, compiler,
-decompiler, compression, ...) in another project, without compiling ACTS.
+{% t dev.lib.index.library.1 %}
 
 1. TOC
 {:toc}
 
-## Package content
+## {% t dev.lib.index.package-content %} {#package-content}
 
-The zip (`acts.zip`, `acts-dev.zip` or `acts-linux.zip`, see the
-[releases](https://github.com/ate47/atian-cod-tools/releases/latest)) contains an `acts` directory:
+{% t dev.lib.index.package-content.1 %}
 
 ```text
 acts/
@@ -37,37 +34,22 @@ acts/
   licenses/
 ```
 
-| Directory | Content |
-|-----------|---------|
-| `bin/` | The binaries, the library has to be next to (or findable from) your executable at runtime. Also contains the `data` and `package_index` directories used by the libraries (hash index, GSC string index) |
-| `lib/` | The import libraries to link with on Windows |
-| `include/` | The headers of the API, see [Headers]({% link dev/lib/headers.md %}) |
-| `examples/` | Small C programs using the API (version check, logs, config, hash, GSC compiler) |
+{% t dev.lib.index.package-content.2 %}
 
-{: .note }
-On Linux, the package only contains the shared objects (`.so`) in `bin/`, the `lib/` directory is empty,
-link directly with the shared object.
+{% t dev.lib.index.package-content.3 %}
 
-The dev package (`acts-dev.zip`) also contains the `.pdb` files of the binaries.
+{% t dev.lib.index.package-content.4 %}
 
-## Common library and UI library
+## {% t dev.lib.index.common-library-and-ui-library %} {#common-library-and-ui-library}
 
-The project has two libraries:
+{% t dev.lib.index.common-library-and-ui-library.1 %}
 
-- `acts-common`: the common library. It contains the CLI tools and the API described in
-  [Headers]({% link dev/lib/headers.md %}). It doesn't depend on the UI library.
-- `acts-common-ui`: the common UI library. It contains the Qt widgets, it depends on the common library.
-  Its headers end with `_ui` (`api_ui.h`, `internal_ui.h`).
+{% t dev.lib.index.common-library-and-ui-library.2 %}
 
-The API is a **C API**: the functions are `extern "C"`, so it can be used from C, C++ and any language
-able to call a C library.
+{% t dev.lib.index.common-library-and-ui-library.3 %}
 
-## Pages
+## {% t dev.lib.index.pages %} {#pages}
 
-- [Getting started]({% link dev/lib/getting-started.md %}): include the headers, link the library and check the version.
-- [Headers]({% link dev/lib/headers.md %}): content of each header of `include/acts_api/`.
-- [Extending ACTS]({% link dev/lib/extending.md %}): register a tool or an MCP tool from your own module.
+{% t dev.lib.index.pages.1 %}
 
-The headers are in
-[include/acts_api](https://github.com/ate47/atian-cod-tools/tree/main/include/acts_api), the examples in
-[examples](https://github.com/ate47/atian-cod-tools/tree/main/examples).
+{% t dev.lib.index.pages.2 %}

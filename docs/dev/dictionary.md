@@ -1,103 +1,79 @@
 ---
-title: Dictionary
+title: dev.dictionary.title
 layout: default
-parent: Developer
+parent: dev.index.title
 nav_order: 2
 ---
 
-# Dictionary
+# {% t dev.dictionary.title %} {#dictionary}
 {: .no_toc }
 
-Dictionary about names used in the Call of Duty resources
+{% t dev.dictionary.dictionary.1 %}
 
-## A
+## {% t dev.dictionary.a %} {#a}
 
-- (GSC) API function: GSC engine function implemented in C++
-- asset: Resource used by the game
+{% t dev.dictionary.a.1 %}
 
-## B
+## {% t dev.dictionary.b %} {#b}
 
-- bdiff: Algorithm to patch old data to new data, used in fastfiles.
-- Background cache; BG cache: Cached string or hash to reduce the data usage between the client and server (Network constant string version for Treyarch games)
+{% t dev.dictionary.b.1 %}
 
-## C
+## {% t dev.dictionary.c %} {#c}
 
-- Call of Duty; cod: the game
-- Command Buffer; cbuff: Buffer containing commands to send the game
-- CDB: Compressed hash data structure
-- Cerberus; cer: code name for Black Ops 6
-- Client Script Code (CSC): GSC script to run on the client side
+{% t dev.dictionary.c.1 %}
 
-## D
+## {% t dev.dictionary.d %} {#d}
 
-- Data Definition Language (DDL): Structure definition
-- (GSC) Detour: GSC function types detouring the execution of an existing function
-- (GSC) Developer block; dev block: Block of code in a GSC script only executed when in dev modes, allows to call dev functions
-- (GSC) Developer function; dev function: Function only callable from a dev block and usually stripped from the retail games.
+{% t dev.dictionary.d.1 %}
 
-## F
+## {% t dev.dictionary.f %} {#f}
 
-- Fast File; ff: Asset archives used in the COD titles
+{% t dev.dictionary.f.1 %}
 
-## G
+## {% t dev.dictionary.g %} {#g}
 
-- Game Script Code (GSC): COD script
-- GSC Object: Compiled gsc script
+{% t dev.dictionary.g.1 %}
 
-## H
+## {% t dev.dictionary.h %} {#h}
 
-- (Fast File) Handler: System to simulate the loading of a fast file
-- Hash: numerical value obtained from a string value
+{% t dev.dictionary.h.1 %}
 
-## I
+## {% t dev.dictionary.i %} {#i}
 
-- IDC: Script used by IDA
-- Infinity Ward; IW: Game dev
-- IW1,IW2, ...: Infinity Ward game number 1 (IW1), number 2 (IW2)... Modern Warfare 2019 = IW8
+{% t dev.dictionary.i.1 %}
 
-## J
+## {% t dev.dictionary.j %} {#j}
 
-- Jupiter; jup: code name for Modern Warfare III (2023)
+{% t dev.dictionary.j.1 %}
 
-## L
+## {% t dev.dictionary.l %} {#l}
 
-- (GSC) Lazy Link: GSC Script function reference getting the value at runtime to avoid linking issues
-- (Fast File) Linker: System to create a fast file
-- Localize: Translation data for a text entry
-- Lua: Scripting language, used for interface
-- Lua Interface; lui: Lua script for interface
+{% t dev.dictionary.l.1 %}
 
-## N
+## {% t dev.dictionary.n %} {#n}
 
-- Network constant string; net const string; ncs: Cached string or hash to reduce the data usage between the client and server (BG cache version for IW games)
+{% t dev.dictionary.n.1 %}
 
-## O
+## {% t dev.dictionary.o %} {#o}
 
-- Oodle: Compression library used to compress FF
+{% t dev.dictionary.o.1 %}
 
-## T
+## {% t dev.dictionary.t %} {#t}
 
-- Treyarch: Game dev
-- T1,T2, ...: Treyarch game number 1 (T1), number 2 (T2)... Black Ops 4 = T8
+{% t dev.dictionary.t.1 %}
 
-## R
+## {% t dev.dictionary.r %} {#r}
 
-- Raw file: Raw asset, usually text
+{% t dev.dictionary.r.1 %}
 
-## S
+## {% t dev.dictionary.s %} {#s}
 
-- Saturn; sat: code name for Black Ops 7
-- Scr String: Cached string id
-- Script File: Old Infinity Ward compiled gsc script format
-- Script Parse Tree; spt: Treyarch compiled gsc object
-- Sledgehammer Games: Game dev
-- S1,S2, ..: Sledgehammer Games game number 1 (S1), number 2 (S2)... Vanguard = S4
+{% t dev.dictionary.s.1 %}
 
-## X
+## {% t dev.dictionary.x %} {#x}
 
-- XFile: fast file
-- XFile block: fast file memory type
+{% t dev.dictionary.x.1 %}
 
-## W
+## {% t dev.dictionary.w %} {#w}
 
-- WNI: Compressed hash data structure
+{% t dev.dictionary.w.1 %}

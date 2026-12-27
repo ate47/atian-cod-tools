@@ -1,45 +1,45 @@
 ---
-title: XAsset Dumper
+title: tools.xasset-dumper.title
 layout: default
-parent: Tools
+parent: tools.index.title
 nav_order: 3
 ---
 
-# XAsset Dumper
+# {% t tools.xasset-dumper.title %} {#xasset-dumper}
 {: .no_toc }
 
-## XAssets dump
+## {% t tools.xasset-dumper.xassets-dump %} {#xassets-dump}
 
-For IW games, acts will load the assets from [Cordycep](https://github.com/Scobalula/Cordycep).
+{% t tools.xasset-dumper.xassets-dump.1 %}
 
-The command to dump the pools is `dp [poolname]`, not all the pools are available for a dump.
+{% t tools.xasset-dumper.xassets-dump.2 %}
 
-For example, to dump all the ddl from bo4, start bo4 and then in the terminal run
+{% t tools.xasset-dumper.xassets-dump.3 %}
 
 ```pwsh
 acts dp ddl
 ```
 
-It'll dump all the ddl files from the game memory.
+{% t tools.xasset-dumper.xassets-dump.4 %}
 
-For some assets, it is required to be in the corresponding mode or map. When using Cordycep, the corresponding fastfile should be loaded.
+{% t tools.xasset-dumper.xassets-dump.5 %}
 
-## XAsset type names
+## {% t tools.xasset-dumper.xasset-type-names %} {#xasset-type-names}
 
-Most of the names can be found in [ate47/t8-atian-menu](https://github.com/ate47/t8-atian-menu/tree/master/docs/notes).
+{% t tools.xasset-dumper.xasset-type-names.1 %}
 
-To find the names, the tool `exe_pool_dumper` can be used, it requires an exe dump.
+{% t tools.xasset-dumper.xasset-type-names.2 %}
 
-To fetch the params, the tool without any param can be used.
+{% t tools.xasset-dumper.xasset-type-names.3 %}
 
 ```pwsh
 acts exe_pool_dumper
 ```
 
-For example to dump the pool names of cw, the command is
+{% t tools.xasset-dumper.xasset-type-names.4 %}
 
 ```pwsh
 acts exe_pool_dumper cw.exe "zone" ""
 ```
 
-It'll create the file `pools.hpp`.
+{% t tools.xasset-dumper.xasset-type-names.5 %}

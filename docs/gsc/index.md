@@ -1,12 +1,12 @@
 ---
-title: GSC
+title: gsc.index.title
 layout: default
 nav_order: 4
 has_children: true
 permalink: /gsc/
 ---
 
-# GSC
+# {% t gsc.index.title %} {#gsc}
 {: .no_toc }
 
-The GSC (Game Script Code) language is used by the Call of Duty engines to control gameplay logic, missions, AI, and various in-game events.
+{% t gsc.index.gsc.1 %}

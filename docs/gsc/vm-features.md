@@ -1,187 +1,178 @@
 ---
-title: VM Features
+title: gsc.vm-features.title
 layout: default
-parent: GSC
+parent: gsc.index.title
 nav_order: 4
 ---
 
-# VM Features
+# {% t gsc.vm-features.title %} {#vm-features}
 {: .no_toc }
 
-This page is about the different changes between the GSC VMs. This is not a full list.
+{% t gsc.vm-features.vm-features.1 %}
 
-Except if mentioned, the opcodes are replaced from one version to another.
+{% t gsc.vm-features.vm-features.2 %}
 
-# Black Ops 3
+# {% t gsc.vm-features.black-ops-3 %} {#black-ops-3}
 
-## 0x1A to 0x1B
+## {% t gsc.vm-features.0x1a-to-0x1b %}
+{: #0x1a-to-0x1b }
 
-- Usage of 8 bits opcodes instead of 16 bits opcodes
+{% t gsc.vm-features.0x1a-to-0x1b.1 %}
 
-## 0x1B to 0x1C
+## {% t gsc.vm-features.0x1b-to-0x1c %}
+{: #0x1b-to-0x1c }
 
-- Usage of 16 bits opcodes with a flag used to describe the mod tool `0x4000` opcodes. 8192 limits
+{% t gsc.vm-features.0x1b-to-0x1c.1 %}
 
-# Black Ops 4
+# {% t gsc.vm-features.black-ops-4 %} {#black-ops-4}
 
-## 0x1C to 0x31
+## {% t gsc.vm-features.0x1c-to-0x31 %}
+{: #0x1c-to-0x31 }
 
-- Hash the strings in switches.
-- opcodes limit is now 4096, the mod tool flag is `0x1000`
-- Usage of linked global variables. (OP_GetGlobal instead of OP_GetLevel)
-- Usage of event_handler instead of callbacks called by the engine.
-- waittill is returning a structure instead of using variables.
-- waittilltimeout and waittillmatchtimeout operators.
-- waittillmatch is using a struct instead of a name.
-- array/struct inline init (`[...]` and `{...}`)
+{% t gsc.vm-features.0x1c-to-0x31.1 %}
 
-## 0x31 to 0x34
+## {% t gsc.vm-features.0x31-to-0x34 %}
+{: #0x31-to-0x34 }
 
-- Splitting into two different hashes, XHash(64 bits) and XHashScr(32 bits). The bo3 hashing isn't used any more.
-- Usage of XHash to store the script names.
-- requires implements array in scripts. (unknown usage)
-- childthread calls.
-- animations are now handled by the engine instead of custom operators.
+{% t gsc.vm-features.0x31-to-0x34.1 %}
 
-## 0x34 to 0x35
+## {% t gsc.vm-features.0x34-to-0x35 %}
+{: #0x34-to-0x35 }
 
-- Strings encryption
+{% t gsc.vm-features.0x34-to-0x35.1 %}
 
-## 0x35 to 0x36
+## {% t gsc.vm-features.0x35-to-0x36 %}
+{: #0x35-to-0x36 }
 
-- tbd
+{% t gsc.vm-features.0x35-to-0x36.1 %}
 
-# Black Ops Cold War
+# {% t gsc.vm-features.black-ops-cold-war %} {#black-ops-cold-war}
 
-## 0x36 to 0x37
+## {% t gsc.vm-features.0x36-to-0x37 %}
+{: #0x36-to-0x37 }
 
-- parameter reference (`*` in param names)
-- endoncallbackparam operator
-- &var operator
-- new iterator style
-- new merge of some operators (example: OP_Inc + OP_EvalLocalVarRef = OP_IncLocalVar)
+{% t gsc.vm-features.0x36-to-0x37.1 %}
 
-## 0x37 to 0x38
+## {% t gsc.vm-features.0x37-to-0x38 %}
+{: #0x37-to-0x38 }
 
-- Checksum emit functions
-- Reorder header
+{% t gsc.vm-features.0x37-to-0x38.1 %}
 
-# Modern Warfare III
+# {% t gsc.vm-features.modern-warfare-iii %} {#modern-warfare-iii}
 
-## mw22 to 0x8a
+## {% t gsc.vm-features.mw22-to-0x8a %} {#mw22-to-0x8a}
 
-- autoexec functions
-- code for varargs, not used
-- usage of gscobj format instead of gscbin
-- remove string encryption (probably an error, the code was there to decrypt them)
-- All the variables are now created at the start of the function
+{% t gsc.vm-features.mw22-to-0x8a.1 %}
 
-## 0x8a to 0x8b
+## {% t gsc.vm-features.0x8a-to-0x8b %}
+{: #0x8a-to-0x8b }
 
-- Add strings inside inlined dev block into devblock strings
-- Checksum emit functions
-- Strings encryption
-- OP_RegisterVariable replaced with OP_RegisterMultipleVariables
+{% t gsc.vm-features.0x8a-to-0x8b.1 %}
 
-# Black Ops 6
+# {% t gsc.vm-features.black-ops-6 %} {#black-ops-6}
 
-## 0x8b to 0x06
+## {% t gsc.vm-features.0x8b-to-0x06 %}
+{: #0x8b-to-0x06 }
 
-- remove inline file calls (example: `scripts\engine\system::register`)
-- flat_args operator
-- Replace XHashScr algorithm, now using secure hashes
-- Hash IStrings
-- Usage of event_handler instead of callbacks called by the engine.
-- varargs parameter
+{% t gsc.vm-features.0x8b-to-0x06.1 %}
 
-## 0x06 to 0x07
+## {% t gsc.vm-features.0x06-to-0x07 %}
+{: #0x06-to-0x07 }
 
-- tbd
+{% t gsc.vm-features.0x06-to-0x07.1 %}
 
-## 0x07 to 0x0b
+## {% t gsc.vm-features.0x07-to-0x0b %}
+{: #0x07-to-0x0b }
 
-- Campaign version, use T10Sp XHashScr algorithm
+{% t gsc.vm-features.0x07-to-0x0b.1 %}
 
-## 0x0b to 0x0c
+## {% t gsc.vm-features.0x0b-to-0x0c %}
+{: #0x0b-to-0x0c }
 
-- Multiplayer version, use T10 XHashScr algorithm
-- Keep opcodes from 0x0b
+{% t gsc.vm-features.0x0b-to-0x0c.1 %}
 
-## 0x0c to 0x0d
+## {% t gsc.vm-features.0x0c-to-0x0d %}
+{: #0x0c-to-0x0d }
 
-- Campaign version, use T10Sp XHashScr algorithm
-- Keep opcodes from 0x0b
+{% t gsc.vm-features.0x0c-to-0x0d.1 %}
 
-## 0x0d to 0x0e 
+## {% t gsc.vm-features.0x0d-to-0x0e %}
+{: #0x0d-to-0x0e }
 
-- Multiplayer version, use T10 XHashScr algorithm
+{% t gsc.vm-features.0x0d-to-0x0e.1 %}
 
-## 0x0e to 0x10
+## {% t gsc.vm-features.0x0e-to-0x10 %}
+{: #0x0e-to-0x10 }
 
-- missing 0x0f
-- new foreach format using getarraykeys instead of iterators.
+{% t gsc.vm-features.0x0e-to-0x10.1 %}
 
-## 0x10 to 0x11
+## {% t gsc.vm-features.0x10-to-0x11 %}
+{: #0x10-to-0x11 }
 
-- better constant values optimiser
+{% t gsc.vm-features.0x10-to-0x11.1 %}
 
-## 0x11 to 0x12
+## {% t gsc.vm-features.0x11-to-0x12 %}
+{: #0x11-to-0x12 }
 
-- `utility::array_contains_key` converted to operator `T10_ArrayContainsKey`
-- add operators to eval multiple local variable: `EvalLocalVariableCachedTriple` / `EvalLocalVariableCachedDouble`, double was in t9
+{% t gsc.vm-features.0x11-to-0x12.1 %}
 
-## 0x12 to 0x14
+## {% t gsc.vm-features.0x12-to-0x14 %}
+{: #0x12-to-0x14 }
 
-### V1
+### {% t gsc.vm-features.v1 %} {#v1}
 
-- missing 0x13
-- tbd
+{% t gsc.vm-features.v1.1 %}
 
-### V2
+### {% t gsc.vm-features.v2 %} {#v2}
 
-- new opcodes
+{% t gsc.vm-features.v2.1 %}
 
-# Black Ops 7
+# {% t gsc.vm-features.black-ops-7 %} {#black-ops-7}
 
-## 0x14
+## {% t gsc.vm-features.0x14 %}
+{: #0x14 }
 
-### V2 (beta)
+### {% t gsc.vm-features.v2-beta %} {#v2-beta}
 
-- Same structure and opcodes as Black Ops 6 0x14 revision
+{% t gsc.vm-features.v2-beta.1 %}
 
-### V3
+### {% t gsc.vm-features.v3 %} {#v3}
 
-- add `SAT_GetOmnVarHash` opcode and omnvar hash type
-- new opcodes
+{% t gsc.vm-features.v3.1 %}
 
-## 0x14 to 0x16
+## {% t gsc.vm-features.0x14-to-0x16 %}
+{: #0x14-to-0x16 }
 
-- use hash for notify
+{% t gsc.vm-features.0x14-to-0x16.1 %}
 
-## 0x16 to 0x18
+## {% t gsc.vm-features.0x16-to-0x18 %}
+{: #0x16-to-0x18 }
 
-- optimize `return undefined;` to `return;`
-- waittill returns something
+{% t gsc.vm-features.0x16-to-0x18.1 %}
 
-## 0x18 to 0x19
+## {% t gsc.vm-features.0x18-to-0x19 %}
+{: #0x18-to-0x19 }
 
-- endon operator doesn't use static amount of parameters (=can be used with flat_args)
-- same opcodes as vm 0x18
+{% t gsc.vm-features.0x18-to-0x19.1 %}
 
-## 0x19 to 0x1a
+## {% t gsc.vm-features.0x19-to-0x1a %}
+{: #0x19-to-0x1a }
 
-- tbd
+{% t gsc.vm-features.0x19-to-0x1a.1 %}
 
-# Modern Warfare IV
+# {% t gsc.vm-features.modern-warfare-iv %} {#modern-warfare-iv}
 
-## 0x1a
+## {% t gsc.vm-features.0x1a %}
+{: #0x1a }
 
-- new opcodes
+{% t gsc.vm-features.0x1a.1 %}
 
-## 0x1a to 0x1b
+## {% t gsc.vm-features.0x1a-to-0x1b-1 %}
+{: #0x1a-to-0x1b-1 }
 
-- Remove pointer BuiltinFunctionCallPointer and BuiltinMethodCallPointer operators
+{% t gsc.vm-features.0x1a-to-0x1b-1.1 %}
 
-## 0x1b to 0x1c
+## {% t gsc.vm-features.0x1b-to-0x1c-1 %}
+{: #0x1b-to-0x1c-1 }
 
-- Replace integer encoding, no GetByte/GetNegByte operator, add NegUnsignedLongInteger
+{% t gsc.vm-features.0x1b-to-0x1c-1.1 %}

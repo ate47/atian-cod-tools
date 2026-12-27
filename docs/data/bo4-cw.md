@@ -1,17 +1,15 @@
 ---
-title: Black Ops 4/Cold War Errors
+title: data.bo4-cw.title
 layout: default
-parent: Data
+parent: data.index.title
 nav_order: 1
 ---
 
-# Black Ops 4/Cold War Errors
+# {% t data.bo4-cw.title %} {#black-ops-4cold-war-errors}
 {: .no_toc }
 
-List of the runtime errors known for Black Ops 4 and Cold War, they use the same codes. See
-[T8/T9 Runtime Errors]({% link dev/t89-runtime-errors.md %}) to know how to read them.
+{% t data.bo4-cw.black-ops-4cold-war-errors.1 %}
 
-This page is generated from [config/errors_t89.tsv](https://github.com/ate47/atian-cod-tools/blob/main/config/errors_t89.tsv),
-{{ site.data.errors_t89.size }} errors.
+{% t data.bo4-cw.black-ops-4cold-war-errors.2 %}
 
 {% include errors_table.html errors=site.data.errors_t89 show_name=true %}

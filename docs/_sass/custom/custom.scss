@@ -30,3 +30,17 @@
 ::selection {
   background: #cfe8d8;
 }
+
+// Language switcher (_includes/header_custom.html)
+.lang-switch {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-right: 1rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+
+  .lang-switch-current {
+    font-weight: 600;
+  }
+}

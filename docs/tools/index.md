@@ -1,12 +1,12 @@
 ---
-title: Tools
+title: tools.index.title
 layout: default
 nav_order: 3
 has_children: true
 permalink: /tools/
 ---
 
-# Tools
+# {% t tools.index.title %} {#tools}
 {: .no_toc }
 
-Utilities of the acts command line and UI.
+{% t tools.index.tools.1 %}

@@ -1,21 +1,19 @@
 ---
-title: BO4/CW Errors
+title: ui.t89-errors.title
 layout: default
-parent: UI
+parent: ui.index.title
 nav_order: 5
 ---
 
-# BO4/CW Errors
+# {% t ui.t89-errors.title %} {#bo4cw-errors}
 {: .no_toc }
 
-Menu: `Games/Black Ops 4/T89 Errors`
+{% t ui.t89-errors.bo4cw-errors.1 %}
 
-![BO4/CW Errors window]({{ '/img/ui-tools/bo4-cw-errors.png' | relative_url }})
+{% t ui.t89-errors.bo4cw-errors.2 %}
 
-Convert the error codes of Black Ops 4 and Black Ops Cold War, see [T8/T9 Runtime Errors]({% link dev/t89-runtime-errors.md %}).
+{% t ui.t89-errors.bo4cw-errors.3 %}
 
-- **Error Encoder**: type a numeric `Error code` to get its `Encoded` form (four words). Check
-  `Alternative` to use the alternative dictionary.
-- **Error Decoder**: type the four words of an error in `Error message` to get the `Decoded code`.
+{% t ui.t89-errors.bo4cw-errors.4 %}
 
-The result fields are read-only and are updated while typing, invalid input is reported in the result field.
+{% t ui.t89-errors.bo4cw-errors.5 %}
