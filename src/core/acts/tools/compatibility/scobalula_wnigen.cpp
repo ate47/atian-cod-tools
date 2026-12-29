@@ -5,6 +5,7 @@
 #include <deps/scobalula_wni.hpp>
 #include <utils/compress_utils.hpp>
 #include <tools/compatibility/scobalula_wnigen.hpp>
+#include <BS_thread_pool.hpp>
 
 namespace compatibility::scobalula::wnigen {
     int
@@ -314,24 +315,38 @@ namespace compatibility::scobalula::wnigen {
         }
 
         int wni_merge(int argc, const char* argv[]) {
-            if (tool::NotEnoughParam(argc, 2))
+            if (tool::NotEnoughParam(argc, 2)) {
                 return tool::BAD_USAGE;
-
-            std::vector<std::filesystem::path> files{};
-
-            utils::GetFileRecurseExt(argv[2], files, ".wni\0");
+            }
+            std::filesystem::path in{ argv[2] };
+            std::filesystem::path out{ argv[3] };
+            int64_t numThreads{ tool::NotEnoughParam(argc, 3) ? 0ll : utils::ParseFormatInt(argv[4]) };
 
             std::map<std::string, std::unordered_set<uint64_t>> dataMap{};
-            for (std::filesystem::path& p : files) {
-                size_t count{};
-                deps::scobalula::wni::ReadWNIFiles(p, [&dataMap, &count](uint64_t hash, const char* str) {
-                    dataMap[str].insert(hash);
-                    count++;
-                });
-                LOG_INFO("Loaded {}: {} hash(es)", p.string(), count);
-            }
+            std::mutex mtx{};
+            std::vector<std::filesystem::path> files{};
+            utils::GetFileRecurseExt(in, files, ".wni\0");
 
-            return CompressWNIFile(dataMap, argv[3]);
+            BS::thread_pool pool{ (BS::concurrency_t)numThreads };
+            pool.detach_loop({}, files.size(), [&files, &mtx, &dataMap](size_t idx) -> void {
+                std::map<std::string, std::unordered_set<uint64_t>> localDataMap{};
+
+                deps::scobalula::wni::ReadWNIFiles(files[idx], [&localDataMap](uint64_t hash, const char* str) -> void {
+                    localDataMap[str].insert(hash);
+                });
+
+                {
+                    std::lock_guard lg{ mtx };
+                    for (auto& [str, hashes] : localDataMap) {
+                        dataMap[str].insert(hashes.begin(), hashes.end());
+                    }
+                    LOG_INFO("loaded {} hash(es) from {}", localDataMap.size(), files[idx].string());
+                }
+            });
+
+            pool.wait();
+
+            return CompressWNIFile(dataMap, out);
         }
 
         ADD_TOOL(wni_r, "compatibility", " [input] [output] [type=csv,txt]", "Read WNI file/dir", wni_r);
@@ -339,6 +354,6 @@ namespace compatibility::scobalula::wnigen {
         ADD_TOOL(
             wni_gen, "compatibility", " [input] (output=input.wni) (algorithms=all)+", "Gen WNI file with algo", wni_gen
         );
-        ADD_TOOL(wni_merge, "compatibility", " [input] [output]", "Merge all WNI files into one", wni_merge);
+        ADD_TOOL(wni_merge, "compatibility", " [input] [output] (threads)", "Merge all WNI files into one", wni_merge);
     } // namespace
 } // namespace compatibility::scobalula::wnigen
