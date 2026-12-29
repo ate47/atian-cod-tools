@@ -32,7 +32,7 @@ namespace hashutils {
         return &asyncMutex;
     }
 
-    const std::unordered_map<uint64_t, const char*>& GetMap() { return core::hashes::GetMap(); }
+    const core::hashes::HashStoreMap& GetMap() { return core::hashes::GetMap(); }
 
     void* AllocHashMemory(size_t len) { return core::hashes::AllocHashMemory(len); }
 
@@ -72,22 +72,14 @@ namespace hashutils {
 
             for (std::filesystem::path& p : wnipaths) {
                 pi.Report(loaded++, numFiles, std::format("Loading WNI {}...", p.string()));
-                if (!deps::scobalula::wni::ReadWNIFile(
-                        p,
-                        [](uint64_t hash, const char* str) { AddPrecomputed(hash, str, true, false); },
-                        [](size_t len) -> void* { return core::hashes::AllocHashMemory(len); }
-                    )) {
+                if (!deps::scobalula::wni::LoadHashFile(p)) {
                     LOG_ERROR("Error when reading WNI files");
                 };
             }
 
             for (std::filesystem::path& p : cdbpaths) {
                 pi.Report(loaded++, numFiles, std::format("Loading CDB {}...", p.string()));
-                if (!deps::dzporter::cdb::ReadCDBFile(
-                        p,
-                        [](uint64_t hash, const char* str) { AddPrecomputed(hash, str, true, false); },
-                        [](size_t len) -> void* { return core::hashes::AllocHashMemory(len); }
-                    )) {
+                if (!deps::dzporter::cdb::LoadHashFile(p)) {
                     LOG_ERROR("Error when reading CDB files");
                 };
             }

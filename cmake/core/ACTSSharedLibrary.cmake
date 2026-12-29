@@ -83,14 +83,18 @@ install(
     DIRECTORY
         ${CMAKE_SOURCE_DIR}/src/core/shared/
         ${CMAKE_SOURCE_DIR}/deps/miniz-cpp
+        ${CMAKE_SOURCE_DIR}/deps/thread-pool/include/
     DESTINATION include
 )
 target_include_directories(ACTSSharedLibrary
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/core/shared/>
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/deps/miniz-cpp>
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/deps/thread-pool/include>
         $<INSTALL_INTERFACE:include>
 )
+
+target_link_libraries(ACTSSharedLibrary PUBLIC unordered_dense::unordered_dense)
 
 install_common_defs(ACTSSharedLibrary ACTS::)
 if(NOT MSVC)

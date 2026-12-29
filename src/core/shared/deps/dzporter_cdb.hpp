@@ -15,11 +15,13 @@ namespace deps::dzporter::cdb {
 
     bool ReadCDBFiles(
         std::filesystem::path p, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr
+        std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr,
+        std::function<void(size_t numHashes)> reserveHashes = {}
     );
     bool ReadCDBFile(
         std::filesystem::path p, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr
+        std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr,
+        std::function<void(size_t numHashes)> reserveHashes = {}
     );
     void CompressCDBFile(
         std::unordered_map<uint64_t, const char*>& dataMap, const std::filesystem::path& out,
@@ -29,5 +31,5 @@ namespace deps::dzporter::cdb {
         std::map<std::string, std::unordered_set<uint64_t>>& dataMap, const std::filesystem::path& out,
         utils::compress::CompressionAlgorithm algorithm = CDB_DEFAULT_COMPRESSION
     );
-    void LoadHashFile(std::filesystem::path p);
+    bool LoadHashFile(std::filesystem::path p);
 } // namespace deps::dzporter::cdb

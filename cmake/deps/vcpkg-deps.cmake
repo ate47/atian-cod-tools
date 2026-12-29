@@ -107,6 +107,7 @@ if (BUILD_TESTS)
     find_package(Catch2 3 CONFIG REQUIRED)
 endif()
 
+find_package(unordered_dense CONFIG REQUIRED)
 find_package(magic_enum CONFIG REQUIRED)
 find_package(RapidJSON CONFIG REQUIRED)
 

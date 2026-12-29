@@ -1,13 +1,25 @@
 #pragma once
 #include <utils/hash.hpp>
+#include <ankerl/unordered_dense.h>
 
 namespace core::hashes {
+    // the entries are only inserted, never removed or updated
+    // the keys can't be used directly as the hash: they are masked to 60 (or 32) bits and
+    // unordered_dense takes the bucket from the top bits, so the default mixing hash is required
+    using HashStoreMap = ankerl::unordered_dense::map<uint64_t, const char*>;
+
     /*
      * Alloc string hash memory, it is used to store the hashes
      * @param len size
      * @return allocated memory
      */
     void* AllocHashMemory(size_t len);
+
+    /*
+     * Reserve entries for incoming hashes
+     * @param numHashes count
+     */
+    void ReserveHashEntries(size_t numHashes);
 
     /*
      * Clone a string
@@ -24,7 +36,7 @@ namespace core::hashes {
     /*
      * @return the hash map
      */
-    const std::unordered_map<uint64_t, const char*>& GetMap();
+    const HashStoreMap& GetMap();
 
     /*
      * Add a hash into the map

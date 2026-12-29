@@ -401,7 +401,7 @@ namespace {
         if (!actscli::options().noDefaultHash) {
             LOG_INFO("Dumping hashmap...");
 
-            const auto& hashmap = hashutils::GetMap();
+            const core::hashes::HashStoreMap& hashmap = hashutils::GetMap();
 
             auto hashmapoffset = CreateBlock(hashmap.size() * sizeof(ActsPackHash));
 

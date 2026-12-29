@@ -5,12 +5,14 @@
 #include <core/bytebuffer.hpp>
 #include <core/bytebuffer_file.hpp>
 #include <core/hashes/hash_store.hpp>
+#include <BS_thread_pool.hpp>
 
 namespace deps::dzporter::cdb {
     namespace {
         void CDBRead(
             core::bytebuffer::FileReader& reader, std::function<void(uint64_t hash, const char* str)>& each,
-            std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+            std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+            std::function<void(size_t numHashes)> reserveHashes
         ) {
 
             NameDatabaseHeader header;
@@ -29,6 +31,10 @@ namespace deps::dzporter::cdb {
 
             if (!header.entries) {
                 return; // nothing to read
+            }
+
+            if (reserveHashes) {
+                reserveHashes(header.entries);
             }
 
             std::unique_ptr<byte[]> decompressed{ std::make_unique<byte[]>(header.decompressedSize) };
@@ -156,7 +162,8 @@ namespace deps::dzporter::cdb {
 
     bool ReadCDBFile(
         std::filesystem::path path, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+        std::function<void(size_t numHashes)> reserveHashes
     ) {
         std::vector<byte> buff{};
         LOG_DEBUG("Read {}", path.string());
@@ -169,7 +176,7 @@ namespace deps::dzporter::cdb {
         core::bytebuffer::FileReader reader{ is };
 
         try {
-            CDBRead(reader, each, allocMemory, loadMutex);
+            CDBRead(reader, each, allocMemory, loadMutex, reserveHashes);
             return true;
         } catch (std::runtime_error& err) {
             LOG_ERROR("Can't read {}: {}", path.string(), err.what());
@@ -179,24 +186,28 @@ namespace deps::dzporter::cdb {
 
     bool ReadCDBFiles(
         std::filesystem::path path, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+        std::function<void(size_t numHashes)> reserveHashes
     ) {
         std::vector<std::filesystem::path> paths{};
 
         utils::GetFileRecurseExt(path, paths, ".cdb\0");
 
         for (const std::filesystem::path& p : paths) {
-            if (!ReadCDBFile(p, each, allocMemory, loadMutex))
+            if (!ReadCDBFile(p, each, allocMemory, loadMutex, reserveHashes)) {
                 return false;
+            }
         }
         return true;
     }
 
-    void LoadHashFile(std::filesystem::path p) {
-        ReadCDBFiles(
+    bool LoadHashFile(std::filesystem::path p) {
+        return ReadCDBFiles(
             p,
             [](uint64_t hash, const char* str) { core::hashes::AddPrecomputed(hash, str, false); },
-            core::hashes::AllocHashMemory
+            core::hashes::AllocHashMemory,
+            nullptr,
+            core::hashes::ReserveHashEntries
         );
     }
 } // namespace deps::dzporter::cdb
