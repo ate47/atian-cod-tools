@@ -1,8 +1,10 @@
 #include <includes.hpp>
+#include <cli/cli_options.hpp>
 #include <core/bytebuffer.hpp>
 #include <rapidcsv.h>
 #include <utils/compress_utils.hpp>
 #include <deps/dzporter_cdb.hpp>
+#include <BS_thread_pool.hpp>
 
 namespace {
     constexpr uint32_t NDH_HEADER = 0x42444E50;
@@ -136,6 +138,67 @@ namespace {
         return tool::OK;
     }
 
+    int dzporter_cdb_merge(int argc, const char* argv[]) {
+        bool help{};
+        int64_t numThreads{};
+        const char* comp{};
+        bool applyMask{};
+
+        cli::options::CliOptions opts{};
+        opts.addOption(&help, "show help", "--help", "", "-h")
+            .addOption(&comp, "compression", "--comp", " (comp)", "-c")
+            .addOption(&applyMask, "apply mask", "--mask", "", "-m")
+            .addOption(&numThreads, "number of threads, 0 for the default", "--threads", " [n]", "-t");
+
+        if (!opts.ComputeOptions(2, argc, argv) || help) {
+            opts.PrintOptions();
+            return help ? tool::OK : tool::BAD_USAGE;
+        }
+
+        if (opts.NotEnoughParam(2)) {
+            return tool::BAD_USAGE;
+        }
+
+        utils::compress::CompressionAlgorithm alg{ comp ? utils::compress::GetConfigName(comp)
+                                                        : deps::dzporter::cdb::CDB_DEFAULT_COMPRESSION };
+
+        std::filesystem::path in{ opts[0] };
+        std::filesystem::path out{ opts[1] };
+
+        std::map<std::string, std::unordered_set<uint64_t>> dataMap{};
+        std::mutex mtx{};
+        std::vector<std::filesystem::path> files{};
+        utils::GetFileRecurseExt(in, files, ".cdb\0");
+
+        BS::thread_pool pool{ (BS::concurrency_t)numThreads };
+        pool.detach_loop({}, files.size(), [&files, &mtx, &dataMap, applyMask](size_t idx) -> void {
+            std::map<std::string, std::unordered_set<uint64_t>> localDataMap{};
+
+            deps::dzporter::cdb::ReadCDBFiles(
+                files[idx],
+                applyMask
+                ? (std::function<void(uint64_t hash, const char* str)>)
+                      [&localDataMap](uint64_t hash, const char* str)
+                          -> void { localDataMap[str].insert(hash & hash::MASK60); }
+                : [&localDataMap](uint64_t hash, const char* str) -> void { localDataMap[str].insert(hash); }
+            );
+
+            {
+                std::lock_guard lg{ mtx };
+                for (auto& [str, hashes] : localDataMap) {
+                    dataMap[str].insert(hashes.begin(), hashes.end());
+                }
+                LOG_INFO("loaded {} hash(es) from {}", localDataMap.size(), files[idx].string());
+            }
+        });
+
+        pool.wait();
+
+        deps::dzporter::cdb::CompressCDBFile(dataMap, out, alg);
+
+        return tool::OK;
+    }
+
     int dzporter_cdb_recompress(int argc, const char* argv[]) {
         if (tool::NotEnoughParam(argc, 2)) {
             return tool::BAD_USAGE;
@@ -165,7 +228,8 @@ namespace {
     }
 
     ADD_TOOL(dzporter_cdb_read, "compatibility", " [file]", "read cdb file", dzporter_cdb_read);
-    ADD_TOOL(dzporter_cdb_recompress, "compatibility", " [in] [out]", "read cdb file", dzporter_cdb_recompress);
+    ADD_TOOL(dzporter_cdb_recompress, "compatibility", " [in] [out]", "recompress cdb file", dzporter_cdb_recompress);
+    ADD_TOOL(dzporter_cdb_merge, "compatibility", " [in] [out] (-t [threads])", "merge cdb file", dzporter_cdb_merge);
     ADD_TOOL(
         dzporter_cdb_gen_csv, "compatibility", " [input] (output=input.cbd)", "Gen CDB file from csv",
         dzporter_cdb_gen_csv

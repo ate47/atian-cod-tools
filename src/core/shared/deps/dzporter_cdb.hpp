@@ -1,7 +1,10 @@
 #pragma once
+#include <utils/compress_utils.hpp>
 
 namespace deps::dzporter::cdb {
     constexpr uint32_t CDB_MAGIC = 0x42444E50;
+    constexpr utils::compress::CompressionAlgorithm CDB_DEFAULT_COMPRESSION =
+        utils::compress::COMP_LZ4 | utils::compress::COMP_HIGH_COMPRESSION;
 
     struct NameDatabaseHeader {
         uint32_t magic;
@@ -18,8 +21,13 @@ namespace deps::dzporter::cdb {
         std::filesystem::path p, std::function<void(uint64_t hash, const char* str)> each,
         std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr
     );
-    void CompressCDBFile(std::unordered_map<uint64_t, const char*>& dataMap, const std::filesystem::path& out);
-    void
-    CompressCDBFile(std::map<std::string, std::unordered_set<uint64_t>>& dataMap, const std::filesystem::path& out);
+    void CompressCDBFile(
+        std::unordered_map<uint64_t, const char*>& dataMap, const std::filesystem::path& out,
+        utils::compress::CompressionAlgorithm algorithm = CDB_DEFAULT_COMPRESSION
+    );
+    void CompressCDBFile(
+        std::map<std::string, std::unordered_set<uint64_t>>& dataMap, const std::filesystem::path& out,
+        utils::compress::CompressionAlgorithm algorithm = CDB_DEFAULT_COMPRESSION
+    );
     void LoadHashFile(std::filesystem::path p);
 } // namespace deps::dzporter::cdb
