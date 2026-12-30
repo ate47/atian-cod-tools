@@ -18,6 +18,11 @@
  *   acts test "[hashstore][benchmark][memory]"
  *
  * The number of hashes is 1000000 by default, it can be changed with the environment variable ACTS_BENCH_HASHES.
+ *
+ * The [real] tests use the CDB files of the hash index (acts download_hash_index), read from the package_index
+ * directory next to the program, or from the directory of the environment variable ACTS_BENCH_HASH_DIR:
+ *
+ *   acts test "[hashstore][benchmark][real]" --benchmark-samples 20
  */
 
 namespace {
@@ -146,6 +151,60 @@ namespace {
         };
     }
 
+    std::vector<std::filesystem::path> FindRealHashFiles() {
+        const char* custom{ std::getenv("ACTS_BENCH_HASH_DIR") };
+        std::filesystem::path dir{ custom ? std::filesystem::path{ custom } : utils::GetProgDir() / "package_index" };
+        std::vector<std::filesystem::path> files{};
+        utils::GetFileRecurseExt(dir, files, ".cdb\0");
+        std::sort(files.begin(), files.end());
+        return files;
+    }
+
+    // same as the loading of the hash index: all the files into the same map, with a reserve per file
+    template<typename Map>
+    size_t LoadFiles(
+        Map& map, core::memory_allocator::MemoryAllocator& alloc, const std::vector<std::filesystem::path>& files,
+        bool reserve
+    ) {
+        std::function<void(size_t)> reserveHashes{};
+        if (reserve) {
+            reserveHashes = [&map](size_t count) { map.reserve(count + map.size()); };
+        }
+        for (const std::filesystem::path& file : files) {
+            deps::dzporter::cdb::ReadCDBFile(
+                file,
+                [&map](uint64_t hash, const char* str) { Insert(map, hash, str); },
+                [&alloc](size_t len) -> void* { return alloc.Alloc<byte>(len); },
+                nullptr,
+                reserveHashes
+            );
+        }
+        return map.size();
+    }
+
+    template<typename Map>
+    void BenchmarkRealLoad(const char* name, const std::vector<std::filesystem::path>& files, bool reserve) {
+        BENCHMARK_ADVANCED(std::string{ name })(Catch::Benchmark::Chronometer meter) {
+            std::vector<Map> maps(meter.runs());
+            std::vector<core::memory_allocator::MemoryAllocator> allocs(meter.runs());
+            meter.measure([&](int i) { return LoadFiles(maps[i], allocs[i], files, reserve); });
+        };
+    }
+
+    template<typename Map>
+    void BenchmarkRealLookup(
+        const std::string& name, const std::vector<std::filesystem::path>& files, const std::vector<uint64_t>& hits,
+        const std::vector<uint64_t>& misses
+    ) {
+        Map map{};
+        core::memory_allocator::MemoryAllocator alloc{};
+        LoadFiles(map, alloc, files, true);
+
+        // 1000000 lookups per run
+        BENCHMARK(name + ": 1M lookup hits") { return Lookup(map, hits); };
+        BENCHMARK(name + ": 1M lookup misses") { return Lookup(map, misses); };
+    }
+
     // memory requested by the containers, the overhead of the system allocator (per node) isn't included
     struct MemoryCounter {
         static inline size_t current{};
@@ -204,6 +263,23 @@ namespace {
             MemoryCounter::blocks - blocksBefore
         );
     }
+
+    template<typename Map>
+    std::string MeasureRealMemory(const char* name, const std::vector<std::filesystem::path>& files, bool reserve) {
+        MemoryCounter::peak = MemoryCounter::current;
+        const size_t before{ MemoryCounter::current };
+
+        Map map{};
+        core::memory_allocator::MemoryAllocator alloc{};
+        LoadFiles(map, alloc, files, reserve);
+
+        return std::format(
+            "{:<36} used {:6.1f} MiB, peak {:6.1f} MiB\n",
+            name,
+            (MemoryCounter::current - before) / 1048576.0,
+            (MemoryCounter::peak - before) / 1048576.0
+        );
+    }
 } // namespace
 
 TEST_CASE("benchmark: hash store container, load", "[.][lib][hashstore][benchmark][load]") {
@@ -247,6 +323,59 @@ TEST_CASE("benchmark: hash store container, CDB file load", "[.][lib][hashstore]
     BenchmarkCDB<StdMap>("CDB into std::unordered_map, reserved", file, true);
     BenchmarkCDB<DenseMap>("CDB into unordered_dense", file, false);
     BenchmarkCDB<DenseMap>("CDB into unordered_dense, reserved", file, true);
+}
+
+TEST_CASE("benchmark: hash store container, real hash index", "[.][lib][hashstore][benchmark][real]") {
+    const std::vector<std::filesystem::path> files{ FindRealHashFiles() };
+    if (files.empty()) {
+        SKIP("no CDB file, run acts download_hash_index");
+    }
+
+    std::vector<uint64_t> hits{};
+    {
+        StdMap expected{};
+        DenseMap dense{};
+        core::memory_allocator::MemoryAllocator alloc{};
+        REQUIRE(LoadFiles(expected, alloc, files, false) == LoadFiles(dense, alloc, files, true));
+        for (const auto& [key, value] : expected) {
+            const auto it = dense.find(key);
+            if (it == dense.end() || std::strcmp(it->second, value)) {
+                FAIL("different value for the key " << key);
+            }
+            hits.push_back(key);
+        }
+    }
+    WARN(files.size() << " file(s), " << hits.size() << " unique hashes");
+
+    std::mt19937_64 random{ 0x41435453 };
+    std::shuffle(hits.begin(), hits.end(), random);
+    hits.resize(std::min<size_t>(hits.size(), 1000000));
+    std::vector<uint64_t> misses(hits.size());
+    for (uint64_t& miss : misses) {
+        miss = random() & hash::MASK60;
+    }
+
+    BenchmarkRealLoad<StdMap>("load: std::unordered_map", files, false);
+    BenchmarkRealLoad<StdMap>("load: std::unordered_map, reserved", files, true);
+    BenchmarkRealLoad<DenseMap>("load: unordered_dense", files, false);
+    BenchmarkRealLoad<DenseMap>("load: unordered_dense, reserved", files, true);
+
+    BenchmarkRealLookup<StdMap>("std::unordered_map", files, hits, misses);
+    BenchmarkRealLookup<DenseMap>("unordered_dense", files, hits, misses);
+}
+
+TEST_CASE("benchmark: hash store container, real hash index memory", "[.][lib][hashstore][benchmark][memory][real]") {
+    const std::vector<std::filesystem::path> files{ FindRealHashFiles() };
+    if (files.empty()) {
+        SKIP("no CDB file, run acts download_hash_index");
+    }
+
+    std::string report{ "containers only, without the strings\n" };
+    report += MeasureRealMemory<CountedStdMap>("std::unordered_map", files, false);
+    report += MeasureRealMemory<CountedStdMap>("std::unordered_map, reserved", files, true);
+    report += MeasureRealMemory<CountedDenseMap>("unordered_dense", files, false);
+    report += MeasureRealMemory<CountedDenseMap>("unordered_dense, reserved", files, true);
+    WARN(report);
 }
 
 TEST_CASE("benchmark: hash store container, memory", "[.][lib][hashstore][benchmark][memory]") {
