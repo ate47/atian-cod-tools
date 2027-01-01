@@ -31,16 +31,17 @@ namespace core::acef::opaque_strings {
         size_t blockDataSize = sizeof(uint32_t) + locsSize + strmemorySize;
         byte* blockData = alloc.Alloc<byte>(blockDataSize);
 
+        AcefBlock block{};
+        block.name = hash::Hash64(utils::va(ACEF_HASH_FMT, type, vmid));
+        block.data = blockData;
+        block.size = blockDataSize;
+
         *(uint32_t*)blockData = (uint32_t)locs.size(); // count
         blockData += sizeof(uint32_t);
         std::memcpy(blockData, locs.data(), locsSize); // locs
         blockData += locsSize;
         std::memcpy(blockData, strmemory.data(), strmemorySize); // string memory
 
-        AcefBlock block{};
-        block.name = hash::Hash64(utils::va(ACEF_HASH_FMT, type, vmid));
-        block.data = blockData;
-        block.size = blockDataSize;
         return block;
     }
 
