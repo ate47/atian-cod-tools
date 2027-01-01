@@ -1,10 +1,12 @@
-#include <includes.hpp>
+#include <includes_shared.hpp>
+#include <utils/utils.hpp>
+#include <utils/compress_utils.hpp>
+#include <core/extension/acef.hpp>
 #include <core/memory_allocator.hpp>
 #include <core/bytebuffer_file.hpp>
-#include <utils/compress_utils.hpp>
-#include "acts_extension.hpp"
+#include <utils/data_utils.hpp>
 
-namespace acts::extension {
+namespace core::acef {
     namespace {
 
         struct AcefFileLoc {
@@ -29,6 +31,8 @@ namespace acts::extension {
             return;
         try {
             utils::InFileCE is{ loc->path, true, std::ios::binary };
+            LOG_TRACE("sync {} acef data", loc->path.string());
+            utils::Timestamp tsms{ utils::GetTimestamp() };
 
             core::bytebuffer::FileReader reader{ is };
 
@@ -137,6 +141,7 @@ namespace acts::extension {
                     reader.Skip(blockHeader.blockSize);
                 }
             }
+            LOG_TRACE("sync done in {}", utils::data::PrettyTime((utils::GetTimestamp() - tsms) / 1000.0));
         } catch (std::runtime_error& e) {
             LOG_WARNING("Can't load acef file {}: {}", loc->path.string(), e.what());
         }
@@ -165,7 +170,7 @@ namespace acts::extension {
         });
     }
 
-    void GetExtensionData(uint64_t path, AcefArray** data, size_t* count) {
+    void GetExtensionData(uint64_t path, AcefArray** data, size_t* count, std::filesystem::path file) {
         LoadExtensionFiles(); // force loading of the data
 
         auto it{ acefdata.map.find(path) };
@@ -176,6 +181,9 @@ namespace acts::extension {
         }
 
         for (size_t i = 0; i < it->second.locs.size(); i++) {
+            if (!file.empty() && it->second.locs[i]->path != file) {
+                continue;
+            }
             // data data
             LoadExtensionFile(it->second.locs[i], false);
 
@@ -183,4 +191,84 @@ namespace acts::extension {
             *count = it->second.allocs.size();
         }
     }
-} // namespace acts::extension
+
+    void CompressACEFBlock(
+        AcefBlock* blocks, size_t blocksCount, utils::compress::CompressionAlgorithm alg,
+        const std::filesystem::path& outFile
+    ) {
+        AcefHeader header{};
+        header.magic = ACEF_MAGIC;
+        header.version = ACEF_VERSION_LATEST;
+        header.flags = 0;
+        if (std::endian::native == std::endian::big)
+            header.flags |= ACEF_BIGENDIAN;
+        header.headerSize = (uint32_t)sizeof(AcefHeader);
+        header.sizeObjectHeader = (uint32_t)sizeof(AcefBlockHeader);
+        header.numObjects = (uint32_t)blocksCount;
+        header.compress = (uint64_t)alg;
+
+        header.compressedSize = 0;
+        header.decompressedSize = 0;
+        header.windowSize = 0;
+
+        std::vector<byte> tmpCompressed{};
+        std::vector<byte> data{};
+
+        utils::Allocate<decltype(header)>(data);
+
+        LOG_INFO("Building {} with {} block(s)", outFile.string(), blocksCount);
+
+        for (size_t i = 0; i < blocksCount; i++) {
+            AcefBlock& block{ blocks[i] };
+            size_t sizeCompressed{ utils::compress::GetCompressSize(alg, block.size) };
+
+            tmpCompressed.resize(sizeCompressed);
+
+            LOG_TRACE("compressing {}B using {}", utils::FancyNumber(block.size), alg);
+            utils::Timestamp pre{ utils::GetTimestamp() };
+            if (!utils::compress::Compress(alg, tmpCompressed.data(), &sizeCompressed, block.data, block.size)) {
+                throw std::runtime_error("Can't compress data block");
+            }
+            size_t diff{ (size_t)(utils::GetTimestamp() - pre) };
+            LOG_TRACE("done in {}ms", diff);
+
+            AcefBlockHeader blockHeader;
+            blockHeader.blockSize = (uint32_t)sizeCompressed;
+            blockHeader.decompSize = (uint32_t)block.size;
+            blockHeader.checkLoc = (uint32_t)data.size();
+            blockHeader.dataOffset = header.decompressedSize;
+            blockHeader.blockId = block.name;
+
+            size_t oldLen{ data.size() };
+            utils::WriteValue(data, &blockHeader, sizeof(blockHeader));
+            utils::WriteValue(data, tmpCompressed.data(), sizeCompressed);
+
+            LOG_DEBUG(
+                "add new block at h=0x{:x}:len=0x{:x} -> tlen=0x{:x}",
+                blockHeader.checkLoc,
+                data.size() - oldLen,
+                sizeCompressed + sizeof(blockHeader)
+            );
+
+            header.decompressedSize += (uint32_t)block.size;
+            header.compressedSize += (uint32_t)sizeCompressed;
+            if (header.windowSize < sizeCompressed) {
+                header.windowSize = (uint32_t)sizeCompressed;
+            }
+        }
+
+        std::memcpy(data.data(), &header, sizeof(header));
+
+        if (!utils::WriteFile(outFile, data)) {
+            throw std::runtime_error(std::format("Can't write file {}", outFile.string()));
+        }
+
+        LOG_INFO(
+            "done in {} {}B -> {}B ({}% saved)",
+            outFile.string(),
+            utils::FancyNumber(header.decompressedSize),
+            utils::FancyNumber(header.compressedSize),
+            100 - (int64_t)(100 * (size_t)header.compressedSize / header.decompressedSize)
+        );
+    }
+} // namespace core::acef

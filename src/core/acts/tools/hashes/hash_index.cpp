@@ -5,6 +5,7 @@
 #include <deps/scobalula_wni.hpp>
 #include <deps/dzporter_cdb.hpp>
 #include <tools/compatibility/acts_acef.hpp>
+#include <core/extension/acef_hash.hpp>
 
 namespace {
     // for now the cdb loading has the lowest memory footprint, but none are any faster
@@ -98,19 +99,25 @@ namespace {
         bool showHelp{};
         bool showIndexes{};
         bool mergeAfter{};
+        bool noMergeAfter{};
         bool allIndexes{};
         const char* compressionFormat{};
         const char* path{};
         opts.addOption(&showHelp, "show help", "--help", "", "-h");
         opts.addOption(&showIndexes, "print know hash indexes", "--list", "", "-l");
         opts.addOption(&allIndexes, "download all indexes", "--all", "", "-a");
-        opts.addOption(&mergeAfter, "merge hashes after download", "--merge", "", "-m");
+        opts.addOption(&noMergeAfter, "disable merge hashes after download", "--no-merge", "", "-M");
+        opts.addOption(&mergeAfter, "merge hashes after download", "--merge", "", "-m", core::logs::LVL_DEBUG);
         opts.addOption(&compressionFormat, "compression to merge", "--merge-comp", "", "-c");
         opts.addOption(&path, "path to extract", "--path", "", "-p");
 
         if (!opts.ComputeOptions(2, argc, argv) || showHelp) {
             opts.PrintOptions();
             return showHelp ? tool::OK : tool::BAD_USAGE;
+        }
+
+        if (mergeAfter) {
+            LOG_WARNING("--merge done by default now, it is not required anymore");
         }
 
         if (showIndexes) {
@@ -142,7 +149,7 @@ namespace {
         }
         LOG_INFO("Index updated");
 
-        if (mergeAfter) {
+        if (!noMergeAfter) {
             const char* argv2[4]{ argv[0], "merge_hash_index", compressionFormat, nullptr };
 
             return merge_hash_index(compressionFormat ? 3 : 2, argv2);
@@ -166,10 +173,10 @@ namespace {
         utils::GetFileRecurseExt(in, wnis, ".wni\0");
         utils::GetFileRecurseExt(in, cdbs, ".cdb\0");
 
-        LOG_INFO("Loading wni files...");
+        LOG_INFO("Loading hash files...");
 
         for (const std::filesystem::path& p : wnis) {
-            LOG_INFO("Load {}", p.string());
+            LOG_DEBUG("Load {}", p.string());
             if (!deps::scobalula::wni::ReadWNIFile(p, [&hashMap](uint64_t hash, const char* str) {
                     hashMap[str].insert(hash);
                 })) {
@@ -177,34 +184,48 @@ namespace {
             }
         }
         for (const std::filesystem::path& p : cdbs) {
-            LOG_INFO("Load {}", p.string());
+            LOG_DEBUG("Load {}", p.string());
             if (!deps::dzporter::cdb::ReadCDBFile(p, [&hashMap](uint64_t hash, const char* str) {
                     hashMap[str].insert(hash);
                 })) {
                 return tool::BASIC_ERROR;
             }
         }
+        if (std::filesystem::exists(out)) {
+            LOG_DEBUG("Load previous storage {}", out.string());
+            if (!core::acef::hash::ReadACEFHashes(
+                    [&hashMap](uint64_t hash, const char* str) { hashMap[str].insert(hash); },
+                    out
+                )) {
+                return tool::BASIC_ERROR;
+            }
+        }
+
+        if (hashMap.empty()) {
+            LOG_INFO("nothing to merge.");
+            return tool::OK;
+        }
 
         utils::compress::CompressionAlgorithm alg;
         if (tool::NotEnoughParam(argc, 1)) {
-            alg = compatibility::acts_acef::DEFAULT_COMPRESS;
+            alg = core::acef::DEFAULT_COMPRESS;
         } else {
             alg = utils::compress::GetConfigName(argv[2]);
         }
 
         LOG_INFO("Building hash acef block...");
-        compatibility::acts_acef::AcefBlock hashBlock{ compatibility::acts_acef::CreateACEFBlockHash(hashMap, alloc) };
-        compatibility::acts_acef::CompressACEFBlock(&hashBlock, 1, alg, out);
+        core::acef::AcefBlock hashBlock{ core::acef::hash::CreateACEFBlockHash(hashMap, alloc) };
+        core::acef::CompressACEFBlock(&hashBlock, 1, alg, out);
 
         LOG_INFO("cleanup old files...");
 
         for (const std::filesystem::path& p : wnis) {
             std::filesystem::remove(p);
-            LOG_INFO("Deleted {}", p.string());
+            LOG_DEBUG("Deleted {}", p.string());
         }
         for (const std::filesystem::path& p : cdbs) {
             std::filesystem::remove(p);
-            LOG_INFO("Deleted {}", p.string());
+            LOG_DEBUG("Deleted {}", p.string());
         }
 
         LOG_INFO("done.");
