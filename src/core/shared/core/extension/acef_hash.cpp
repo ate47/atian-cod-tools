@@ -84,7 +84,7 @@ namespace core::acef::hash {
 
         for (auto& [v, hashes] : dataMap) {
             // the string is stored only one time
-            uint32_t offset{ (uint32_t)(sb - s) };
+            uint32_t offset{ (uint32_t)(s - sb) };
             size_t len{ v.size() + 1 };
             std::memcpy(s, v.data(), len);
             s += len;
@@ -95,6 +95,12 @@ namespace core::acef::hash {
                 n++;
             }
         }
+
+        LOG_DEBUG(
+            "compressed ACEFBlockHashV2 with {} hash(es) and {}B data",
+            numHashes,
+            utils::data::PrettyNumberSize(sizeStrings, true)
+        );
 
         return acefblock;
     }
@@ -153,7 +159,7 @@ namespace core::acef::hash {
 
                 for (size_t i = 0; i < header.numEntries; i++) {
                     // the extension will contain the string data
-                    each(nodes[i].hash, &strings[nodes->offset]);
+                    each(nodes[i].hash, &strings[nodes[i].offset]);
                 }
             }
             LOG_TRACE(
