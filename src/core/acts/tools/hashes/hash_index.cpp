@@ -1,4 +1,5 @@
 #include <includes.hpp>
+#include <regex>
 #include <utils/io_utils.hpp>
 #include <cli/cli_options.hpp>
 #include <deps/miniz.hpp>
@@ -22,6 +23,8 @@ namespace {
         const char* url;
         bool ignored{};
         const char* path{};
+        // optional regex matched against the file name of the zip entries, null to extract everything
+        const char* filter{};
     } hashIndexes[]{
         { "acts", "default HashIndex", HashIndexURL, true },
         { "acts-wni",
@@ -39,7 +42,8 @@ namespace {
           "echo000/cod-name-db package",
           "https://github.com/echo000/cod-name-db/releases/latest/download/hash_pkg.zip",
           false,
-          "package_index" },
+          "package_index",
+          "fnv1a_.*" },
     };
 
     HashIndex* FindIndex(const char* name) {
@@ -61,7 +65,7 @@ namespace {
         }
     }
 
-    void DownloadIndex(const char* idx, const char* path) {
+    void DownloadIndex(const char* idx, const char* path, const char* filter = nullptr) {
         LOG_INFO("Downloading {}...", idx);
 
         std::vector<byte> buff{};
@@ -79,7 +83,17 @@ namespace {
             dir = dir / path;
         }
 
+        std::regex filterRegex{};
+        if (filter) {
+            filterRegex = std::regex{ filter };
+        }
+
         for (miniz_cpp::zip_info& member : zf.infolist()) {
+            if (filter &&
+                !std::regex_match(std::filesystem::path{ member.filename }.filename().string(), filterRegex)) {
+                LOG_DEBUG("Ignore {}, doesn't match the filter {}", member.filename, filter);
+                continue;
+            }
             std::filesystem::path out{ dir / member.filename };
             std::filesystem::create_directories(out.parent_path());
             CleanupPrevious(out);
@@ -164,7 +178,7 @@ namespace {
                 if (hi.ignored) {
                     continue;
                 }
-                DownloadIndex(hi.url, hi.path);
+                DownloadIndex(hi.url, hi.path, hi.filter);
             }
         } else if (opts.NotEnoughParam(1)) {
             DownloadIndex(HashIndexURL, nullptr);
@@ -172,7 +186,7 @@ namespace {
             for (size_t i = 0; i < opts.ParamsCount(); i++) {
                 HashIndex* idx{ FindIndex(opts[i]) };
                 if (idx) {
-                    DownloadIndex(idx->url, idx->path);
+                    DownloadIndex(idx->url, idx->path, idx->filter);
                 } else {
                     DownloadIndex(opts[i], nullptr);
                 }
