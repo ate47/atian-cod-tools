@@ -63,4 +63,10 @@ ACTS_COMMON_API ActsAPIProcess_GameDumpInformationList* ActsAPIProcess_GetGameDu
 ACTS_COMMON_API ActsStatus
 ActsAPIProcess_DumpGame(ActsAPIProcess_GameDumpInformation* game, const char* root, const char* out);
 
+/*
+ * Add the directory of the app to the user path (same as the addtopath tool)
+ * @return success or failure, ActsGetAPILastMessage is set to the result status
+ */
+ACTS_COMMON_API ActsStatus ActsAPIProcess_AddToPath();
+
 #endif // __ACTS_API_PROCESS_H__

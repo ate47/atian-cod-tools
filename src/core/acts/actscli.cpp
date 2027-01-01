@@ -5,6 +5,7 @@
 #include "tools/gsc/gsc_opcodes_load.hpp"
 #include <core/updater.hpp>
 #include <hook/scan_container.hpp>
+#include <acts_api/process.h>
 
 namespace {
 
@@ -571,7 +572,8 @@ namespace {
         return tool::OK;
     }
 
-    int addtopath(int argc, const char* argv[]) {
+    // add the app directory to the user path, message is set to the result status
+    int AddToPath(std::string& message) {
 #ifdef _WIN32
         std::wstring dir{ platform::GetProgDir().wstring() };
 
@@ -620,7 +622,8 @@ namespace {
                 }
                 RegCloseKey(sysKey);
                 if (containsDir(sysPath)) {
-                    LOG_INFO("{} is already in the system path", platform::GetProgDir().string());
+                    message = std::format("{} is already in the system path", platform::GetProgDir().string());
+                    LOG_INFO("{}", message);
                     return tool::OK;
                 }
             }
@@ -629,7 +632,8 @@ namespace {
         HKEY key{};
         if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Environment", 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &key) !=
             ERROR_SUCCESS) {
-            LOG_ERROR("Can't open the user environment registry key");
+            message = std::format("Can't open the user environment registry key");
+            LOG_ERROR("{}", message);
             return tool::BASIC_ERROR;
         }
 
@@ -642,7 +646,8 @@ namespace {
             path.resize(size / sizeof(wchar_t));
             if (RegQueryValueExW(key, L"Path", nullptr, &type, (LPBYTE)path.data(), &size) != ERROR_SUCCESS) {
                 RegCloseKey(key);
-                LOG_ERROR("Can't read the user path");
+                message = std::format("Can't read the user path");
+                LOG_ERROR("{}", message);
                 return tool::BASIC_ERROR;
             }
             path.resize(wcsnlen(path.c_str(), path.size()));
@@ -654,7 +659,8 @@ namespace {
         // check if the directory is already in the path
         if (containsDir(path)) {
             RegCloseKey(key);
-            LOG_INFO("{} is already in the user path", platform::GetProgDir().string());
+            message = std::format("{} is already in the user path", platform::GetProgDir().string());
+            LOG_INFO("{}", message);
             return tool::OK;
         }
 
@@ -673,7 +679,8 @@ namespace {
         ) };
         RegCloseKey(key);
         if (status != ERROR_SUCCESS) {
-            LOG_ERROR("Can't write the user path: {}", status);
+            message = std::format("Can't write the user path: {}", status);
+            LOG_ERROR("{}", message);
             return tool::BASIC_ERROR;
         }
 
@@ -689,12 +696,22 @@ namespace {
             &result
         );
 
-        LOG_INFO("Added {} to the user path, restart your terminals to apply it", platform::GetProgDir().string());
+        message = std::format(
+            "Added {} to the user path, restart your terminals to apply it",
+            platform::GetProgDir().string()
+        );
+        LOG_INFO("{}", message);
         return tool::OK;
 #else
-        LOG_ERROR("Not supported on this platform");
+        message = "Not supported on this platform";
+        LOG_ERROR("{}", message);
         return tool::BASIC_ERROR;
 #endif
+    }
+
+    int addtopath(int argc, const char* argv[]) {
+        std::string message{};
+        return AddToPath(message);
     }
 } // namespace
 
@@ -741,3 +758,10 @@ ADD_TOOL(checkupdate, "acts", "", "check update", checkupdate);
 ADD_TOOL(updateinfo, "acts", "", "get update info", updateinfo);
 ADD_TOOL(cleanscans, "acts", "", "clean scan containers", cleanscans);
 ADD_TOOL(addtopath, "acts", "", "add the app directory to the user path", addtopath);
+
+ActsStatus ActsAPIProcess_AddToPath() {
+    std::string message{};
+    int r{ AddToPath(message) };
+    ActsAPISetLastMessage("%s", message.c_str());
+    return r == tool::OK ? ACTS_STATUS_OK : ACTS_STATUS_ERROR;
+}

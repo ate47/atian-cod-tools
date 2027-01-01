@@ -11,6 +11,7 @@
 #include "MainWindow.h"
 #include <QtConcurrent>
 #include <acts_api/hash.h>
+#include <acts_api/process.h>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     ui.setupUi(this);
@@ -43,6 +44,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
         if (!path.isEmpty()) {
             OpenFile(path);
+        }
+    });
+    connect(ui.actionAddToPath, &QAction::triggered, this, [this]() {
+        ActsStatus status{ ActsAPIProcess_AddToPath() };
+        QString message{ QString::fromUtf8(ActsGetAPILastMessage()) };
+        if (ACTS_OK(status)) {
+            QMessageBox::information(this, tr("Add ACTS to the path"), message);
+        } else {
+            QMessageBox::warning(this, tr("Add ACTS to the path"), message);
         }
     });
     connect(ui.actionExit, &QAction::triggered, this, &MainWindow::close);

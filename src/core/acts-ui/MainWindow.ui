@@ -29,6 +29,8 @@
     </property>
     <addaction name="actionOpen"/>
     <addaction name="separator"/>
+    <addaction name="actionAddToPath"/>
+    <addaction name="separator"/>
     <addaction name="actionExit"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
@@ -109,6 +111,11 @@
   <action name="actionDllInjector">
    <property name="text">
     <string>DLL Auto Injector</string>
+   </property>
+  </action>
+  <action name="actionAddToPath">
+   <property name="text">
+    <string>Add ACTS to the path</string>
    </property>
   </action>
   <action name="actionOpen">
