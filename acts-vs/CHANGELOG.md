@@ -4,6 +4,8 @@ All notable changes to the "acts-language-support" extension will be documented 
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
-## [Unreleased]
+## [0.0.1]
 
-- Initial release
+- Initial release.
+- Syntax highlighting for `.gsc`, `.csc` and `.gsh` files.
+- Client for the ACTS GSC language server.

@@ -13,9 +13,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const args = configuration.get<string[]>("languageServerArgs", [
     "--no-title", // remove title
     "--noUpdater", // disable updater
-    "--log", "w", // only warnings and error, the rest isn't in logs
+    "--log",
+    "w", // only warnings and error, the rest isn't in logs
     "language_server", // tool
-    "gsc" // language
+    "gsc", // language
   ]);
   const configuredCwd = configuration.get<string>("languageServerCwd", "");
   const serverOptions: ServerOptions = {
