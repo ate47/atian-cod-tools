@@ -19,9 +19,14 @@ Please try to create bug reports that are:
 ## Creating your contribution
 
 - Fork the repository on GitHub
-- Create a new branch from the branch you want to fix the issue with the name.
-- Make your update to the code with commits with meaningful messages.
+- Create a new branch from the branch you want to change (usually `main`), named after the issue:
+  `GH-<issue number>-<short-description>`, with a short lower case description in English using `-`
+  between words, for example `GH-100-better-hash`.
+- Make your update to the code with commits with meaningful messages in English, using the form
+  `<type>: <description>` or `<type>(<scope>): <description>`, for example `feat: add cdb merge command`
+  or `fix(gsc): ignore the string header`. The usual types are `feat`, `fix`, `refactor`, `test`, `docs`,
+  `ci`, `build` and `release`.
 - Pull requests should be formatted using `cmake --build build --target format`, `clang-format` is required to format
-- When a feature is added and doesn't require external data to work, it is suggested to write tests in `src/acts/tests`. Tests can be run using `acts test`
+- When a feature is added and doesn't require external data to work, it is suggested to write tests in `src/core/acts/tests`. Tests can be run using `acts test`
 - Squash your commits if necessary
 - Create a pull request to the original branch you created the branch

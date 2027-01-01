@@ -626,6 +626,21 @@
       "  - ID du hash (entier 64 bits)",
       "  - Valeur du hash (chaîne terminée par un octet 0)"
     ],
+    "formats.acef.hash2": "Hash v2",
+    "formats.acef.hash2.1": [
+      "Nom : `acts.hash2`",
+      "Description : Contient des hashs, remplace `acts.hash`. Chaque chaîne n'est stockée qu'une seule fois, les hashs sont stockés dans une table de nœuds de taille fixe qui la référence, ce qui permet de partager les chaînes entre les hashs et de lire les nœuds sans analyser les chaînes. C'est la version créée par défaut.",
+      "Structure (non alignée, little endian) :"
+    ],
+    "formats.acef.hash2.2": [
+      "- Nombre d'entrées (entier 64 bits)",
+      "- Taille du buffer de chaînes (entier 64 bits)",
+      "- Nombre d'entrées fois un nœud (12 octets) :",
+      "  - ID du hash (entier 64 bits)",
+      "  - Offset de la valeur du hash dans le buffer de chaînes (entier 32 bits)",
+      "- Buffer de chaînes (taille du buffer de chaînes octets) : chaînes uniques terminées par un octet 0"
+    ],
+    "formats.acef.hash2.3": "Note : la chaîne d'un nœud est à `buffer de chaînes + offset`, plusieurs nœuds peuvent avoir le même offset s'ils partagent la même chaîne. Le chargeur lit les blocs `acts.hash` et `acts.hash2`.",
     "formats.acef.opcodes": "Opcodes",
     "formats.acef.opcodes.1": [
       "Nom : `acts.opcodes`",

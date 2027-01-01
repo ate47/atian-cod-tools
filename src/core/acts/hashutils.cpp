@@ -8,7 +8,7 @@
 #include <core/hashes/hash_store.hpp>
 #include <core/bytebuffer.hpp>
 #include <BS_thread_pool.hpp>
-#include <extension/acts_extension.hpp>
+#include <core/extension/acef_hash.hpp>
 #include <acts_api/hash.h>
 #include <acts_api_impl/progress_impl.hpp>
 
@@ -32,7 +32,7 @@ namespace hashutils {
         return &asyncMutex;
     }
 
-    const std::unordered_map<uint64_t, const char*>& GetMap() { return core::hashes::GetMap(); }
+    const core::hashes::HashStoreMap& GetMap() { return core::hashes::GetMap(); }
 
     void* AllocHashMemory(size_t len) { return core::hashes::AllocHashMemory(len); }
 
@@ -60,56 +60,30 @@ namespace hashutils {
             std::vector<std::filesystem::path> wnipaths{};
             std::vector<std::filesystem::path> cdbpaths{};
             std::vector<std::filesystem::path> csvs{};
-            acts::extension::AcefArray* hashStorages;
-            size_t hashStoragesCount;
 
-            acts::extension::GetExtensionData("acts.hash", &hashStorages, &hashStoragesCount);
             utils::GetFileRecurseExt(wniPackageIndex, wnipaths, ".wni\0");
             utils::GetFileRecurseExt(wniPackageIndex, cdbpaths, ".cdb\0");
             utils::GetFileRecurseExt(wniPackageIndex, csvs, ".hash.csv\0");
 
-            numFiles += wnipaths.size() + cdbpaths.size() + csvs.size() + hashStoragesCount;
+            numFiles += wnipaths.size() + cdbpaths.size() + csvs.size();
 
             for (std::filesystem::path& p : wnipaths) {
                 pi.Report(loaded++, numFiles, std::format("Loading WNI {}...", p.string()));
-                if (!deps::scobalula::wni::ReadWNIFile(
-                        p,
-                        [](uint64_t hash, const char* str) { AddPrecomputed(hash, str, true, false); },
-                        [](size_t len) -> void* { return core::hashes::AllocHashMemory(len); }
-                    )) {
+                if (!deps::scobalula::wni::LoadHashFile(p)) {
                     LOG_ERROR("Error when reading WNI files");
                 };
             }
 
             for (std::filesystem::path& p : cdbpaths) {
                 pi.Report(loaded++, numFiles, std::format("Loading CDB {}...", p.string()));
-                if (!deps::dzporter::cdb::ReadCDBFile(
-                        p,
-                        [](uint64_t hash, const char* str) { AddPrecomputed(hash, str, true, false); },
-                        [](size_t len) -> void* { return core::hashes::AllocHashMemory(len); }
-                    )) {
+                if (!deps::dzporter::cdb::LoadHashFile(p)) {
                     LOG_ERROR("Error when reading CDB files");
                 };
             }
 
-            if (hashStoragesCount) {
-                LOG_DEBUG("Loading {} hash extension(s)", hashStoragesCount);
-            }
-            for (size_t i = 0; i < hashStoragesCount; i++) {
-                pi.Report(loaded++, numFiles, "Loading ACEF...");
-                acts::extension::AcefArray* arr{ hashStorages + i };
-                core::bytebuffer::ByteBuffer storage{ (byte*)arr->data, arr->len };
-
-                uint64_t count{ storage.Read<uint64_t>() };
-                for (size_t i = 0; i < count; i++) {
-                    uint64_t key{ storage.Read<uint64_t>() };
-
-                    const char* str{ storage.ReadString() };
-
-                    // the extension will contain the string data
-                    AddPrecomputed(key, str, true, false);
-                }
-            }
+            if (!core::acef::hash::LoadHashes()) {
+                LOG_ERROR("Error when reading ACEF hashes");
+            };
 
             for (const std::filesystem::path& csv : csvs) {
                 pi.Report(loaded++, numFiles, std::format("Loading HASH CSV {}...", csv.string()));
@@ -162,7 +136,7 @@ namespace hashutils {
             LoadMap(file, true, !opt.noIWHash, true);
 
             prof.Stop();
-            LOG_TRACE("Loaded wni in {}ms", prof.GetMainSection().GetMillis());
+            LOG_TRACE("Loaded hashes in {}ms", prof.GetMainSection().GetMillis());
             LOG_DEBUG("End load default hash file");
         }
 

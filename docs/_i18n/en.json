@@ -622,6 +622,21 @@
       "  - Hash ID (64 bits integer)",
       "  - Hash Value (0 byte ended string)"
     ],
+    "formats.acef.hash2": "Hash v2",
+    "formats.acef.hash2.1": [
+      "Name: `acts.hash2`",
+      "Description: Contains hashes, replaces `acts.hash`. Each string is stored only once, the hashes are stored in a fixed size node table referencing it, this allows the strings to be shared between the hashes and the nodes to be read without parsing the strings. This is the version created by default.",
+      "Structure (unaligned, little endian):"
+    ],
+    "formats.acef.hash2.2": [
+      "- Number of entries (64 bits integer)",
+      "- Size of the strings buffer (64 bits integer)",
+      "- Number of entries times a node (12 bytes):",
+      "  - Hash ID (64 bits integer)",
+      "  - Offset of the hash value inside the strings buffer (32 bits integer)",
+      "- Strings buffer (size of the strings buffer bytes): unique 0 byte ended strings"
+    ],
+    "formats.acef.hash2.3": "Note: the string of a node is at `strings buffer + offset`, multiple nodes can have the same offset when they share the same string. The loader reads both the `acts.hash` and `acts.hash2` blocks.",
     "formats.acef.opcodes": "Opcodes",
     "formats.acef.opcodes.1": [
       "Name: `acts.opcodes`",

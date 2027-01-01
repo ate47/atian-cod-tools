@@ -1,6 +1,7 @@
 #include <includes.hpp>
 #include <cli/cli_options.hpp>
-#include <extension/acts_extension.hpp>
+#include <core/extension/acef.hpp>
+#include <core/extension/acef_hash.hpp>
 #include <utils/compress_utils.hpp>
 #include <core/memory_allocator.hpp>
 #include <tools/compatibility/acts_acef.hpp>
@@ -9,48 +10,13 @@
 #include <regex>
 
 namespace compatibility::acts_acef {
-    using namespace acts::extension;
+    using namespace core::acef;
 
     struct AcefOption {
         bool help{};
         const char* algName{};
         utils::compress::CompressionAlgorithm alg{ compatibility::acts_acef::DEFAULT_COMPRESS };
     };
-
-    AcefBlock CreateACEFBlockHash(
-        std::map<std::string, std::unordered_set<uint64_t>>& dataMap, core::memory_allocator::MemoryAllocator& alloc
-    ) {
-        size_t blocksize{ 8 };
-        size_t numHashes{};
-        for (auto& [k, v] : dataMap) {
-            blocksize += (k.size() + 1 + 8) * v.size();
-            numHashes += v.size();
-        }
-
-        byte* block{ alloc.Alloc<byte>(blocksize) };
-
-        AcefBlock acefblock{};
-        acefblock.data = block;
-        acefblock.size = blocksize;
-        acefblock.name = hash::Hash64("acts.hash");
-
-        byte* w{ block };
-
-        *(uint64_t*)w = (uint64_t)numHashes;
-        w += 8;
-
-        for (auto& [v, hashes] : dataMap) {
-            for (uint64_t k : hashes) {
-                *(uint64_t*)w = k;
-                w += 8;
-                size_t len{ v.size() + 1 };
-                std::memcpy(w, v.data(), len);
-                w += len;
-            }
-        }
-
-        return acefblock;
-    }
 
     void CreateACEFOpCodeBlock(
         int plts, const tool::gsc::opcode::VmInfo* info, core::memory_allocator::MemoryAllocator& alloc,
@@ -67,7 +33,7 @@ namespace compatibility::acts_acef {
                 numopcodes += v.size();
 
             AcefBlock& vmBlock{ blocks[(*count)++] };
-            vmBlock.name = hash::Hash64("acts.opcodes");
+            vmBlock.name = ::hash::Hash64("acts.opcodes");
             vmBlock.size = sizeof(uint64_t) * 2 + sizeof(uint16_t) * 2 * numopcodes;
             vmBlock.data = alloc.Alloc(vmBlock.size);
 
@@ -92,86 +58,6 @@ namespace compatibility::acts_acef {
                 numopcodes
             );
         }
-    }
-
-    void CompressACEFBlock(
-        AcefBlock* blocks, size_t blocksCount, utils::compress::CompressionAlgorithm alg,
-        const std::filesystem::path& outFile
-    ) {
-        AcefHeader header{};
-        header.magic = ACEF_MAGIC;
-        header.version = ACEF_VERSION_LATEST;
-        header.flags = 0;
-        if (std::endian::native == std::endian::big)
-            header.flags |= ACEF_BIGENDIAN;
-        header.headerSize = (uint32_t)sizeof(AcefHeader);
-        header.sizeObjectHeader = (uint32_t)sizeof(AcefBlockHeader);
-        header.numObjects = (uint32_t)blocksCount;
-        header.compress = (uint64_t)alg;
-
-        header.compressedSize = 0;
-        header.decompressedSize = 0;
-        header.windowSize = 0;
-
-        std::vector<byte> tmpCompressed{};
-        std::vector<byte> data{};
-
-        utils::Allocate<decltype(header)>(data);
-
-        LOG_INFO("Building {} with {} block(s)", outFile.string(), blocksCount);
-
-        for (size_t i = 0; i < blocksCount; i++) {
-            AcefBlock& block{ blocks[i] };
-            size_t sizeCompressed{ utils::compress::GetCompressSize(alg, block.size) };
-
-            tmpCompressed.resize(sizeCompressed);
-
-            LOG_TRACE("compressing {}B using {}", utils::FancyNumber(block.size), alg);
-            utils::Timestamp pre{ utils::GetTimestamp() };
-            if (!utils::compress::Compress(alg, tmpCompressed.data(), &sizeCompressed, block.data, block.size)) {
-                throw std::runtime_error("Can't compress data block");
-            }
-            size_t diff{ (size_t)(utils::GetTimestamp() - pre) };
-            LOG_TRACE("done in {}ms", diff);
-
-            AcefBlockHeader blockHeader;
-            blockHeader.blockSize = (uint32_t)sizeCompressed;
-            blockHeader.decompSize = (uint32_t)block.size;
-            blockHeader.checkLoc = (uint32_t)data.size();
-            blockHeader.dataOffset = header.decompressedSize;
-            blockHeader.blockId = block.name;
-
-            size_t oldLen{ data.size() };
-            utils::WriteValue(data, &blockHeader, sizeof(blockHeader));
-            utils::WriteValue(data, tmpCompressed.data(), sizeCompressed);
-
-            LOG_DEBUG(
-                "add new block at h=0x{:x}:len=0x{:x} -> tlen=0x{:x}",
-                blockHeader.checkLoc,
-                data.size() - oldLen,
-                sizeCompressed + sizeof(blockHeader)
-            );
-
-            header.decompressedSize += (uint32_t)block.size;
-            header.compressedSize += (uint32_t)sizeCompressed;
-            if (header.windowSize < sizeCompressed) {
-                header.windowSize = (uint32_t)sizeCompressed;
-            }
-        }
-
-        std::memcpy(data.data(), &header, sizeof(header));
-
-        if (!utils::WriteFile(outFile, data)) {
-            throw std::runtime_error(std::format("Can't write file {}", outFile.string()));
-        }
-
-        LOG_INFO(
-            "done in {} {}B -> {}B ({}% saved)",
-            outFile.string(),
-            utils::FancyNumber(header.decompressedSize),
-            utils::FancyNumber(header.compressedSize),
-            100 - (int64_t)(100 * header.compressedSize / header.decompressedSize)
-        );
     }
 
     int acts_build_acef(int argc, const char* argv[]) {
@@ -216,7 +102,7 @@ namespace compatibility::acts_acef {
                     dataMap[s].insert(k);
                 }
 
-                blocks.push_back(CreateACEFBlockHash(dataMap, alloc));
+                blocks.push_back(core::acef::hash::CreateACEFBlockHash(dataMap, alloc));
             } else if (type == "op") {
                 if (idxcut + 1 >= cfg.length()) {
                     LOG_WARNING("Missing vm for {}", cfg);
@@ -328,7 +214,7 @@ namespace compatibility::acts_acef {
         }
 
         core::memory_allocator::MemoryAllocator alloc{};
-        AcefBlock hashblock{ CreateACEFBlockHash(dataMap, alloc) };
+        AcefBlock hashblock{ core::acef::hash::CreateACEFBlockHash(dataMap, alloc) };
 
         CompressACEFBlock(&hashblock, 1, alg, out);
 

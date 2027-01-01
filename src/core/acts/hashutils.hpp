@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <utils/hash.hpp>
+#include <core/hashes/hash_store.hpp>
 
 namespace hashutils {
     constexpr uint64_t MASK60 = hash::MASK60;
@@ -17,7 +18,7 @@ namespace hashutils {
     /*
      * Get hash map
      */
-    const std::unordered_map<uint64_t, const char*>& GetMap();
+    const core::hashes::HashStoreMap& GetMap();
 
     /*
      * Alloc string hash memory, it is used to store the hashes

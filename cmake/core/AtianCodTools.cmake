@@ -100,7 +100,6 @@ target_include_directories(AtianCodTools PRIVATE
     "${CMAKE_SOURCE_DIR}/deps/json-rpc-cxx/include/"
     "${CMAKE_SOURCE_DIR}/deps/rapidcsv/src/"
     "${CMAKE_SOURCE_DIR}/deps/hw_break/HwBpLib/inc/"
-    "${CMAKE_SOURCE_DIR}/deps/thread-pool/include/"
     "${CMAKE_SOURCE_DIR}/deps/stb/"
     "${CMAKE_SOURCE_DIR}/deps/miniz-cpp/"
     "${CMAKE_SOURCE_DIR}/deps/hash-library/"

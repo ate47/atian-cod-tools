@@ -28,6 +28,7 @@
     {"name": "opencl", "platform": "windows"},
     "rapidjson",
     "tomlplusplus",
+    "unordered-dense",
     "xxhash",
     "zlib",
     "zstd"

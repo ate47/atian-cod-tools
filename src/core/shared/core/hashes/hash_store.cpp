@@ -4,11 +4,14 @@
 #include <core/shared_cfg.hpp>
 
 namespace core::hashes {
-    const std::unordered_map<uint64_t, const char*>& GetMap() {
-        return core::shared_cfg::GetSharedConfig().hashes.defstrings;
-    }
+    const HashStoreMap& GetMap() { return core::shared_cfg::GetSharedConfig().hashes.defstrings; }
 
     void* AllocHashMemory(size_t len) { return core::shared_cfg::GetSharedConfig().hashes.alloc.Alloc<byte>(len); }
+
+    void ReserveHashEntries(size_t numHashes) {
+        HashStoreMap& hashes{ core::shared_cfg::GetSharedConfig().hashes.defstrings };
+        hashes.reserve(numHashes + hashes.size());
+    }
 
     const char* CloneHashStr(const char* str) { return core::shared_cfg::GetSharedConfig().hashes.alloc.CloneStr(str); }
 

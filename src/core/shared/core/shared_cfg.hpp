@@ -2,6 +2,7 @@
 #include <core/logs.hpp>
 #include <core/memory_allocator.hpp>
 #include <hook/library.hpp>
+#include <core/hashes/hash_store.hpp>
 
 namespace core::shared_cfg {
 
@@ -20,7 +21,7 @@ namespace core::shared_cfg {
     };
     struct SharedCfgHashes {
         core::memory_allocator::MemoryAllocator alloc{};
-        std::unordered_map<uint64_t, const char*> defstrings{};
+        core::hashes::HashStoreMap defstrings{};
     };
 
     struct SharedCfgPlugins {

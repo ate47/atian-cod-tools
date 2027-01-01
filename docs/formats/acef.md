@@ -46,6 +46,14 @@ nav_order: 1
 
 {% t formats.acef.hash.2 %}
 
+### {% t formats.acef.hash2 %} {#hash2}
+
+{% t formats.acef.hash2.1 %}
+
+{% t formats.acef.hash2.2 %}
+
+{% t formats.acef.hash2.3 %}
+
 ### {% t formats.acef.opcodes %} {#opcodes}
 
 {% t formats.acef.opcodes.1 %}
