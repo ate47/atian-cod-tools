@@ -3,6 +3,14 @@
   "displayName": "GSC Language Support",
   "description": "Syntax highlighting and editor support for GSC, CSC, and GSH scripts.",
   "version": "0.0.1",
+  "publisher": "AntoineWillerval",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ate47/atian-cod-tools.git",
+    "directory": "acts-vs"
+  },
   "engines": {
     "vscode": "^1.137.0"
   },
@@ -69,11 +77,6 @@
           "type": "string",
           "default": "",
           "description": "Working directory for the GSC language server. Leave empty to inherit VS Code's environment."
-        },
-        "acts.languageServerGame": {
-          "type": "string",
-          "default": "",
-          "description": "Game used by the GSC lnaguage server"
         }
       }
     }
@@ -84,17 +87,20 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
+    "format": "prettier --write .",
+    "check-format": "prettier --check .",
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.137.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
-    "typescript": "^6.0.3",
+    "@types/vscode": "^1.137.0",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "@vscode/test-electron": "^3.0.0",
+    "eslint": "^10.5.0",
+    "prettier": "3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"

@@ -1,0 +1,61 @@
+name: VS Code extension
+
+on:
+  push:
+    paths:
+      - "acts-vs/**"
+      - ".github/workflows/vscode-extension.yml"
+  pull_request:
+    paths:
+      - "acts-vs/**"
+      - ".github/workflows/vscode-extension.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish to the Marketplace (main only)"
+        required: true
+        type: boolean
+        default: false
+
+jobs:
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: acts-vs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: acts-vs/package-lock.json
+      - run: npm ci
+      - run: npm run check-format
+      - run: npm run lint
+      - run: npx --yes @vscode/vsce@4 package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: acts-vs/*.vsix
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: package
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      # required by the Marketplace trusted publishing, no token or secret is used
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - run: npx --yes @vscode/vsce@4 publish --oidc --packagePath *.vsix
