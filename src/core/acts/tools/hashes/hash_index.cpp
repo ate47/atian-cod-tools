@@ -94,16 +94,43 @@ namespace {
         }
     }
 
+    std::filesystem::path GetMergedAcefPath() {
+        std::filesystem::path in{ utils::GetProgDir() / "package_index" };
+        return in / "merged_hash.acef";
+    }
+
+    void CleanupHashIndex(bool withMergedAcef) {
+        std::filesystem::path in{ utils::GetProgDir() / "package_index" };
+        std::vector<std::filesystem::path> files{};
+        utils::GetFileRecurseExt(in, files, ".wni\0.cdb\0");
+
+        LOG_INFO("cleanup hash files...");
+        for (const std::filesystem::path& p : files) {
+            std::filesystem::remove(p);
+            LOG_DEBUG("Deleted {}", p.string());
+        }
+
+        if (withMergedAcef) {
+            std::filesystem::path merged{ GetMergedAcefPath() };
+            if (std::filesystem::exists(merged)) {
+                std::filesystem::remove(merged);
+                LOG_DEBUG("Deleted {}", merged.string());
+            }
+        }
+    }
+
     int download_hash_index(int argc, const char* argv[]) {
         cli::options::CliOptions opts{};
         bool showHelp{};
         bool showIndexes{};
         bool mergeAfter{};
         bool noMergeAfter{};
+        bool freshIndex{};
         bool allIndexes{};
         const char* compressionFormat{};
         const char* path{};
         opts.addOption(&showHelp, "show help", "--help", "", "-h");
+        opts.addOption(&freshIndex, "fresh index", "--fresh", "", "-f");
         opts.addOption(&showIndexes, "print know hash indexes", "--list", "", "-l");
         opts.addOption(&allIndexes, "download all indexes", "--all", "", "-a");
         opts.addOption(&noMergeAfter, "disable merge hashes after download", "--no-merge", "", "-M");
@@ -126,6 +153,10 @@ namespace {
                 LOG_INFO("- {} : {}", hi.id, hi.desc);
             }
             return tool::OK;
+        }
+
+        if (freshIndex) {
+            CleanupHashIndex(true);
         }
 
         if (allIndexes) {
@@ -161,9 +192,8 @@ namespace {
         LOG_INFO("Merging hash index...");
 
         std::filesystem::path in{ utils::GetProgDir() / "package_index" };
-        std::filesystem::path out{ in / "merged_hash.acef" };
+        std::filesystem::path out{ GetMergedAcefPath() };
         std::filesystem::create_directories(in);
-        std::filesystem::remove(out);
 
         core::memory_allocator::MemoryAllocator alloc{};
         std::map<std::string, std::unordered_set<uint64_t>> hashMap{};
@@ -213,20 +243,11 @@ namespace {
             alg = utils::compress::GetConfigName(argv[2]);
         }
 
-        LOG_INFO("Building hash acef block...");
+        LOG_DEBUG("Building hash acef block...");
         core::acef::AcefBlock hashBlock{ core::acef::hash::CreateACEFBlockHash(hashMap, alloc) };
         core::acef::CompressACEFBlock(&hashBlock, 1, alg, out);
 
-        LOG_INFO("cleanup old files...");
-
-        for (const std::filesystem::path& p : wnis) {
-            std::filesystem::remove(p);
-            LOG_DEBUG("Deleted {}", p.string());
-        }
-        for (const std::filesystem::path& p : cdbs) {
-            std::filesystem::remove(p);
-            LOG_DEBUG("Deleted {}", p.string());
-        }
+        CleanupHashIndex(false);
 
         LOG_INFO("done.");
 
