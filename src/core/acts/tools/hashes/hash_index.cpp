@@ -205,10 +205,13 @@ namespace {
 
         LOG_INFO("Loading hash files...");
 
+        // knowing the hash extraction tools are passing a 60 bits mask, we can clean it here too
+        constexpr uint64_t MASK = hash::MASK60;
+
         for (const std::filesystem::path& p : wnis) {
             LOG_DEBUG("Load {}", p.string());
             if (!deps::scobalula::wni::ReadWNIFile(p, [&hashMap](uint64_t hash, const char* str) {
-                    hashMap[str].insert(hash);
+                    hashMap[str].insert(hash & MASK);
                 })) {
                 return tool::BASIC_ERROR;
             }
@@ -216,7 +219,7 @@ namespace {
         for (const std::filesystem::path& p : cdbs) {
             LOG_DEBUG("Load {}", p.string());
             if (!deps::dzporter::cdb::ReadCDBFile(p, [&hashMap](uint64_t hash, const char* str) {
-                    hashMap[str].insert(hash);
+                    hashMap[str].insert(hash & MASK);
                 })) {
                 return tool::BASIC_ERROR;
             }
@@ -224,7 +227,7 @@ namespace {
         if (std::filesystem::exists(out)) {
             LOG_DEBUG("Load previous storage {}", out.string());
             if (!core::acef::hash::ReadACEFHashes(
-                    [&hashMap](uint64_t hash, const char* str) { hashMap[str].insert(hash); },
+                    [&hashMap](uint64_t hash, const char* str) { hashMap[str].insert(hash & MASK); },
                     out
                 )) {
                 return tool::BASIC_ERROR;
