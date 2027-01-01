@@ -2,6 +2,7 @@
 #include <regex>
 #include <utils/io_utils.hpp>
 #include <cli/cli_options.hpp>
+#include <acts_api/hash.h>
 #include <deps/miniz.hpp>
 #include <deps/scobalula_wni.hpp>
 #include <deps/dzporter_cdb.hpp>
@@ -14,6 +15,7 @@ namespace {
         "https://github.com/ate47/HashIndex/releases/download/release-cdb/hashes-all.zip";
 
     int merge_hash_index(int argc, const char* argv[]);
+    int MergeHashIndex(const char* compression, const utils::ProgressListener& progress = nullptr);
 
     const char* knownExtensions[]{ ".acef", ".wni", ".cdb" };
 
@@ -65,12 +67,15 @@ namespace {
         }
     }
 
-    void DownloadIndex(const char* idx, const char* path, const char* filter = nullptr) {
+    void DownloadIndex(
+        const char* idx, const char* path, const char* filter = nullptr,
+        const utils::ProgressListener& progress = nullptr
+    ) {
         LOG_INFO("Downloading {}...", idx);
 
         std::vector<byte> buff{};
 
-        if (!utils::io::DownloadFile(idx, buff)) {
+        if (!utils::io::DownloadFile(idx, buff, false, progress)) {
             throw std::runtime_error(std::format("Can't download {}", idx));
         }
 
@@ -195,14 +200,16 @@ namespace {
         LOG_INFO("Index updated");
 
         if (!noMergeAfter) {
-            const char* argv2[4]{ argv[0], "merge_hash_index", compressionFormat, nullptr };
-
-            return merge_hash_index(compressionFormat ? 3 : 2, argv2);
+            return MergeHashIndex(compressionFormat);
         }
         return tool::OK;
     }
 
     int merge_hash_index(int argc, const char* argv[]) {
+        return MergeHashIndex(tool::NotEnoughParam(argc, 1) ? nullptr : argv[2]);
+    }
+
+    int MergeHashIndex(const char* compression, const utils::ProgressListener& progress) {
         LOG_INFO("Merging hash index...");
 
         std::filesystem::path in{ utils::GetProgDir() / "package_index" };
@@ -222,6 +229,22 @@ namespace {
         // knowing the hash extraction tools are passing a 60 bits mask, we can clean it here too
         constexpr uint64_t MASK = hash::MASK60;
 
+        // the files loading takes the first half of the progression (one step per file), the compression the second
+        constexpr float LOAD_PROGRESS_SHARE = 50.f;
+        utils::ProgressListener loadProgress{ utils::SubProgress(progress, 0.f, LOAD_PROGRESS_SHARE) };
+        bool hasPrevious{ std::filesystem::exists(out) };
+        size_t loadSteps{ wnis.size() + cdbs.size() + (hasPrevious ? 1 : 0) };
+        size_t loadDone{};
+        std::function<void()> fileLoaded{ [&]() {
+            loadDone++;
+            if (loadProgress) {
+                loadProgress((float)loadDone * 100.f / (float)loadSteps);
+            }
+        } };
+        if (progress) {
+            progress(0.f);
+        }
+
         for (const std::filesystem::path& p : wnis) {
             LOG_DEBUG("Load {}", p.string());
             if (!deps::scobalula::wni::ReadWNIFile(p, [&hashMap](uint64_t hash, const char* str) {
@@ -229,6 +252,7 @@ namespace {
                 })) {
                 return tool::BASIC_ERROR;
             }
+            fileLoaded();
         }
         for (const std::filesystem::path& p : cdbs) {
             LOG_DEBUG("Load {}", p.string());
@@ -237,8 +261,9 @@ namespace {
                 })) {
                 return tool::BASIC_ERROR;
             }
+            fileLoaded();
         }
-        if (std::filesystem::exists(out)) {
+        if (hasPrevious) {
             LOG_DEBUG("Load previous storage {}", out.string());
             if (!core::acef::hash::ReadACEFHashes(
                     [&hashMap](uint64_t hash, const char* str) { hashMap[str].insert(hash & MASK); },
@@ -246,23 +271,33 @@ namespace {
                 )) {
                 return tool::BASIC_ERROR;
             }
+            fileLoaded();
         }
 
         if (hashMap.empty()) {
             LOG_INFO("nothing to merge.");
+            if (progress) {
+                progress(100.f);
+            }
             return tool::OK;
         }
 
         utils::compress::CompressionAlgorithm alg;
-        if (tool::NotEnoughParam(argc, 1)) {
+        if (!compression) {
             alg = core::acef::DEFAULT_COMPRESS;
         } else {
-            alg = utils::compress::GetConfigName(argv[2]);
+            alg = utils::compress::GetConfigName(compression);
         }
 
         LOG_DEBUG("Building hash acef block...");
         core::acef::AcefBlock hashBlock{ core::acef::hash::CreateACEFBlockHash(hashMap, alloc) };
-        core::acef::CompressACEFBlock(&hashBlock, 1, alg, out);
+        core::acef::CompressACEFBlock(
+            &hashBlock,
+            1,
+            alg,
+            out,
+            utils::SubProgress(progress, LOAD_PROGRESS_SHARE, 100.f)
+        );
 
         CleanupHashIndex(false);
 
@@ -274,3 +309,98 @@ namespace {
     ADD_TOOL(download_hash_index, "hash", " (url)", "Download the latest hash index", download_hash_index);
     ADD_TOOL(merge_hash_index, "hash", "", "Merge hash index", merge_hash_index);
 } // namespace
+
+void ActsAPIHash_GetHashIndexes(ActsAPIHash_HashIndexHandler handler, void* ud) {
+    if (!handler) {
+        return;
+    }
+    for (HashIndex& hi : hashIndexes) {
+        if (hi.ignored) {
+            continue;
+        }
+        ActsAPIHash_HashIndex out{};
+        out.structSize = sizeof(out);
+        out.id = hi.id;
+        out.desc = hi.desc;
+        out.ignored = hi.ignored;
+        if (!handler(&out, ud)) {
+            break;
+        }
+    }
+}
+
+ActsStatus ActsAPIHash_DownloadHashIndexes(const ActsAPIHash_DownloadHashIndexesOption* options) {
+    if (!options || options->structSize == 0) {
+        ActsAPISetLastMessage("Invalid structSize for options");
+        return ACTS_STATUS_ERROR;
+    }
+    const char** ids{ options->ids };
+    size_t count{ options->idsCount };
+    bool fresh{ options->fresh };
+    bool merge{ options->merge };
+    const char* compression{ options->compression };
+    ActsProgressHandler* progress{ options->progress };
+    try {
+        std::vector<HashIndex*> toDownload{};
+        std::vector<const char*> customUrls{};
+        for (size_t i = 0; i < count; i++) {
+            HashIndex* idx{ FindIndex(ids[i]) };
+            if (idx) {
+                toDownload.push_back(idx);
+            } else {
+                customUrls.push_back(ids[i]);
+            }
+        }
+        if (toDownload.empty() && customUrls.empty()) {
+            ActsAPISetLastMessage("No hash index selected");
+            return ACTS_STATUS_ERROR;
+        }
+
+        size_t total{ toDownload.size() + customUrls.size() + (merge ? 1 : 0) };
+        size_t done{};
+        const char* currentMsg{ "" };
+        // global listener, sent to the SDK progress handler (0-1)
+        utils::ProgressListener global{};
+        if (progress && progress->handler) {
+            global = [&](float percent) { progress->handler(percent / 100.f, currentMsg, progress->ud); };
+        }
+        // listener of the current step, it takes one share of the global progression
+        std::function<utils::ProgressListener(const char*)> startStep{ [&](const char* msg) {
+            currentMsg = msg;
+            float start{ (float)done * 100.f / (float)total };
+            float end{ (float)(done + 1) * 100.f / (float)total };
+            if (global) {
+                global(start);
+            }
+            return utils::SubProgress(global, start, end);
+        } };
+
+        if (fresh) {
+            CleanupHashIndex(true);
+        }
+        for (HashIndex* idx : toDownload) {
+            DownloadIndex(idx->url, idx->path, idx->filter, startStep(idx->id));
+            done++;
+        }
+        for (const char* url : customUrls) {
+            DownloadIndex(url, nullptr, nullptr, startStep(url));
+            done++;
+        }
+        if (merge) {
+            if (MergeHashIndex(compression, startStep("Merging hash index...")) != tool::OK) {
+                ActsAPISetLastMessage("Can't merge the hash index");
+                return ACTS_STATUS_ERROR;
+            }
+            done++;
+        }
+        currentMsg = "Done";
+        if (global) {
+            global(100.f);
+        }
+    } catch (std::exception& e) {
+        ActsAPISetLastMessage("%s", e.what());
+        return ACTS_STATUS_ERROR;
+    }
+    ActsAPISetLastMessage("Hash index updated, restart to load the new hashes");
+    return ACTS_STATUS_OK;
+}

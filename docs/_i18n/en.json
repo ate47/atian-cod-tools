@@ -1686,7 +1686,7 @@
     "tools.hash.lookup": "Lookup",
     "tools.hash.lookup.1": "To have a lookup over the extracted hashes, you can use a file named `strings.txt` when using the process, it will be loaded automatically, one string per line.",
     "tools.hash.lookup.2": "You can also use .wni or .cdb compiled files, create a directory with the name `package_index` and put the files in it.",
-    "tools.hash.lookup.3": "The tool `download_hash_index` allows to download the latest hash index from [ate47/HashIndex](https://github.com/ate47/HashIndex).",
+    "tools.hash.lookup.3": "The tool `download_hash_index` allows to download the latest hash index from [ate47/HashIndex](https://github.com/ate47/HashIndex). The UI has the [Hash Index Downloader]({% link ui/hash-index.md %}) for it.",
     "tools.hash.brute-force": "Brute force",
     "tools.hash.brute-force.1": "The brute force tools search the unknown hashes (`hash_xxx`, `function_xxx`, ...) found in a directory or file, and write the strings matching them in the output file (`hash,string` lines, appended to the file). `[dir]` can be a file or a directory, `[output]` is the output file and `[algorithm]` is the name of the hash algorithm(s) to test.",
     "tools.hash.brute-force.2": "The GPU tools require a GPU compatible with OpenCL.",
@@ -1842,6 +1842,29 @@
       "See [Hash UI]({% link ui/hash.md %}) for the details of each section and [Hashes]({% link tools/hash.md %})",
       "to load the hash index."
     ],
+    "ui.hash-index.title": "Hash Index Downloader",
+    "ui.hash-index.hash-index-downloader.1": "Menu: `Utilities/Hash Index Downloader`",
+    "ui.hash-index.hash-index-downloader.2": "![Hash Index Downloader window]({{ '/img/ui-tools/hash-index.png' | relative_url }})",
+    "ui.hash-index.hash-index-downloader.3": [
+      "Download the hash indexes used to turn the hashes (`hash_xxx`, `function_xxx`, ...) back into names, see",
+      "[Hashes]({% link tools/hash.md %}#lookup)."
+    ],
+    "ui.hash-index.hash-index-downloader.4": [
+      "- **Hash indexes to download**: the box lists the indexes, check the ones to download.",
+      "- **Custom index URL**: the text box adds your own index, as the URL of a zip file containing a",
+      "  `package_index` directory.",
+      "- **Remove the previous indexes first**: clear the indexes before the download.",
+      "- **Merge the indexes after the download**: combine the indexes in one file, saving space and loading time.",
+      "- **Download**: start the download, the progress is displayed below the button."
+    ],
+    "ui.hash-index.hash-index-downloader.5": [
+      "Removing the previous indexes and merging them both delete the `.wni` and `.cdb` files of `package_index`,",
+      "including the ones you added yourself."
+    ],
+    "ui.hash-index.hash-index-downloader.6": "After a download or an indexing, reload the app to use the new hashes.",
+    "ui.hash-index.cli": "Command line",
+    "ui.hash-index.cli.1": "With the CLI, the tool `download_hash_index` downloads the same indexes:",
+    "ui.hash-index.cli.2": "Add `--fresh` to remove the previous indexes first, or `--no-merge` to not merge them.",
     "ui.index.title": "UI",
     "ui.index.ui.1": [
       "The ACTS UI (`acts-ui3`) is a Qt application with a main area where each tool opens in its own window.",
@@ -1858,7 +1881,8 @@
       "| [GSC Injector]({% link ui/gsc-injector.md %}) | GSC | Decompile and inject a compiled GSC script |",
       "| [BO4/CW Errors]({% link ui/t89-errors.md %}) | Games/Black Ops 4 | Encode and decode error codes |",
       "| [PS4 Tool]({% link ui/bo6-ps4.md %}) | Games/Black Ops 6 | Send commands and scripts to a PS4 |",
-      "| [MCP Servers]({% link ui/mcp-servers.md %}) | Utilities | Start the MCP server used by AI clients |"
+      "| [MCP Servers]({% link ui/mcp-servers.md %}) | Utilities | Start the MCP server used by AI clients |",
+      "| [Hash Index Downloader]({% link ui/hash-index.md %}) | Utilities | Download the hash indexes |"
     ],
     "ui.index.ui.4": [
       "{: .note }",

@@ -44,6 +44,37 @@ typedef struct {
 // Decoded error code (bo4/cw)
 typedef const char* ActsAPIHash_ErrorCode[4];
 
+// Hash index
+typedef struct {
+    size_t structSize;
+    // index id
+    const char* id;
+    // index description
+    const char* desc;
+    // true if the index isn't part of the "all" download
+    bool ignored;
+} ActsAPIHash_HashIndex;
+
+// Hash index handler, return false to stop the iteration
+typedef bool (*ActsAPIHash_HashIndexHandler)(const ActsAPIHash_HashIndex* index, void* ud);
+
+// ActsAPIHash_DownloadHashIndexes options
+typedef struct {
+    size_t structSize;
+    // index ids (see ActsAPIHash_GetHashIndexes) or urls
+    const char** ids;
+    // number of ids
+    size_t idsCount;
+    // remove the previous indexes before downloading
+    bool fresh;
+    // merge the indexes after the download
+    bool merge;
+    // compression used for the merge, nullptr for the default one
+    const char* compression;
+    // progress handler, can be nullptr
+    ActsProgressHandler* progress;
+} ActsAPIHash_DownloadHashIndexesOption;
+
 /*
  * @return the registered hashes list
  */
@@ -128,5 +159,18 @@ ACTS_COMMON_API void ActsAPIHash_ReadDefaultHashFiles();
  * @param progress progress handler
  */
 ACTS_COMMON_API void ActsAPIHash_ReadDefaultHashFilesP(ActsProgressHandler* progress);
+
+/*
+ * Iterate over the known hash indexes which can be downloaded
+ * @param handler index handler
+ * @param ud handler user data
+ */
+ACTS_COMMON_API void ActsAPIHash_GetHashIndexes(ActsAPIHash_HashIndexHandler handler, void* ud);
+/*
+ * Download hash indexes
+ * @param options download options
+ * @return success or failure, ActsGetAPILastMessage is set to the result status
+ */
+ACTS_COMMON_API ActsStatus ActsAPIHash_DownloadHashIndexes(const ActsAPIHash_DownloadHashIndexesOption* options);
 
 #endif // __ACTS_API_HASH_H__

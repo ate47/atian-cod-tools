@@ -244,14 +244,26 @@ namespace utils::compress {
     } // namespace
 #endif
 
-    bool Compress(CompressionAlgorithm alg, void* dest, size_t* destSize, const void* src, size_t srcSize) {
+    // size of the input slices when the progression is reported
+    constexpr size_t COMPRESS_PROGRESS_CHUNK = 0x100000;
+
+    bool Compress(
+        CompressionAlgorithm alg, void* dest, size_t* destSize, const void* src, size_t srcSize,
+        const utils::ProgressListener& progress
+    ) {
         switch (GetCompressionType(alg)) {
         case COMP_NONE:
             if (*destSize < srcSize) {
                 return false;
             }
             *destSize = srcSize;
+            if (progress) {
+                progress(0.f);
+            }
             std::memcpy(dest, src, srcSize);
+            if (progress) {
+                progress(100.f);
+            }
             return true;
 #ifdef __ACTS_COMPRESS_HAS_OODLE
         case COMP_OODLE: {
@@ -280,7 +292,26 @@ namespace utils::compress {
             if (InitDeflate(strm, alg) != Z_OK) {
                 return false;
             }
-            int ret{ deflate(&strm, Z_FINISH) };
+            int ret{};
+            if (progress) {
+                // feed the input by slices to report the progression, the output is the same
+                progress(0.f);
+                size_t remaining{ srcSize };
+                do {
+                    size_t chunk{ std::min(remaining, COMPRESS_PROGRESS_CHUNK) };
+                    remaining -= chunk;
+                    strm.avail_in = (uInt)chunk;
+                    ret = deflate(&strm, remaining ? Z_NO_FLUSH : Z_FINISH);
+                    if (ret == Z_OK && remaining) {
+                        progress((float)(srcSize - remaining) * 100.f / (float)srcSize);
+                    }
+                } while (remaining && ret == Z_OK);
+                if (ret == Z_STREAM_END) {
+                    progress(100.f);
+                }
+            } else {
+                ret = deflate(&strm, Z_FINISH);
+            }
 
             if (ret != Z_STREAM_END) {
                 deflateEnd(&strm);
@@ -315,6 +346,44 @@ namespace utils::compress {
 #ifdef __ACTS_COMPRESS_HAS_ZSTD
         case COMP_ZSTD: {
             int lvl{ alg & COMP_HIGH_COMPRESSION ? ZSTD_maxCLevel() : ZSTD_defaultCLevel() };
+            if (progress) {
+                // feed the input by slices to report the progression
+                ZSTD_CCtx* cctx{ ZSTD_createCCtx() };
+                if (!cctx) {
+                    return false;
+                }
+                utils::CloseEnd ce{ [cctx] { ZSTD_freeCCtx(cctx); } };
+                if (ZSTD_isError(ZSTD_CCtx_setParameter(cctx, ZSTD_c_compressionLevel, lvl)) ||
+                    ZSTD_isError(ZSTD_CCtx_setPledgedSrcSize(cctx, srcSize))) {
+                    return false;
+                }
+                ZSTD_outBuffer out{ dest, *destSize, 0 };
+                size_t pos{};
+                progress(0.f);
+                while (true) {
+                    size_t chunk{ std::min(srcSize - pos, COMPRESS_PROGRESS_CHUNK) };
+                    bool last{ pos + chunk == srcSize };
+                    ZSTD_inBuffer in{ (const byte*)src + pos, chunk, 0 };
+                    size_t remaining{};
+                    do {
+                        remaining = ZSTD_compressStream2(cctx, &out, &in, last ? ZSTD_e_end : ZSTD_e_continue);
+                        if (ZSTD_isError(remaining)) {
+                            return false;
+                        }
+                        if (out.pos == out.size && (in.pos < in.size || remaining)) {
+                            return false; // destination too small
+                        }
+                    } while (in.pos < in.size || (last && remaining));
+                    pos += chunk;
+                    if (last) {
+                        break;
+                    }
+                    progress((float)pos * 100.f / (float)srcSize);
+                }
+                *destSize = out.pos;
+                progress(100.f);
+                return true;
+            }
             size_t r{ ZSTD_compress(dest, *destSize, src, srcSize, lvl) };
             if (ZSTD_isError(r))
                 return false;
@@ -330,10 +399,13 @@ namespace utils::compress {
         return false;
     }
 
-    std::unique_ptr<byte[]> Compress(CompressionAlgorithm alg, const void* src, size_t srcSize, size_t* compressSize) {
+    std::unique_ptr<byte[]> Compress(
+        CompressionAlgorithm alg, const void* src, size_t srcSize, size_t* compressSize,
+        const utils::ProgressListener& progress
+    ) {
         std::unique_ptr<byte[]> res{ std::make_unique<byte[]>(*compressSize = GetCompressSize(alg, srcSize)) };
 
-        if (!Compress(alg, res.get(), compressSize, src, srcSize)) {
+        if (!Compress(alg, res.get(), compressSize, src, srcSize, progress)) {
             throw std::runtime_error(std::format("Error when compressing {} data", alg));
         }
 

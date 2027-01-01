@@ -1,6 +1,7 @@
 #pragma once
 #include <utils/hash_mini.hpp>
 #include <utils/compress_utils.hpp>
+#include <utils/progress.hpp>
 
 namespace core::acef {
     constexpr uint32_t ACEF_MAGIC = 0x46454341;
@@ -58,13 +59,15 @@ namespace core::acef {
         GetExtensionData(::hash::Hash64(path), data, count, file);
     }
 
+    // the progress listener is called after each compressed block
     void CompressACEFBlock(
         AcefBlock* blocks, size_t blocksCount, utils::compress::CompressionAlgorithm alg,
-        const std::filesystem::path& outFile
+        const std::filesystem::path& outFile, const utils::ProgressListener& progress = nullptr
     );
     inline void CompressACEFBlock(
-        std::vector<AcefBlock>& blocks, utils::compress::CompressionAlgorithm alg, const std::filesystem::path& outFile
+        std::vector<AcefBlock>& blocks, utils::compress::CompressionAlgorithm alg, const std::filesystem::path& outFile,
+        const utils::ProgressListener& progress = nullptr
     ) {
-        CompressACEFBlock(blocks.data(), blocks.size(), alg, outFile);
+        CompressACEFBlock(blocks.data(), blocks.size(), alg, outFile, progress);
     }
 } // namespace core::acef

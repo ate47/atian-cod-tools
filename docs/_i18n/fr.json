@@ -1690,7 +1690,7 @@
     "tools.hash.lookup": "Recherche",
     "tools.hash.lookup.1": "Pour disposer d'une recherche parmi les hashs extraits, vous pouvez utiliser un fichier nommé `strings.txt` lors de l'utilisation du processus, il sera chargé automatiquement, une chaîne par ligne.",
     "tools.hash.lookup.2": "Vous pouvez aussi utiliser des fichiers compilés .wni ou .cdb, créez un dossier nommé `package_index` et placez-y les fichiers.",
-    "tools.hash.lookup.3": "L'outil `download_hash_index` permet de télécharger le dernier index de hashs depuis [ate47/HashIndex](https://github.com/ate47/HashIndex).",
+    "tools.hash.lookup.3": "L'outil `download_hash_index` permet de télécharger le dernier index de hashs depuis [ate47/HashIndex](https://github.com/ate47/HashIndex). L'interface propose pour cela le [Hash Index Downloader]({% link ui/hash-index.md %}).",
     "tools.hash.brute-force": "Force brute",
     "tools.hash.brute-force.1": "Les outils de force brute cherchent les hashs inconnus (`hash_xxx`, `function_xxx`, ...) trouvés dans un dossier ou un fichier, et écrivent les chaînes correspondantes dans le fichier de sortie (lignes `hash,chaîne`, ajoutées à la fin du fichier). `[dir]` peut être un fichier ou un dossier, `[output]` est le fichier de sortie et `[algorithm]` est le nom du ou des algorithmes de hash à tester.",
     "tools.hash.brute-force.2": "Les outils GPU nécessitent un GPU compatible OpenCL.",
@@ -1846,6 +1846,30 @@
       "Voir [Hash UI]({% link ui/hash.md %}) pour le détail de chaque section et [Hashs]({% link tools/hash.md %})",
       "pour charger l'index de hashs."
     ],
+    "ui.hash-index.title": "Hash Index Downloader",
+    "ui.hash-index.hash-index-downloader.1": "Menu : `Utilities/Hash Index Downloader`",
+    "ui.hash-index.hash-index-downloader.2": "![Hash Index Downloader window]({{ '/img/ui-tools/hash-index.png' | relative_url }})",
+    "ui.hash-index.hash-index-downloader.3": [
+      "Télécharge les index de hashs utilisés pour retrouver les noms derrière les hashs (`hash_xxx`,",
+      "`function_xxx`, ...), voir [Hashs]({% link tools/hash.md %}#lookup)."
+    ],
+    "ui.hash-index.hash-index-downloader.4": [
+      "- **Hash indexes to download** : le cadre liste les index, cochez ceux à télécharger.",
+      "- **Custom index URL** : la zone de texte permet d'ajouter votre propre index, sous la forme de l'URL d'un",
+      "  fichier zip contenant un dossier `package_index`.",
+      "- **Remove the previous indexes first** : efface les index avant le téléchargement.",
+      "- **Merge the indexes after the download** : combine les index en un seul fichier, pour gagner de la place et",
+      "  du temps de chargement.",
+      "- **Download** : lance le téléchargement, la progression est affichée sous le bouton."
+    ],
+    "ui.hash-index.hash-index-downloader.5": [
+      "La suppression des index précédents et la fusion suppriment toutes deux les fichiers `.wni` et `.cdb` de",
+      "`package_index`, y compris ceux que vous avez ajoutés vous-même."
+    ],
+    "ui.hash-index.hash-index-downloader.6": "Après un téléchargement ou une indexation, relancez l'application pour utiliser les nouveaux hashs.",
+    "ui.hash-index.cli": "Ligne de commande",
+    "ui.hash-index.cli.1": "En ligne de commande, l'outil `download_hash_index` télécharge les mêmes index :",
+    "ui.hash-index.cli.2": "Ajoutez `--fresh` pour supprimer d'abord les index précédents, ou `--no-merge` pour ne pas les fusionner.",
     "ui.index.title": "UI",
     "ui.index.ui.1": [
       "L'interface d'ACTS (`acts-ui3`) est une application Qt avec une zone principale où chaque outil s'ouvre dans sa propre fenêtre.",
@@ -1862,7 +1886,8 @@
       "| [GSC Injector]({% link ui/gsc-injector.md %}) | GSC | Décompile et injecte un script GSC compilé |",
       "| [BO4/CW Errors]({% link ui/t89-errors.md %}) | Games/Black Ops 4 | Encode et décode les codes d'erreur |",
       "| [PS4 Tool]({% link ui/bo6-ps4.md %}) | Games/Black Ops 6 | Envoie des commandes et des scripts à une PS4 |",
-      "| [MCP Servers]({% link ui/mcp-servers.md %}) | Utilities | Démarre le serveur MCP utilisé par les clients IA |"
+      "| [MCP Servers]({% link ui/mcp-servers.md %}) | Utilities | Démarre le serveur MCP utilisé par les clients IA |",
+      "| [Hash Index Downloader]({% link ui/hash-index.md %}) | Utilities | Télécharge les index de hashs |"
     ],
     "ui.index.ui.4": [
       "{: .note }",

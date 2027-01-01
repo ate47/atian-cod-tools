@@ -57,6 +57,16 @@ whose names end with `_ui` belong to the common UI DLL; the other headers belong
 The common UI DLL may depend on the common DLL, but the common DLL must not depend on the common UI
 DLL.
 
+SDK rules (`include/acts_api/`):
+
+- Every struct passed to or from the SDK starts with a `size_t structSize` field (see `http_server.h`), the
+  caller sets it to `sizeof(struct)` and the implementation rejects a null or zero `structSize`
+  (`ActsAPISetLastMessage("Invalid structSize for options")`).
+- Functions with many parameters take an options struct (`ActsAPI<Module>_<Function>Option`) instead of a
+  long parameter list.
+- Don't return a pointer to a global list to enumerate data, use a callback (handler + `void* ud`) called for
+  each element, with a return value to stop the iteration (see `ActsAPIHash_GetHashIndexes`).
+
 ## Linux
 
 Only the cross platform parts are built outside Windows (`ALL_PLATFORM_ACTS` is forced on): the shared library, the
@@ -217,6 +227,24 @@ To open a file, a widget needs to have a method with this signature:
 ```cpp
 void LoadFile(const QString& path);
 ```
+
+To persist the state of a widget (fields, checkboxes, ...), declare the values with `UI_CONFIG_VAL` (`config_ui.hpp`)
+and link them to the widgets with `Bind`. The value is loaded from the config, the widget is updated when the value
+changes and the config is saved when the widget is edited by the user:
+
+```cpp
+// name, path, defaultValue, description (supported types: bool, integers, floating points, QString)
+UI_CONFIG_VAL(cfgUiMyToolPath, "ui.mytool.path", QString(""), "my tool path");
+UI_CONFIG_VAL(cfgUiMyToolFlag, "ui.mytool.flag", true, "my tool flag");
+
+cfgUiMyToolPath.Bind(pathEdit); // QLineEdit, QComboBox (QString), QCheckBox (bool), QSpinBox, QDoubleSpinBox
+cfgUiMyToolFlag.Bind(flagCheck);
+bool flag{ cfgUiMyToolFlag.Get() }; // or cfgUiMyToolFlag.Set(value)
+```
+
+Use the `ui.<tool>.<name>` paths, a path must always be declared with the same type. For dynamic values (for example
+one entry per item of a list), use the config SDK (`acts_api/config.h`: `ActsAPIConfig_GetBool`,
+`ActsAPIConfig_SetBool`, `ActsAPIConfig_SaveConfig`, ...) with a computed path, see `HashIndexWidget`.
 
 ## Tests
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <utils/utils.hpp>
+#include <utils/progress.hpp>
 
 namespace utils::compress {
     typedef size_t _CompressionAlgorithm;
@@ -113,9 +114,16 @@ namespace utils::compress {
         CompressionAlgorithm alg, std::vector<byte>& vec, const void* src, size_t srcSize, float increaseFactor = 1.5
     );
 
-    bool Compress(CompressionAlgorithm alg, void* dest, size_t* destSize, const void* src, size_t srcSize);
+    // the progress listener is only called by the streaming algorithms (none, zlib, deflate, gzip and zstd)
+    bool Compress(
+        CompressionAlgorithm alg, void* dest, size_t* destSize, const void* src, size_t srcSize,
+        const utils::ProgressListener& progress = nullptr
+    );
     size_t GetCompressSize(CompressionAlgorithm alg, size_t srcSize);
-    std::unique_ptr<byte[]> Compress(CompressionAlgorithm alg, const void* src, size_t srcSize, size_t* compressSize);
+    std::unique_ptr<byte[]> Compress(
+        CompressionAlgorithm alg, const void* src, size_t srcSize, size_t* compressSize,
+        const utils::ProgressListener& progress = nullptr
+    );
 
     bool CompressBuffer(CompressionAlgorithm alg, const void* src, size_t srcSize, std::vector<byte>& out);
     inline bool CompressBuffer(CompressionAlgorithm alg, const std::vector<byte>& data, std::vector<byte>& out) {

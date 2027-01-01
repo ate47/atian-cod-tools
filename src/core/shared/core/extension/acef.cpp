@@ -194,7 +194,7 @@ namespace core::acef {
 
     void CompressACEFBlock(
         AcefBlock* blocks, size_t blocksCount, utils::compress::CompressionAlgorithm alg,
-        const std::filesystem::path& outFile
+        const std::filesystem::path& outFile, const utils::ProgressListener& progress
     ) {
         AcefHeader header{};
         header.magic = ACEF_MAGIC;
@@ -226,7 +226,19 @@ namespace core::acef {
 
             LOG_TRACE("compressing {}B using {}", utils::FancyNumber(block.size), alg);
             utils::Timestamp pre{ utils::GetTimestamp() };
-            if (!utils::compress::Compress(alg, tmpCompressed.data(), &sizeCompressed, block.data, block.size)) {
+            utils::ProgressListener blockProgress{ utils::SubProgress(
+                progress,
+                (float)i * 100.f / (float)blocksCount,
+                (float)(i + 1) * 100.f / (float)blocksCount
+            ) };
+            if (!utils::compress::Compress(
+                    alg,
+                    tmpCompressed.data(),
+                    &sizeCompressed,
+                    block.data,
+                    block.size,
+                    blockProgress
+                )) {
                 throw std::runtime_error("Can't compress data block");
             }
             size_t diff{ (size_t)(utils::GetTimestamp() - pre) };
@@ -249,6 +261,10 @@ namespace core::acef {
                 data.size() - oldLen,
                 sizeCompressed + sizeof(blockHeader)
             );
+
+            if (progress) {
+                progress((float)(i + 1) * 100.f / (float)blocksCount);
+            }
 
             header.decompressedSize += (uint32_t)block.size;
             header.compressedSize += (uint32_t)sizeCompressed;
