@@ -1195,6 +1195,7 @@
       "| [Fast Files]({% link fastfiles/index.md %}) | Extraire et lier des fast files |",
       "| [Formats de fichiers]({% link formats/index.md %}) | Fichiers ACEF, CDB, WNI, addon GSC et de debug |",
       "| [Serveur MCP]({% link mcp/index.md %}) | Permettre à un client IA d'utiliser les outils ACTS (hashs, VM GSC, décompilateur, dumps) |",
+      "| [Extension Visual Studio Code]({% link vscode/index.md %}) | Extension GSC pour VS Code |",
       "| [Données]({% link data/index.md %}) | Listes générées à partir des fichiers de données : erreurs d'exécution de Black Ops 4, Cold War et Black Ops 6 |",
       "| [Développeur]({% link dev/index.md %}) | [Compiler depuis les sources]({% link dev/compile.md %}), dictionnaire, algorithmes de hash, erreurs d'exécution |"
     ],
@@ -1870,6 +1871,37 @@
     "ui.hash-index.cli": "Ligne de commande",
     "ui.hash-index.cli.1": "En ligne de commande, l'outil `download_hash_index` télécharge les mêmes index :",
     "ui.hash-index.cli.2": "Ajoutez `--fresh` pour supprimer d'abord les index précédents, ou `--no-merge` pour ne pas les fusionner.",
+    "vscode.index.title": "Extension Visual Studio Code",
+    "vscode.index.vscode.1": [
+      "[Atian Tools GSC Support](https://marketplace.visualstudio.com/items?itemName=AntoineWillerval.acts-language-support) est l'extension VS Code d'ACTS pour les scripts `.gsc`, `.csc` et",
+      "`.gsh`, voir [Syntaxe GSC]({% link gsc/syntax.md %})."
+    ],
+    "vscode.index.install": "Installation",
+    "vscode.index.install.1": [
+      "Installez-la depuis la [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=AntoineWillerval.acts-language-support), ou cherchez `Atian Tools GSC Support` dans la",
+      "vue Extensions de VS Code."
+    ],
+    "vscode.index.features": "Fonctionnalités",
+    "vscode.index.features.1": [
+      "- Coloration syntaxique, gestion des parenthèses, des guillemets et des commentaires.",
+      "- Erreurs et avertissements des scripts.",
+      "- Informations au survol et indications de type sur les variables.",
+      "- Aller à la définition des variables, des paramètres, des constantes et des fichiers inclus.",
+      "- Complétion de quelques mots-clés GSC."
+    ],
+    "vscode.index.server": "Serveur de langage",
+    "vscode.index.server.1": [
+      "La coloration fonctionne seule, les autres fonctionnalités utilisent le serveur de langage d'ACTS.",
+      "Téléchargez [ACTS](https://github.com/ate47/atian-cod-tools/releases) et ajoutez `acts` à votre `PATH`, ou",
+      "définissez le chemin de l'exécutable dans les paramètres de VS Code :"
+    ],
+    "vscode.index.server.2": [
+      "| Paramètre | Par défaut | Description |",
+      "|-----------|------------|-------------|",
+      "| `acts.languageServerPath` | `acts` | Exécutable du serveur de langage |",
+      "| `acts.languageServerArgs` | `--no-title --noUpdater --log w language_server gsc` | Arguments de l'exécutable, un élément du tableau par argument |",
+      "| `acts.languageServerCwd` | Vide | Dossier de travail du serveur de langage |"
+    ],
     "ui.index.title": "UI",
     "ui.index.ui.1": [
       "L'interface d'ACTS (`acts-ui3`) est une application Qt avec une zone principale où chaque outil s'ouvre dans sa propre fenêtre.",

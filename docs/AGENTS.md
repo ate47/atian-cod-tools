@@ -16,6 +16,7 @@ graph.jsonld     linked data of the whole site (JSON-LD), graph.ttl (Turtle) is 
 index.md         home page (layout: home), links to every section and the credits
 tools/           CLI/UI tools: hashes, exe dumper, xasset dumper, T8/T9 error coder
 ui/              UI tools
+vscode/          VS Code extension (sources in acts-vs/)
 data/            lists generated from config/ (runtime errors of Black Ops 4/Cold War and Black Ops 6)
 gsc/             GSC syntax, compiler, decompiler, VM differences
 fastfiles/       fast file dumper and linker
