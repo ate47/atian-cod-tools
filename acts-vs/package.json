@@ -1,7 +1,7 @@
 {
   "name": "acts-language-support",
-  "displayName": "GSC Language Support",
-  "description": "Syntax highlighting and editor support for GSC, CSC, and GSH scripts.",
+  "displayName": "Atian Tools GSC Support",
+  "description": "Syntax highlighting and ACTS compiler support for GSC, CSC, and GSH scripts.",
   "version": "0.0.1",
   "publisher": "AntoineWillerval",
   "license": "MIT",

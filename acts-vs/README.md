@@ -1,4 +1,4 @@
-# GSC Language Support
+# Atian Tools GSC Support
 
 VS Code syntax and editor support for the GSC family of scripts used by Acts.
 
