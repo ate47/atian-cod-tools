@@ -1,26 +1,21 @@
 ---
-title: CDB Hash Storage
+title: formats.cdb.title
 layout: default
-parent: File Formats
+parent: formats.index.title
 nav_order: 2
 ---
 
-# CDB Hash Storage
+# {% t formats.cdb.title %} {#cdb-hash-storage}
 {: .no_toc }
 
-The cdb file format is a common format to share hashes, its file structure is in unaligned little endian:
+{% t formats.cdb.cdb-hash-storage.1 %}
 
-It is composed of:
+{% t formats.cdb.cdb-hash-storage.2 %}
 
-- file magic `0x42444E50` (32 bits integer)
-- number of entries (32 bits integer)
-- compressed size of the data (32 bits integer)
-- decompressed size of the data (32 bits integer)
-- [LZ4](https://github.com/lz4/lz4) compressed data (compressed size of the data bytes)
+{% t formats.cdb.cdb-hash-storage.3 %}
 
-The decompressed data is :
+{% t formats.cdb.cdb-hash-storage.4 %}
 
-- number of entries the unhashed value (0 bit terminated string)
-- number of entries the hash value (64 bits unsigned integer)
+{% t formats.cdb.cdb-hash-storage.5 %}
 
-Depending on the origin of the hash, a 63 or 60 bits mask might have been applied. For an optimal usage, it is suggested to apply a 60 bits mask to each hash while loading or querying a dataset. i.e. `(hash & 0xFFFFFFFFFFFFFFF)`.
+{% t formats.cdb.cdb-hash-storage.6 %}

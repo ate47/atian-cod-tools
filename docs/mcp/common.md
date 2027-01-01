@@ -1,87 +1,64 @@
 ---
-title: Common tools
+title: mcp.common.title
 layout: default
-parent: MCP Server
+parent: mcp.index.title
 nav_order: 1
 ---
 
-# Common tools
+# {% t mcp.common.title %} {#common-tools}
 {: .no_toc }
 
-Tools of the `common` category, available on `http://127.0.0.1:22808/mcp/common` and
-`http://127.0.0.1:22808/mcp`. See [MCP Server]({% link mcp/index.md %}) to start the server.
+{% t mcp.common.common-tools.1 %}
 
 1. TOC
 {:toc}
 
-## Hashes
+## {% t mcp.common.hashes %} {#hashes}
 
-### hash_lookup
+### {% t mcp.common.hash_lookup %} {#hash_lookup}
 
-Lookup hashes in the hash database (see the [hash tool]({% link tools/hash.md %})).
+{% t mcp.common.hash_lookup.1 %}
 
-| Argument | Type | Description |
-|----------|------|-------------|
-| `hash` (required) | string or string[] | Hash or array of hashes (`hash_xxx` pattern) |
+{% t mcp.common.hash_lookup.2 %}
 
-Returns, for each hash, the string, `unknown hash` or `bad format`. The answer is an array if the
-input is an array.
+{% t mcp.common.hash_lookup.3 %}
 
-## Executable dumps
+## {% t mcp.common.executable-dumps %} {#executable-dumps}
 
-These tools run the executable to dump it, the result can then be used by ACTS (see the
-[executable dumper]({% link tools/exe-dumper.md %})). The default output is
-`deps/<exe name>_dump.exe` in the ACTS directory.
+{% t mcp.common.executable-dumps.1 %}
 
-### list_game_dumps
+### {% t mcp.common.list_game_dumps %} {#list_game_dumps}
 
-List the games supported by `dump_game`. No argument.
+{% t mcp.common.list_game_dumps.1 %}
 
-Returns an array of `{ id, exe, dlls, rebuildIAT }`: the game id, the exe (relative to the game
-directory), the dlls copied next to the dump and if the import table needs to be rebuilt.
+{% t mcp.common.list_game_dumps.2 %}
 
-### dump_game
+### {% t mcp.common.dump_game %} {#dump_game}
 
-Dump the exe of a game so it can be used by ACTS. The exe is started to be dumped and the required
-dlls are copied next to the dump.
+{% t mcp.common.dump_game.1 %}
 
-| Argument | Type | Description |
-|----------|------|-------------|
-| `id` (required) | string | Game id, see `list_game_dumps` |
-| `path` (required) | string | Game directory |
-| `output` | string | Output file |
+{% t mcp.common.dump_game.2 %}
 
-Returns `{ installedDlls[], output }`.
+{% t mcp.common.dump_game.3 %}
 
-### dump_exe
+### {% t mcp.common.dump_exe %} {#dump_exe}
 
-Dump an exe protected by an anti-cheat/packer: the exe is started under a debugger and its unpacked
-image is written into `output`. To dump a game, prefer `dump_game`.
+{% t mcp.common.dump_exe.1 %}
 
-{: .warning }
-This tool runs the exe.
+{% t mcp.common.dump_exe.2 %}
 
-| Argument | Type | Description |
-|----------|------|-------------|
-| `exe` (required) | string | Path of the exe to dump |
-| `output` | string | Output file |
-| `rebuildIAT` | boolean | Rebuild the import table, required for the games where the anti-cheat mixes it |
+{% t mcp.common.dump_exe.3 %}
 
-Returns `{ output }`.
+{% t mcp.common.dump_exe.4 %}
 
-### dump_process
+### {% t mcp.common.dump_process %} {#dump_process}
 
-Dump the main module of a running process by its pid.
+{% t mcp.common.dump_process.1 %}
 
-| Argument | Type | Description |
-|----------|------|-------------|
-| `pid` (required) | integer | Process id |
-| `output` | string | Output file |
-| `rebuildIAT` | boolean | Rebuild the import table |
+{% t mcp.common.dump_process.2 %}
 
-Returns `{ output }`.
+{% t mcp.common.dump_process.3 %}
 
-## Development
+## {% t mcp.common.development %} {#development}
 
-`blank_tool` (no argument) and `blank_tool_args` (`value`: string, required) are placeholders used to
-test the server, they do nothing. They aren't available in the CI builds.
+{% t mcp.common.development.1 %}

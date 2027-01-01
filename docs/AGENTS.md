@@ -10,6 +10,7 @@ this file only describes the documentation.
 ```text
 _config.yml      site config (theme, plugins, permalink, search, light color scheme, edit links, author)
 _data/lod.yml    linked data of the site (software, games, datasets), used by graph.jsonld
+_i18n/           translations: one JSON file per language (en.json, fr.json), see Translations
 _includes/       errors_table.html (table + search box of an error list), head_custom.html (graph links)
 graph.jsonld     linked data of the whole site (JSON-LD), graph.ttl (Turtle) is generated from it
 index.md         home page (layout: home), links to every section and the credits
@@ -29,6 +30,7 @@ _plugins/        Jekyll plugins, loaded by the build only (see below):
                    acts_git.rb           git dates of the files (last modification, first commit)
                    last_modified_date.rb page.last_modified_date (theme footer) and page.date_published
                    graph_ttl.rb          validates graph.jsonld and writes graph.ttl
+                   i18n.rb               {% t key %} tag, translated front matter, build of the other languages
 ```
 
 Each section has an `index.md` (the parent page, `has_children: true`) and one file per child page.
@@ -64,9 +66,44 @@ nav_order: 5           # order inside the parent
 - Link the sources with absolute `https://github.com/ate47/atian-cod-tools/blob/main/<path>` links and
   check that the path exists.
 - Don't use math (LaTeX), the theme doesn't render it.
+- The texts of the page are keys, see [Translations](#translations): write the English text in `_i18n/en.json` (and
+  the other languages) and use `{% t key %}` in the page.
 - The URLs have no extension (`permalink: /:title`, `/tools/hash`), the files are still written as `.html`.
 - The theme compresses the HTML on one line, use `/* */` comments in the inline scripts, a `//` comment
   would disable the rest of the script.
+
+## Translations
+
+The site is available in several languages (`i18n` option of `_config.yml`: `default` and `languages`, currently `en` and
+`fr`). The pages stay Markdown files, but their texts are keys, the texts are in `_i18n/<lang>.json`:
+
+```json
+{ "name": "Français",
+  "config": { "description": "..." },
+  "strings": { "tools.hash.lookup.1": "Pour disposer d'une recherche...", "tools.hash.sort_file.2": ["- line 1", "- line 2"] } }
+```
+
+- `name` is the label of the language switcher, `config` overrides options of `_config.yml` (description, `back_to_top_text`,
+  `gh_edit_link_text`, ...), `strings` are the texts. A string is Markdown, a multi-line one is written as an array of
+  lines. It is rendered by Liquid, so it can contain `{% link %}` tags and `{{ }}` values.
+- `en.json` is the default language and the reference: a key missing in another language uses the English text (the
+  build logs how many are missing), a key missing everywhere is a build warning. With `I18N_STRICT=1` (set by the CI) or
+    `i18n.strict: true`, the build fails if a language misses a key of `en.json` or has a key `en.json` doesn't have.
+- In a page, a text is `{% t some.key %}` (or `{{ 'some.key' | t }}` in a filter chain or an include). The front matter
+  `title`, `parent` and `grand_parent` are keys too (`parent: tools.index.title`, the key of the title of the parent
+  page). Code blocks, images, `{: .no_toc }`, includes and HTML stay in the page.
+- Key names: `<page path with dots>.<id of the section>.<n>` for a block of a section (`tools.hash.lookup.2`),
+  `<page>.<id>` for a heading, `<page>.title` for the title (also used for the H1), `ui.*` for the strings of the
+  includes. Add the new keys to **every** language file (copy the English text while waiting for a translation).
+- The headings have an explicit anchor (`## {% t tools.hash.lookup %} {#lookup}`, or `{: #0x1a }` on the next line when
+  the id doesn't start with a letter), so the links to `#lookup` work in all the languages. Keep it.
+- A page with inline HTML/JS (like the error coder) uses the same tag inside the HTML.
+- The default language is built at the root, every other language is built by a child site in `_site/<lang>` (baseurl
+  `/<lang>`) after the root site: the theme (navigation, search, breadcrumbs) only sees the pages of one language.
+  `jekyll serve` rebuilds all of them. Each language has its own `sitemap.xml` and `graph.jsonld`.
+- To add a language, add `_i18n/<lang>.json` and the code in `i18n.languages`. The language switcher
+  (`_includes/header_custom.html`) and the `hreflang` links (`_includes/head_custom.html`) use the same list.
+- The error lists (`data/`) and the texts of the theme that aren't configurable ("Page last modified") aren't translated.
 
 ## Generated data and linked data
 

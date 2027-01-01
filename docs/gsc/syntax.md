@@ -1,20 +1,20 @@
 ---
-title: Syntax
+title: gsc.syntax.title
 layout: default
-parent: GSC
+parent: gsc.index.title
 nav_order: 1
 ---
 
-# Syntax
+# {% t gsc.syntax.title %} {#syntax}
 {: .no_toc }
 
-The Atian Tools GSC syntax is a mix to accept most of the existing codes.
+{% t gsc.syntax.syntax.1 %}
 
-The grammar is defined within the ANTLR4 G4 file [gsc.g4](https://github.com/ate47/atian-cod-tools/blob/main/grammar/gsc.g4).
+{% t gsc.syntax.syntax.2 %}
 
-## Base code
+## {% t gsc.syntax.base-code %} {#base-code}
 
-Base code for most scripts.
+{% t gsc.syntax.base-code.1 %}
 
 ```gsc
 // import a script to use its function, the extension isn't mandatory (.gsc/.csc)
@@ -154,9 +154,9 @@ function example_params(
     *a
 ) {}
 ```
-## Advanced
+## {% t gsc.syntax.advanced %} {#advanced}
 
-Here is the advanced section, these parts are usually used by advanced programmers.
+{% t gsc.syntax.advanced.1 %}
 
 ```gsc
 // expression used in const contextes

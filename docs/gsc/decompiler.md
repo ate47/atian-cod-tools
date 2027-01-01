@@ -1,102 +1,65 @@
 ---
-title: Decompiler
+title: gsc.decompiler.title
 layout: default
-parent: GSC
+parent: gsc.index.title
 nav_order: 3
 ---
 
-# Decompiler
+# {% t gsc.decompiler.title %} {#decompiler}
 {: .no_toc }
 
-The GSC decompiler (`gscd`) decompiles the compiled GSC scripts of a dump into GSC code, or
-disassembles them into ASM. It supports the different game VMs, see [VM features]({% link gsc/vm-features.md %}).
+{% t gsc.decompiler.decompiler.1 %}
 
 1. TOC
 {:toc}
 
-## Usage
+## {% t gsc.decompiler.usage %} {#usage}
 
 ```text
 acts gscd [options] (input)
 ```
 
-The input is a compiled script or a directory (read recursively). At least `-g` or `-a` is needed to
-produce something.
+{% t gsc.decompiler.usage.1 %}
 
-## Options
+## {% t gsc.decompiler.options %} {#options}
 
-To get the full list of options you can use:
+{% t gsc.decompiler.options.1 %}
 
 ```pwsh
 acts gscd -h
 ```
 
-| Option | Description |
-|--------|-------------|
-| `-g`, `--gsc` | Produce GSC (decompile the scripts) |
-| `-a`, `--asm` | Produce ASM (disassemble the scripts) |
-| `-t`, `--type [t]` | Platform of the scripts: `pc` (default), `ps`, `xbox` or `pc_alpha` |
-| `-o`, `--output [d]` | Output directory for the ASM/GSC (default: next to the input, in `.gscasm`) |
-| `-v`, `--vm` | Only decompile a particular VM |
-| `-H`, `--header` | Write the file header |
-| `-f`, `--format [f]` | Code formatter: `treyarch` (default), `serious`, `xen`, `iw`, `acts_old` or `custom` |
-| `-l`, `--rloc` | Write the relative location of the function code |
-| `-L`, `--floc` | Write the file location of the function code |
-| `-C`, `--copyright [t]` | Comment text put in front of every file |
-| `-m`, `--hashmap [f]` | Write the hash map into `f` |
-| `--dumpstrings [f]` | Dump the strings into `f` |
-| `--vtable-dump [f]` | Dump the vtable information into `f` |
-| `--path-output` | Use the script path for the output name |
-| `-s`, `--skip-data` | Dump the skip data (gscbin VMs only), requires `--path-output` |
-| `-d`, `--gdb` | Dump the GDB (debug) data |
-| `--gdb-small` | Dump only the important GDB data |
-| `--gdb-dump [zip]` | Write a zip containing the GDB data |
-| `-O`, `--output-dbg [d]` | Output directory for the debug data (default: same as `--output`) |
-| `--input-dbg [d]` | Input directory of the debug data (default: none) |
+{% t gsc.decompiler.options.2 %}
 
-## Debug options
+## {% t gsc.decompiler.debug-options %} {#debug-options}
 
-The dev options are only shown with the debug logger:
+{% t gsc.decompiler.debug-options.1 %}
 
 ```pwsh
 acts -l d gscd -h
 ```
 
-Some useful ones:
+{% t gsc.decompiler.debug-options.2 %}
 
-| Option | Description |
-|--------|-------------|
-| `-V`, `--vars` | Show all the function variables |
-| `-I`, `--imports` | Write the imports |
-| `-S`, `--strings` | Write the strings |
-| `-F`, `--nofuncheader` | No function header |
-| `-U`, `--noincludes` | No includes |
-| `--hideop` | Hide the opcode values in the disassembly |
-| `--displaystack` | Display the stack in the disassembly |
-| `--jumpdelta`, `--markjump` | Show the jump delta / jump type |
-| `--rawhash` | Add the raw hashes to the export dump |
-| `--ignore-devblocks` | Ignore the dev blocks data |
-| `--no-str-decrypt` | Don't decrypt the strings |
-| `--vm-split` | Split the output by VM |
-| `-i`, `--ignore [t]` | Ignore decompilation steps, to see the code before a pattern is applied (`a` all, `d` devblocks, `s` switch, `e` foreach, `w` while, `i` if, `f` for, `r` return, `R` bool return, `c` class members, `D` inline devblocks, `S` special patterns) |
+{% t gsc.decompiler.debug-options.3 %}
 
-## Decompile scripts
+## {% t gsc.decompiler.decompile-scripts %} {#decompile-scripts}
 
-Assuming you have a dump in the directory `gsc_dump`, you might want to decompile all of them into `gsc_dump_decomp`. The base command to do that is:
+{% t gsc.decompiler.decompile-scripts.1 %}
 
 ```pwsh
 acts gscd gsc_dump -o gsc_dump_decomp -g
 ```
 
-If the dump is from a PlayStation game, only `-t ps` should be added
+{% t gsc.decompiler.decompile-scripts.2 %}
 
 ```pwsh
 acts gscd gsc_dump -o gsc_dump_decomp -g -t ps
 ```
 
-## Using non-public VMs
+## {% t gsc.decompiler.using-non-public-vms %} {#using-non-public-vms}
 
-If the decompiler for the VM you are using isn't public or fully public, you might have `InvalidOpCode` lines in the decompilation, for example
+{% t gsc.decompiler.using-non-public-vms.1 %}
 
 ```gsc
 // Namespace emp_debuff
@@ -112,13 +75,13 @@ function function_3a7131767e718c6f() {
 }
 ```
 
-It means that the code cannot be properly decompiled.
+{% t gsc.decompiler.using-non-public-vms.2 %}
 
-## Using encrypted scripts
+## {% t gsc.decompiler.using-encrypted-scripts %} {#using-encrypted-scripts}
 
-All the VMs after BO4 are encrypted (except the scripts from the MWIII vm before June), for BO4 the decryption function is available inside acts, but for the other VMs, you need first to decrypt the scripts.
+{% t gsc.decompiler.using-encrypted-scripts.1 %}
 
-If the script isn't decrypted first, the strings won't be available, giving results like:
+{% t gsc.decompiler.using-encrypted-scripts.2 %}
 
 ```gsc
 // Namespace emp_debuff
@@ -131,19 +94,19 @@ function function_3e4ae1cf64f66600() {
 }
 ```
 
-To decrypt the scripts, you need first to get a dump of the game.
+{% t gsc.decompiler.using-encrypted-scripts.3 %}
 
-### Decrypting while decompiling
+### {% t gsc.decompiler.decrypting-while-decompiling %} {#decrypting-while-decompiling}
 
-The global option `--decrypt-mod [exe]` can be used to decrypt the strings while decompiling.
+{% t gsc.decompiler.decrypting-while-decompiling.1 %}
 
-The command to use the exe to decrypt is
+{% t gsc.decompiler.decrypting-while-decompiling.2 %}
 
 ```pwsh
 acts --decrypt-mod BlackOpsColdWar.exe gscd gsc_dump -o gsc_dump_decomp -g
 ```
 
-By decompiling again, you will have all the strings decrypted:
+{% t gsc.decompiler.decrypting-while-decompiling.3 %}
 
 ```gsc
 // Namespace emp_debuff
@@ -156,14 +119,14 @@ function function_3e4ae1cf64f66600() {
 }
 ```
 
-### Decrypting before decompiling
+### {% t gsc.decompiler.decrypting-before-decompiling %} {#decrypting-before-decompiling}
 
-The tool `scripts_decrypt` can be used to decrypt a dump before using the decompiler.
+{% t gsc.decompiler.decrypting-before-decompiling.1 %}
 
-For example to decrypt the directory `gsc_dump` into `gsc_dump_dec` for Black Ops Cold War(cw) using the dumped exe `BlackOpsColdWar.exe`, you can use this command
+{% t gsc.decompiler.decrypting-before-decompiling.2 %}
 
 ```pwsh
 acts scripts_decrypt BlackOpsColdWar.exe cw gsc_dump gsc_dump_dec
 ```
 
-By decompiling again, you will have all the strings decrypted.
+{% t gsc.decompiler.decrypting-before-decompiling.3 %}

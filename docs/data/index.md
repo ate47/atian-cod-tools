@@ -1,12 +1,12 @@
 ---
-title: Data
+title: data.index.title
 layout: default
 nav_order: 9
 has_children: true
 permalink: /data/
 ---
 
-# Data
+# {% t data.index.title %} {#data}
 {: .no_toc }
 
-Lists generated from the data files of the repository (`config/`), by game.
+{% t data.index.data.1 %}

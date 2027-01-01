@@ -1,10 +1,12 @@
 #include <includes.hpp>
+#include <regex>
 #include <utils/io_utils.hpp>
 #include <cli/cli_options.hpp>
 #include <deps/miniz.hpp>
 #include <deps/scobalula_wni.hpp>
 #include <deps/dzporter_cdb.hpp>
 #include <tools/compatibility/acts_acef.hpp>
+#include <core/extension/acef_hash.hpp>
 
 namespace {
     // for now the cdb loading has the lowest memory footprint, but none are any faster
@@ -21,6 +23,8 @@ namespace {
         const char* url;
         bool ignored{};
         const char* path{};
+        // optional regex matched against the file name of the zip entries, null to extract everything
+        const char* filter{};
     } hashIndexes[]{
         { "acts", "default HashIndex", HashIndexURL, true },
         { "acts-wni",
@@ -38,7 +42,8 @@ namespace {
           "echo000/cod-name-db package",
           "https://github.com/echo000/cod-name-db/releases/latest/download/hash_pkg.zip",
           false,
-          "package_index" },
+          "package_index",
+          "fnv1a_.*" },
     };
 
     HashIndex* FindIndex(const char* name) {
@@ -60,7 +65,7 @@ namespace {
         }
     }
 
-    void DownloadIndex(const char* idx, const char* path) {
+    void DownloadIndex(const char* idx, const char* path, const char* filter = nullptr) {
         LOG_INFO("Downloading {}...", idx);
 
         std::vector<byte> buff{};
@@ -78,7 +83,17 @@ namespace {
             dir = dir / path;
         }
 
+        std::regex filterRegex{};
+        if (filter) {
+            filterRegex = std::regex{ filter };
+        }
+
         for (miniz_cpp::zip_info& member : zf.infolist()) {
+            if (filter &&
+                !std::regex_match(std::filesystem::path{ member.filename }.filename().string(), filterRegex)) {
+                LOG_DEBUG("Ignore {}, doesn't match the filter {}", member.filename, filter);
+                continue;
+            }
             std::filesystem::path out{ dir / member.filename };
             std::filesystem::create_directories(out.parent_path());
             CleanupPrevious(out);
@@ -93,24 +108,57 @@ namespace {
         }
     }
 
+    std::filesystem::path GetMergedAcefPath() {
+        std::filesystem::path in{ utils::GetProgDir() / "package_index" };
+        return in / "merged_hash.acef";
+    }
+
+    void CleanupHashIndex(bool withMergedAcef) {
+        std::filesystem::path in{ utils::GetProgDir() / "package_index" };
+        std::vector<std::filesystem::path> files{};
+        utils::GetFileRecurseExt(in, files, ".wni\0.cdb\0");
+
+        LOG_INFO("cleanup hash files...");
+        for (const std::filesystem::path& p : files) {
+            std::filesystem::remove(p);
+            LOG_DEBUG("Deleted {}", p.string());
+        }
+
+        if (withMergedAcef) {
+            std::filesystem::path merged{ GetMergedAcefPath() };
+            if (std::filesystem::exists(merged)) {
+                std::filesystem::remove(merged);
+                LOG_DEBUG("Deleted {}", merged.string());
+            }
+        }
+    }
+
     int download_hash_index(int argc, const char* argv[]) {
         cli::options::CliOptions opts{};
         bool showHelp{};
         bool showIndexes{};
         bool mergeAfter{};
+        bool noMergeAfter{};
+        bool freshIndex{};
         bool allIndexes{};
         const char* compressionFormat{};
         const char* path{};
         opts.addOption(&showHelp, "show help", "--help", "", "-h");
+        opts.addOption(&freshIndex, "fresh index", "--fresh", "", "-f");
         opts.addOption(&showIndexes, "print know hash indexes", "--list", "", "-l");
         opts.addOption(&allIndexes, "download all indexes", "--all", "", "-a");
-        opts.addOption(&mergeAfter, "merge hashes after download", "--merge", "", "-m");
+        opts.addOption(&noMergeAfter, "disable merge hashes after download", "--no-merge", "", "-M");
+        opts.addOption(&mergeAfter, "merge hashes after download", "--merge", "", "-m", core::logs::LVL_DEBUG);
         opts.addOption(&compressionFormat, "compression to merge", "--merge-comp", "", "-c");
         opts.addOption(&path, "path to extract", "--path", "", "-p");
 
         if (!opts.ComputeOptions(2, argc, argv) || showHelp) {
             opts.PrintOptions();
             return showHelp ? tool::OK : tool::BAD_USAGE;
+        }
+
+        if (mergeAfter) {
+            LOG_WARNING("--merge done by default now, it is not required anymore");
         }
 
         if (showIndexes) {
@@ -121,12 +169,16 @@ namespace {
             return tool::OK;
         }
 
+        if (freshIndex) {
+            CleanupHashIndex(true);
+        }
+
         if (allIndexes) {
             for (HashIndex& hi : hashIndexes) {
                 if (hi.ignored) {
                     continue;
                 }
-                DownloadIndex(hi.url, hi.path);
+                DownloadIndex(hi.url, hi.path, hi.filter);
             }
         } else if (opts.NotEnoughParam(1)) {
             DownloadIndex(HashIndexURL, nullptr);
@@ -134,7 +186,7 @@ namespace {
             for (size_t i = 0; i < opts.ParamsCount(); i++) {
                 HashIndex* idx{ FindIndex(opts[i]) };
                 if (idx) {
-                    DownloadIndex(idx->url, idx->path);
+                    DownloadIndex(idx->url, idx->path, idx->filter);
                 } else {
                     DownloadIndex(opts[i], nullptr);
                 }
@@ -142,7 +194,7 @@ namespace {
         }
         LOG_INFO("Index updated");
 
-        if (mergeAfter) {
+        if (!noMergeAfter) {
             const char* argv2[4]{ argv[0], "merge_hash_index", compressionFormat, nullptr };
 
             return merge_hash_index(compressionFormat ? 3 : 2, argv2);
@@ -154,9 +206,8 @@ namespace {
         LOG_INFO("Merging hash index...");
 
         std::filesystem::path in{ utils::GetProgDir() / "package_index" };
-        std::filesystem::path out{ in / "merged_hash.acef" };
+        std::filesystem::path out{ GetMergedAcefPath() };
         std::filesystem::create_directories(in);
-        std::filesystem::remove(out);
 
         core::memory_allocator::MemoryAllocator alloc{};
         std::map<std::string, std::unordered_set<uint64_t>> hashMap{};
@@ -166,46 +217,54 @@ namespace {
         utils::GetFileRecurseExt(in, wnis, ".wni\0");
         utils::GetFileRecurseExt(in, cdbs, ".cdb\0");
 
-        LOG_INFO("Loading wni files...");
+        LOG_INFO("Loading hash files...");
+
+        // knowing the hash extraction tools are passing a 60 bits mask, we can clean it here too
+        constexpr uint64_t MASK = hash::MASK60;
 
         for (const std::filesystem::path& p : wnis) {
-            LOG_INFO("Load {}", p.string());
+            LOG_DEBUG("Load {}", p.string());
             if (!deps::scobalula::wni::ReadWNIFile(p, [&hashMap](uint64_t hash, const char* str) {
-                    hashMap[str].insert(hash);
+                    hashMap[str].insert(hash & MASK);
                 })) {
                 return tool::BASIC_ERROR;
             }
         }
         for (const std::filesystem::path& p : cdbs) {
-            LOG_INFO("Load {}", p.string());
+            LOG_DEBUG("Load {}", p.string());
             if (!deps::dzporter::cdb::ReadCDBFile(p, [&hashMap](uint64_t hash, const char* str) {
-                    hashMap[str].insert(hash);
+                    hashMap[str].insert(hash & MASK);
                 })) {
                 return tool::BASIC_ERROR;
             }
+        }
+        if (std::filesystem::exists(out)) {
+            LOG_DEBUG("Load previous storage {}", out.string());
+            if (!core::acef::hash::ReadACEFHashes(
+                    [&hashMap](uint64_t hash, const char* str) { hashMap[str].insert(hash & MASK); },
+                    out
+                )) {
+                return tool::BASIC_ERROR;
+            }
+        }
+
+        if (hashMap.empty()) {
+            LOG_INFO("nothing to merge.");
+            return tool::OK;
         }
 
         utils::compress::CompressionAlgorithm alg;
         if (tool::NotEnoughParam(argc, 1)) {
-            alg = compatibility::acts_acef::DEFAULT_COMPRESS;
+            alg = core::acef::DEFAULT_COMPRESS;
         } else {
             alg = utils::compress::GetConfigName(argv[2]);
         }
 
-        LOG_INFO("Building hash acef block...");
-        compatibility::acts_acef::AcefBlock hashBlock{ compatibility::acts_acef::CreateACEFBlockHash(hashMap, alloc) };
-        compatibility::acts_acef::CompressACEFBlock(&hashBlock, 1, alg, out);
+        LOG_DEBUG("Building hash acef block...");
+        core::acef::AcefBlock hashBlock{ core::acef::hash::CreateACEFBlockHash(hashMap, alloc) };
+        core::acef::CompressACEFBlock(&hashBlock, 1, alg, out);
 
-        LOG_INFO("cleanup old files...");
-
-        for (const std::filesystem::path& p : wnis) {
-            std::filesystem::remove(p);
-            LOG_INFO("Deleted {}", p.string());
-        }
-        for (const std::filesystem::path& p : cdbs) {
-            std::filesystem::remove(p);
-            LOG_INFO("Deleted {}", p.string());
-        }
+        CleanupHashIndex(false);
 
         LOG_INFO("done.");
 

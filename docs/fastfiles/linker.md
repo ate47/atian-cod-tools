@@ -1,81 +1,62 @@
 ---
-title: Linker
+title: fastfiles.linker.title
 layout: default
-parent: Fast Files
+parent: fastfiles.index.title
 nav_order: 2
 ---
 
-# Linker
+# {% t fastfiles.linker.title %} {#linker}
 {: .no_toc }
 
-acts contains a fast file linker, on the supported games, it allows linking different kind of assets into a fastfile.
+{% t fastfiles.linker.linker.1 %}
 
-The tool has the name `fastfilelinker`. The syntax is
+{% t fastfiles.linker.linker.2 %}
 
 ```pwsh
 acts fastfilelinker <path/to/file.zone>
 ```
 
-## Usage
+## {% t fastfiles.linker.usage %} {#usage}
 
-To configure the linker, a .zone file is required. I tried to use the similar syntax as [OpenAssetTools](https://github.com/Laupetin/OpenAssetTools), which is close to the Black Ops 3 mod tool syntax.
+{% t fastfiles.linker.usage.1 %}
 
-We will use the example of Black Ops 4.
+{% t fastfiles.linker.usage.2 %}
 
-When a line starts by `>`, it means it contains a config. For the first line `game` is the config name and `bo4` its value.
+{% t fastfiles.linker.usage.3 %}
 
-The comments are defined by `//` or `/* ... */`.
+{% t fastfiles.linker.usage.4 %}
 
-Otherwise if a line isn't blank, it is considered as an asset description with the format `type,name`.
+{% t fastfiles.linker.usage.5 %}
 
-### Zone configs
+### {% t fastfiles.linker.zone-configs %} {#zone-configs}
 
-Here base configs to use to start
+{% t fastfiles.linker.zone-configs.1 %}
 
-**demo.zone**
+{% t fastfiles.linker.zone-configs.2 %}
 ```
 >game=bo4              // the game to use
 >name=demo             // fastfile name
 >compression=zlib      // compression type, by default no compression is used
 ```
 
-All the available are defined here:
+{% t fastfiles.linker.zone-configs.3 %}
 
-- `game` - Target game
-- `name` - Name of the created fast file
-- `compression` - Compression format, needs to be supported by the game, values:
-    - `none` - no compression (default)
-    - `zlib` - zlib
-    - `zlib_hc` - zlib with high compression
-    - `lz4` - lz4
-    - `lz4_hc` - lz4 with high compression
-    - `oodle_kraken` - oodle kraken (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))
-    - `oodle_mermaid` - oodle mermaid (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))
-    - `oodle_selkie` - oodle selkie (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))
-    - `oodle_lzna` - oodle lzna (deprecated by oodle) (Only for >bo4 games, [requires the oodle dll in the deps]({% link fastfiles/dumper.md %}#oodle-formats))
-- `compression.high` - Try to compress the data as much as possible (might be slower), ignored for _hc compression. values: `true`, `false`, default: `false`
-- `gsc.opModTool` - use mod tool opcodes, default true
-- `gsc.gendbg` - generate script preprocessor file, default false
-- `gsc.dev` - generate script debug file, default false
-- `gsc.noDevCallInline` - do not inline the devcalls into `/# #/`, default false
-- `gsc.devBlockAsComment` - use dev blocks `/# #/` as comment markers, default false
-- `gsc.defs` - Defines used by the gsc preprocessor, coma separated `name(=value)?`
-- `lua.defs` - Defines used by the gsc preprocessor, coma separated `name(=value)?`
+{% t fastfiles.linker.zone-configs.4 %}
 
-### Zone assets
+### {% t fastfiles.linker.zone-assets %} {#zone-assets}
 
-To add an asset, use the type and then the name, if the asset is supported, it'll be added to the fastfile.
+{% t fastfiles.linker.zone-assets.1 %}
 
-For example with a script.
+{% t fastfiles.linker.zone-assets.2 %}
 
-**demo.zone**
+{% t fastfiles.linker.zone-assets.3 %}
 ```
 scriptparsetree,scripts/core_common/acts/demo.gsc
 ```
 
-For supported games, a `!` can be added before the script name to force its loading.
+{% t fastfiles.linker.zone-assets.4 %}
 
-**demo.zone**
+{% t fastfiles.linker.zone-assets.5 %}
 ```
 scriptparsetree,!scripts/core_common/acts/demo_forced.gsc
 ```

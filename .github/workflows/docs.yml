@@ -40,6 +40,9 @@ jobs:
           bundler-cache: true
           working-directory: docs
       - name: Build the site
+        env:
+          # fail if a language misses a string of the default language
+          I18N_STRICT: "1"
         run: bundle exec jekyll build --destination _site 2>&1 | tee build.log
       - name: Check the build warnings
         # the Sass deprecations come from the remote theme, everything else is an error

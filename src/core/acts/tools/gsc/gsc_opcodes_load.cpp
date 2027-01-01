@@ -7,7 +7,7 @@
 #include "tools/gsc/gsc_vm.hpp"
 #include <core/bytebuffer.hpp>
 #include <acts_api/event.h>
-#include <extension/acts_extension.hpp>
+#include <core/extension/acef.hpp>
 
 namespace tool::gsc::opcode {
     void RegisterOpCodesMap() {
@@ -48,9 +48,9 @@ namespace tool::gsc::opcode {
                 // TODO: read opcode csv file
             }
 
-            acts::extension::AcefArray* opcodesData;
+            core::acef::AcefArray* opcodesData;
             size_t opcodesCount;
-            acts::extension::GetExtensionData("acts.opcodes", &opcodesData, &opcodesCount);
+            core::acef::GetExtensionData("acts.opcodes", &opcodesData, &opcodesCount);
             for (size_t i = 0; i < opcodesCount; i++) {
                 core::bytebuffer::ByteBuffer reader{ (byte*)opcodesData[i].data, opcodesData[i].len };
                 uint64_t magic{ reader.Read<uint64_t>() };

@@ -5,12 +5,14 @@
 #include <core/bytebuffer.hpp>
 #include <core/bytebuffer_file.hpp>
 #include <core/hashes/hash_store.hpp>
+#include <BS_thread_pool.hpp>
 
 namespace deps::dzporter::cdb {
     namespace {
         void CDBRead(
             core::bytebuffer::FileReader& reader, std::function<void(uint64_t hash, const char* str)>& each,
-            std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+            std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+            std::function<void(size_t numHashes)> reserveHashes
         ) {
 
             NameDatabaseHeader header;
@@ -29,6 +31,10 @@ namespace deps::dzporter::cdb {
 
             if (!header.entries) {
                 return; // nothing to read
+            }
+
+            if (reserveHashes) {
+                reserveHashes(header.entries);
             }
 
             std::unique_ptr<byte[]> decompressed{ std::make_unique<byte[]>(header.decompressedSize) };
@@ -82,8 +88,10 @@ namespace deps::dzporter::cdb {
         }
     } // namespace
 
-    void
-    CompressCDBFile(std::map<std::string, std::unordered_set<uint64_t>>& dataMap, const std::filesystem::path& out) {
+    void CompressCDBFile(
+        std::map<std::string, std::unordered_set<uint64_t>>& dataMap, const std::filesystem::path& out,
+        utils::compress::CompressionAlgorithm algorithm
+    ) {
 
         uint32_t count{};
 
@@ -102,26 +110,25 @@ namespace deps::dzporter::cdb {
 
         utils::OutFileCE os{ out, true, std::ios::binary };
 
-        utils::compress::CompressionAlgorithm alg{ utils::compress::COMP_LZ4 | utils::compress::COMP_HIGH_COMPRESSION };
-
         if (rawdata.size() >= utils::compress::MAX_LZ4_SIZE) {
             throw std::runtime_error("File too big.");
         }
 
-        size_t bound = utils::compress::GetCompressSize(alg, rawdata.size());
+        size_t bound = utils::compress::GetCompressSize(algorithm, rawdata.size());
 
         auto comp = std::make_unique<char[]>(bound + 1);
         comp[bound] = 0;
 
         LOG_DEBUG("Compressing...");
 
-        if (!utils::compress::Compress(alg, comp.get(), &bound, rawdata.data(), rawdata.size())) {
+        if (!utils::compress::Compress(algorithm, comp.get(), &bound, rawdata.data(), rawdata.size())) {
             throw std::runtime_error("Failed to compress, abort.");
         }
 
         LOG_INFO(
-            "{} hash(es) compressed {}B -> {}B ({}% saved) into {}",
+            "{} hash(es) {} compressed {}B -> {}B ({}% saved) into {}",
             count,
+            algorithm,
             utils::FancyNumber(rawdata.size()),
             utils::FancyNumber(bound),
             100 - 100 * bound / rawdata.size(),
@@ -140,19 +147,23 @@ namespace deps::dzporter::cdb {
         utils::WriteValue(os, comp.get(), bound + 1);
     }
 
-    void CompressCDBFile(std::unordered_map<uint64_t, const char*>& dataMap, const std::filesystem::path& out) {
+    void CompressCDBFile(
+        std::unordered_map<uint64_t, const char*>& dataMap, const std::filesystem::path& out,
+        utils::compress::CompressionAlgorithm algorithm
+    ) {
         std::map<std::string, std::unordered_set<uint64_t>> rev{};
 
         for (auto& [h, str] : dataMap) {
             rev[str].insert(h);
         }
 
-        CompressCDBFile(rev, out);
+        CompressCDBFile(rev, out, algorithm);
     }
 
     bool ReadCDBFile(
         std::filesystem::path path, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+        std::function<void(size_t numHashes)> reserveHashes
     ) {
         std::vector<byte> buff{};
         LOG_DEBUG("Read {}", path.string());
@@ -165,7 +176,7 @@ namespace deps::dzporter::cdb {
         core::bytebuffer::FileReader reader{ is };
 
         try {
-            CDBRead(reader, each, allocMemory, loadMutex);
+            CDBRead(reader, each, allocMemory, loadMutex, reserveHashes);
             return true;
         } catch (std::runtime_error& err) {
             LOG_ERROR("Can't read {}: {}", path.string(), err.what());
@@ -175,24 +186,28 @@ namespace deps::dzporter::cdb {
 
     bool ReadCDBFiles(
         std::filesystem::path path, std::function<void(uint64_t hash, const char* str)> each,
-        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex
+        std::function<void*(size_t len)> allocMemory, std::mutex* loadMutex,
+        std::function<void(size_t numHashes)> reserveHashes
     ) {
         std::vector<std::filesystem::path> paths{};
 
         utils::GetFileRecurseExt(path, paths, ".cdb\0");
 
         for (const std::filesystem::path& p : paths) {
-            if (!ReadCDBFile(p, each, allocMemory, loadMutex))
+            if (!ReadCDBFile(p, each, allocMemory, loadMutex, reserveHashes)) {
                 return false;
+            }
         }
         return true;
     }
 
-    void LoadHashFile(std::filesystem::path p) {
-        ReadCDBFiles(
+    bool LoadHashFile(std::filesystem::path p) {
+        return ReadCDBFiles(
             p,
             [](uint64_t hash, const char* str) { core::hashes::AddPrecomputed(hash, str, false); },
-            core::hashes::AllocHashMemory
+            core::hashes::AllocHashMemory,
+            nullptr,
+            core::hashes::ReserveHashEntries
         );
     }
 } // namespace deps::dzporter::cdb

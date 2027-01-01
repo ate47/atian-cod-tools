@@ -1,59 +1,49 @@
 ---
-title: ACTS GSC Addon
+title: formats.gsc-addon.title
 layout: default
-parent: File Formats
+parent: formats.index.title
 nav_order: 4
 ---
 
-# ACTS GSC Addon
+# {% t formats.gsc-addon.title %} {#acts-gsc-addon}
 {: .no_toc }
 
-The acts GSC addon format is a format to expand the information stored by gsc files. It is compiled directly inside the gsc file.
+{% t formats.gsc-addon.acts-gsc-addon.1 %}
 
-These information can be used by a custom gsc linker to provide more features. (detours) The decompiler can also read these information.
+{% t formats.gsc-addon.acts-gsc-addon.2 %}
 
-## File structure
+## {% t formats.gsc-addon.file-structure %} {#file-structure}
 
-The header is first composed of these field:
+{% t formats.gsc-addon.file-structure.1 %}
 
-- file magic `0x0d0a42494124` (64 bits integer)
-- file version (8 bits integer)
-- padding (24 bits integer)
-- flags (32 bits integer)
+{% t formats.gsc-addon.file-structure.2 %}
 
-It is located directly after the original GSC header, its location is then non static between GSC revisions.
+{% t formats.gsc-addon.file-structure.3 %}
 
-Depending on the file version, the header can then have these fields:
+{% t formats.gsc-addon.file-structure.4 %}
 
-### version `0x10`
+### {% t formats.gsc-addon.version-0x10 %} {#version-0x10}
 
-- detours offset (32 bits integer)
-- detours count (32 bits integer)
-- checksum offset (32 bits integer)
+{% t formats.gsc-addon.version-0x10.1 %}
 
-## Information
+## {% t formats.gsc-addon.information %} {#information}
 
-### Detours table
+### {% t formats.gsc-addon.detours-table %} {#detours-table}
 
-The detours table can be obtained at the index described by detours offset and contains detours count detours.
+{% t formats.gsc-addon.detours-table.1 %}
 
-A detour is defined by this structure
+{% t formats.gsc-addon.detours-table.2 %}
 
-- hashed function namespace (64 bits integer)
-- hashed function name (64 bits integer)
-- hashed function script (64 bits integer)
-- detour stub location in the gsc file (32 bits integer)
-- detour stub size (32 bits integer)
+{% t formats.gsc-addon.detours-table.3 %}
 
-> It can be used to implement function detours within a custom linker.
+{% t formats.gsc-addon.detours-table.4 %}
 
-### Checksum offset 
+### {% t formats.gsc-addon.checksum-offset %} {#checksum-offset}
 
-Not to be confused with the checksum. The checksum offset is the address of the checksum data in the gsc script.
+{% t formats.gsc-addon.checksum-offset.1 %}
 
-Depending on the game, it has a different meaning
+{% t formats.gsc-addon.checksum-offset.2 %}
 
-- **MWIII and after**: Address of the string to set the checksum value, the string max size is at least 20 characters.
-- **CW**: Address of the checksum emit opcode.
+{% t formats.gsc-addon.checksum-offset.3 %}
 
-> If no checksum was provided during the compilation and the injector replace a particular script, its checksum should be replaced.
+{% t formats.gsc-addon.checksum-offset.4 %}

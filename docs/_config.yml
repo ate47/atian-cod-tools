@@ -16,6 +16,11 @@ author:
   url: "https://github.com/ate47"
 color_scheme: acts
 search_enabled: true
+# translations: the pages are generated from _i18n/<lang>.json by _plugins/i18n.rb, the default language is at the
+# root of the site, the others are built in /<lang>
+i18n:
+  default: en
+  languages: [en, fr]
 heading_anchors: true
 back_to_top: true
 back_to_top_text: "Back to top"

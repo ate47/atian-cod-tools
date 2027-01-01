@@ -14,5 +14,5 @@ namespace deps::scobalula::wni {
         std::filesystem::path p, std::function<void(uint64_t hash, const char* str)> each,
         std::function<void*(size_t len)> allocMemory = {}, std::mutex* loadMutex = nullptr
     );
-    void LoadHashFile(std::filesystem::path p);
+    bool LoadHashFile(std::filesystem::path p);
 } // namespace deps::scobalula::wni

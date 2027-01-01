@@ -1,23 +1,19 @@
 ---
-title: Executable Dumper
+title: ui.exe-dumper.title
 layout: default
-parent: UI
+parent: ui.index.title
 nav_order: 3
 ---
 
-# Executable Dumper
+# {% t ui.exe-dumper.title %} {#executable-dumper}
 {: .no_toc }
 
-Menu: `Utilities/Executable Dumper`. Opens `.exe` files.
+{% t ui.exe-dumper.executable-dumper.1 %}
 
-![Executable Dumper window]({{ '/img/ui-tools/executable-dumper.png' | relative_url }})
+{% t ui.exe-dumper.executable-dumper.2 %}
 
-Dump a packed executable, the generated dump is enough for an usage with the fast file handlers.
+{% t ui.exe-dumper.executable-dumper.3 %}
 
-1. Select the **Executable Path**.
-2. Select the **Output Path** of the dump.
-3. Check **Rebuild import table** to rebuild the import table, it might be required with protected games like Black Ops Cold War or after.
-4. Click **Dump Executable**, the result is displayed under the button.
+{% t ui.exe-dumper.executable-dumper.4 %}
 
-The button is disabled until an executable path is set. The same feature is available in the command line,
-see [Executable Dumper]({% link tools/exe-dumper.md %}).
+{% t ui.exe-dumper.executable-dumper.5 %}

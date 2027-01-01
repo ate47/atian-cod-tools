@@ -250,6 +250,38 @@ acts test --list-tests    # list the tests
 - Prefer existing shared utilities over adding duplicate implementations.
 - Keep changes focused on the requested feature or fix.
 
+## Contribution Rules
+
+The general rules are in `.github/CONTRIBUTING.md`, the change should be discussed in an issue before
+working on it.
+
+### Branch naming
+
+Name the branches after the GitHub issue they resolve:
+
+```text
+GH-<issue number>-<short-description>
+```
+
+- `GH` is in upper case, the description is short, in English, in lower case and uses `-` between words.
+- Examples: `GH-100-better-hash`, `GH-98-db-merge`, `GH-73-linux-support`.
+- Use one branch per issue, don't mix unrelated changes.
+- Create the branch from the branch you want to change (usually `main`).
+
+### Commits
+
+Commit messages are in English and use the form `<type>: <description>` or `<type>(<scope>): <description>`,
+for example `feat: add cdb merge command` or `fix(gsc): ignore the string header`. The usual types are
+`feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `build` and `release`. Squash the intermediate commits if
+necessary.
+
+### Pull requests
+
+- Target the branch the work branch was created from.
+- Fill in `.github/PULL_REQUEST_TEMPLATE.md`, with the number of the resolved issue.
+- Format the code and run the tests before opening it (see Validation).
+- One pull request per element, don't fix or change multiple unlinked things.
+
 ## Validation
 
 After making C++ changes:

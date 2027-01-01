@@ -1,25 +1,21 @@
 ---
-title: Hash
+title: ui.hash.title
 layout: default
-parent: UI
+parent: ui.index.title
 nav_order: 1
 ---
 
-# Hash
+# {% t ui.hash.title %} {#hash}
 {: .no_toc }
 
-Menu: `Utilities/Hash`
+{% t ui.hash.hash.1 %}
 
-![Hash window]({{ '/img/ui-tools/hash.png' | relative_url }})
+{% t ui.hash.hash.2 %}
 
-Hash a string with the hash functions used by the games (XHash variants, XXH32/64, DJB2, KVP...). Type
-a value in `String` or in any other field, the other fields are updated.
+{% t ui.hash.hash.3 %}
 
-The right side contains:
+{% t ui.hash.hash.4 %}
 
-- **Custom hash**: compute a hash with custom FNV1a parameters (offset and prime), and reverse a hash
-  using the reverse offset.
-- **Hash lookup**: find a hashed value in the loaded hash index.
+{% t ui.hash.hash.5 %}
 
-See [Hash UI]({% link ui/hash.md %}) for the details of each section and [Hashes]({% link tools/hash.md %})
-to load the hash index.
+{% t ui.hash.hash.6 %}

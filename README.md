@@ -1,6 +1,10 @@
 # Atian Tools
 
-[![Build](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml)
+[![Build](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml/badge.svg)](https://github.com/ate47/atian-cod-tools/actions/workflows/build.yml)
+[![Docs](https://github.com/ate47/atian-cod-tools/actions/workflows/docs.yml/badge.svg)](https://github.com/ate47/atian-cod-tools/actions/workflows/docs.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/ate47/atian-cod-tools/blob/main/LICENSE.md)
+[![Issues](https://img.shields.io/github/issues/ate47/atian-cod-tools)](https://github.com/ate47/atian-cod-tools/issues)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/ate47)
 
 My set of tools. The code is more important than the features, so feel free to reuse it. 🙂
 

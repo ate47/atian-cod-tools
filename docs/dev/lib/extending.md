@@ -1,30 +1,28 @@
 ---
-title: Extending ACTS
+title: dev.lib.extending.title
 layout: default
-parent: Library
-grand_parent: Developer
+parent: dev.lib.index.title
+grand_parent: dev.index.title
 nav_order: 3
 ---
 
-# Extending ACTS
+# {% t dev.lib.extending.title %} {#extending-acts}
 {: .no_toc }
 
-A module (a DLL or a plugin) using the library can add its own tools to ACTS at runtime.
+{% t dev.lib.extending.extending-acts.1 %}
 
 1. TOC
 {:toc}
 
-## Example plugin
+## {% t dev.lib.extending.example-plugin %} {#example-plugin}
 
-[atian-cod-tools-plugin-example](https://github.com/ate47/atian-cod-tools-plugin-example) is an example
-plugin using the library, it can be used as a starting point for a new plugin.
+{% t dev.lib.extending.example-plugin.1 %}
 
-A plugin is a DLL, to use it, add it in the `bin/plugins/` directory of ACTS.
+{% t dev.lib.extending.example-plugin.2 %}
 
-## Register a CLI tool
+## {% t dev.lib.extending.register-a-cli-tool %} {#register-a-cli-tool}
 
-`tool.h` registers a tool in the CLI, it works like the `ADD_TOOL` macro used inside ACTS (see
-`acts --help` to list the tools).
+{% t dev.lib.extending.register-a-cli-tool.1 %}
 
 ```c
 #include <stdio.h>
@@ -45,12 +43,11 @@ void register_tools(void) {
 }
 ```
 
-A category can be added (and hidden from the help) with `ActsAPITool_RegisterActsCategory`.
+{% t dev.lib.extending.register-a-cli-tool.2 %}
 
-## Register an MCP tool
+## {% t dev.lib.extending.register-an-mcp-tool %} {#register-an-mcp-tool}
 
-`mcp.h` adds a tool to the [MCP server]({% link mcp/index.md %}). The tool is available on the `/mcp` and
-`/mcp/{category}` endpoints, and can return several contents (texts, images).
+{% t dev.lib.extending.register-an-mcp-tool.1 %}
 
 ```c
 #include <acts_api/mcp.h>
@@ -77,9 +74,6 @@ void register_mcp(void) {
 }
 ```
 
-Use `ActsAPIMcp_Result_AddImage` to return an image and `ActsAPIMcp_Result_SetError` to report an error
-the model can read. The handler is called from the thread driving the server, make sure it can run
-there (the Qt main thread for the UI).
+{% t dev.lib.extending.register-an-mcp-tool.2 %}
 
-Remember to document the tool in [mcp/]({% link mcp/index.md %}), see the
-[UI tools]({% link mcp/ui.md %}) for an example of tools registered with this API.
+{% t dev.lib.extending.register-an-mcp-tool.3 %}

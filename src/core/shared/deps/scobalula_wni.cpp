@@ -105,8 +105,8 @@ namespace deps::scobalula::wni {
         return true;
     }
 
-    void LoadHashFile(std::filesystem::path p) {
-        ReadWNIFiles(
+    bool LoadHashFile(std::filesystem::path p) {
+        return ReadWNIFiles(
             p,
             [](uint64_t hash, const char* str) { core::hashes::AddPrecomputed(hash, str, false); },
             core::hashes::AllocHashMemory
