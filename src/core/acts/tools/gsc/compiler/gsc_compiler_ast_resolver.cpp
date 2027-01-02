@@ -269,6 +269,15 @@ namespace tool::gsc::ast {
 
     void AstResolveContext::AddUnpackOperator(std::string_view name) { unpackOperators.insert(Lower(name)); }
 
+    void AstResolveContext::AddOperatorSignature(std::string_view name, AstOperatorSignature signature) {
+        operators[Lower(name)] = std::move(signature);
+    }
+
+    const AstOperatorSignature* AstResolveContext::GetOperatorSignature(std::string_view name) const {
+        std::unordered_map<std::string, AstOperatorSignature>::const_iterator it{ operators.find(Lower(name)) };
+        return it == operators.end() ? nullptr : &it->second;
+    }
+
     bool AstResolveContext::IsGlobal(std::string_view name) const { return globals.contains(Lower(name)); }
 
     bool AstResolveContext::IsUnpackOperator(std::string_view name) const {

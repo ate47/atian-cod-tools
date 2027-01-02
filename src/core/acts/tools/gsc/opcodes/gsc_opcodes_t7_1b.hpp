@@ -26,14 +26,17 @@ namespace tool::gsc::opcode {
                 OPCODE_IsDefined,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             vt71b->RegisterVMOperatorFunction(
                 "notify",
                 "<caller> notify(event, param*)",
                 OPCODE_Notify,
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             vt71b->RegisterVMOperatorFunction(
                 "endon",
@@ -41,7 +44,8 @@ namespace tool::gsc::opcode {
                 OPCODE_IW_SingleEndon,
                 VPFD_SELF_PARAM,
                 1,
-                1
+                1,
+                { VOPT_STRING }
             );
             vt71b->RegisterVMOperatorFunction(
                 "vectorscale",
@@ -49,25 +53,29 @@ namespace tool::gsc::opcode {
                 OPCODE_VectorScale,
                 VPFD_RETURN_VALUE,
                 2,
-                2
+                2,
+                { VOPT_VECTOR, VOPT_NUMBER }
             );
             vt71b->RegisterVMOperatorFunction(
                 "waittill",
                 "<caller> waittill(event, var*)",
                 OPCODE_IW_SingleWaitTill,
                 VPFD_SELF_PARAM | VPFD_UNPACK,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             // vt71b->RegisterVMOperatorFunction("waittillmatch", "<caller> waittillmatch(event, match) -> struct",
             // OPCODE_WaitTillMatch2, VPFD_SELF_PARAM | VPFD_USE_COUNT | VPFD_RETURN_VALUE, 2); // todo
-            vt71b->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1);
+            vt71b->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1, { VOPT_NUMBER });
             vt71b->RegisterVMOperatorFunction(
                 "waittillframeend",
                 "waittillframeend()",
                 OPCODE_WaitTillFrameEnd,
                 VPFD_NONE,
                 0,
-                0
+                0,
+                {}
             );
             vt71b->RegisterVMHashOPCode('#', OPCODE_GetHash32, 4, [](const char* str, uint64_t start) {
                 return start ? 0 : hash::HashT7(str);

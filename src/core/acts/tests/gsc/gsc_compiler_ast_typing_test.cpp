@@ -402,3 +402,38 @@ TEST_CASE("typing: the condition that can have another type is a hint", "[gsc][a
     CHECK(counts.warnings == 0);
     CHECK(counts.hints == 0);
 }
+
+TEST_CASE("typing: the params of the operators have the types of the VM", "[gsc][ast][typing]") {
+    AstResolveContext context{};
+    const AstTypeSet str{ AstTypeSet::Of(ADT_STRING).Union(AstTypeSet::Of(ADT_XHASH)) };
+    context.AddOperatorSignature("notify", { { str, AstTypeSet::Of(ADT_STRUCT) } });
+    context.AddOperatorSignature("endon", { {}, str });
+    context.AddOperatorSignature("flat_args", { { AstTypeSet::Of(ADT_ARRAY), AstTypeSet::Of(ADT_INTEGER) } });
+
+    struct OperatorCase {
+        const char* stmt;
+        size_t warnings;
+    };
+    const OperatorCase cases[]{
+        { "self notify(\"demo_event\", { #info: 42 });", 0 },
+        { "self endon(\"death\", \"disconnected\");", 0 },
+        { "self endon(#\"death\");", 0 },
+        { "self NOTIFY(\"demo_event\");", 0 },
+        { "a = flat_args(array(), 2);", 0 },
+        { "a = flat_args(a, a.size);", 0 },
+        { "self notify(#\"demo_event\", { #info: 42 }, 1, \"a\");", 0 },
+        { "self notify(42);", 1 },
+        { "self notify(\"demo_event\", 42);", 1 },
+        { "self endon(\"death\", 1);", 1 },
+        { "a = flat_args(1, \"2\");", 2 },
+        // not the operator
+        { "nsp::notify(42);", 0 },
+    };
+
+    for (const OperatorCase& c : cases) {
+        INFO("statement: " << c.stmt);
+        AstParseResult res{ ParseGscAst(std::format("function test(a) {{\n{}\n}}", c.stmt), &context) };
+        REQUIRE(res.syntaxErrors == 0);
+        CHECK(CountWarnings(res) == c.warnings);
+    }
+}

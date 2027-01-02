@@ -83,8 +83,81 @@ namespace tool::gsc::compiler {
 
         size_t LineOf(const AstNode* node) { return node->loc.line; }
 
+        bool IsVarArgName(std::string_view name) {
+            constexpr std::string_view vararg{ "vararg" };
+            return std::ranges::equal(name, vararg, [](char a, char b) { return std::tolower((byte)a) == b; });
+        }
+
+        bool IsVarArg(const AstExpr* expr) {
+            const AstIdentifier* idf{ expr ? expr->As<AstIdentifier>() : nullptr };
+            return idf && IsVarArgName(idf->name);
+        }
+
+        // find if vararg can be modified, in this case vararg.size can't be replaced by varargcount
+        class VarArgWriteScanner : public AbstractAstNodeVisitor {
+            // check a left value: vararg, vararg[i], vararg.field, ...
+            void CheckTarget(const AstExpr* target) {
+                while (target) {
+                    if (const AstMember* member{ target->As<AstMember>() }) {
+                        target = member->object.get();
+                    } else if (const AstIndex* index{ target->As<AstIndex>() }) {
+                        target = index->object.get();
+                    } else {
+                        found = found || IsVarArg(target);
+                        return;
+                    }
+                }
+            }
+
+          public:
+            using AbstractAstNodeVisitor::Visit;
+            bool found{};
+
+            void Visit(AstNode& node) override { node.VisitChildren(*this); }
+
+            void Visit(AstAssign& node) override {
+                CheckTarget(node.target.get());
+                node.VisitChildren(*this);
+            }
+
+            void Visit(AstIncDec& node) override {
+                CheckTarget(node.target.get());
+                node.VisitChildren(*this);
+            }
+
+            void Visit(AstArrayUnpack& node) override {
+                for (const AstNamedLoc& name : node.names) {
+                    found = found || IsVarArgName(name.name);
+                }
+                node.VisitChildren(*this);
+            }
+
+            void Visit(AstForeach& node) override {
+                found = found || IsVarArgName(node.key) || IsVarArgName(node.value);
+                node.VisitChildren(*this);
+            }
+
+            void Visit(AstFunctionRef& node) override {
+                // &vararg
+                if (node.kind == FUNCREF_LVALUE) {
+                    CheckTarget(node.target.get());
+                }
+                node.VisitChildren(*this);
+            }
+        };
+
+        bool IsVarArgModified(AstNode* body) {
+            VarArgWriteScanner scanner{};
+            if (body) {
+                body->Visit(scanner);
+            }
+            return scanner.found;
+        }
+
         class AstCompiler {
             CompileObject& obj;
+            // functions where vararg.size can be replaced by varargcount
+            std::unordered_set<const FunctionObject*> varArgCountFuncs{};
             std::unordered_map<uint64_t, const AstExpr*> m_constexprs{};
             size_t m_constexprDepth{};
 
@@ -1440,6 +1513,16 @@ namespace tool::gsc::compiler {
                     return WarnUseless(member);
                 }
 
+                // vararg.size -> varargcount
+                if (!member->fieldExpr && member->field == "size" && varArgCountFuncs.contains(&fobj) &&
+                    IsVarArg(member->object.get())) {
+                    FunctionVar* count{ fobj.FindVar("varargcount") };
+                    if (count) {
+                        AddVarOp(fobj, member, count, OPCODE_EvalLocalVariableCached);
+                        return true;
+                    }
+                }
+
                 if (!member->safe) {
                     if (!member->fieldExpr) {
                         if (!CompileExpr(member->object.get(), fobj, true)) {
@@ -2771,6 +2854,10 @@ namespace tool::gsc::compiler {
                             if (countdef.first) {
                                 Error(param.loc, countdef.first);
                                 return false;
+                            }
+
+                            if (!obj.config.noOptimizer && !IsVarArgModified(func->body.get())) {
+                                varArgCountFuncs.insert(&exp);
                             }
                         }
                         continue;

@@ -25,7 +25,9 @@ namespace tool::gsc::opcode {
                 "<caller> waittill(event, var*)",
                 OPCODE_IW_SingleWaitTill,
                 VPFD_SELF_PARAM | VPFD_UNPACK,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             v8a->RegisterVMOperatorFunction(
                 "isdefined",
@@ -33,14 +35,17 @@ namespace tool::gsc::opcode {
                 OPCODE_IsDefined,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             v8a->RegisterVMOperatorFunction(
                 "notify",
                 "<caller> notify(event, param*)",
                 OPCODE_IW_Notify,
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
-                1
+                1,
+                255,
+                { VOPT_STRING }
             );
             v8a->RegisterVMOperatorFunction(
                 "endon",
@@ -48,17 +53,19 @@ namespace tool::gsc::opcode {
                 OPCODE_IW_SingleEndon,
                 VPFD_SELF_PARAM,
                 1,
-                1
+                1,
+                { VOPT_STRING }
             );
-            v8a->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1);
-            v8a->RegisterVMOperatorFunction("waitframe", "waitframe()", OPCODE_IW_WaitFrame, VPFD_NONE, 0, 0);
+            v8a->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1, { VOPT_NUMBER });
+            v8a->RegisterVMOperatorFunction("waitframe", "waitframe()", OPCODE_IW_WaitFrame, VPFD_NONE, 0, 0, {});
             v8a->RegisterVMOperatorFunction(
                 "getthread",
                 "getthread() -> thread",
                 OPCODE_IW_GetThread,
                 VPFD_RETURN_VALUE,
                 0,
-                0
+                0,
+                {}
             );
             v8a->RegisterVMOperatorFunction(
                 "istrue",
@@ -66,7 +73,8 @@ namespace tool::gsc::opcode {
                 OPCODE_IW_IsTrue,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             v8a->RegisterVMOperatorFunction(
                 "waittillframeend",
@@ -74,7 +82,8 @@ namespace tool::gsc::opcode {
                 OPCODE_WaitTillFrameEnd,
                 VPFD_NONE,
                 0,
-                0
+                0,
+                {}
             );
             v8a->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
                 return start ? hash::Hash64(str, start) : hash::Hash64(str);

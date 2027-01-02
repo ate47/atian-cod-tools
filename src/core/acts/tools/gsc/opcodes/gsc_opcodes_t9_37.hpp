@@ -26,52 +26,73 @@ namespace tool::gsc::opcode {
             vt937->RegisterVMGlobalVariable("world");
             vt937->RegisterVMGlobalVariable("sharedstructs");
             vt937->RegisterVMGlobalVariable("memory");
-            vt937->RegisterVMOperatorFunction("profilestart", "profilestart()", OPCODE_ProfileStart, VPFD_NONE, 0, 0);
-            vt937->RegisterVMOperatorFunction("profilestop", "profilestop()", OPCODE_ProfileStop, VPFD_NONE, 0, 0);
+            vt937->RegisterVMOperatorFunction(
+                "profilestart",
+                "profilestart()",
+                OPCODE_ProfileStart,
+                VPFD_NONE,
+                0,
+                0,
+                {}
+            );
+            vt937->RegisterVMOperatorFunction("profilestop", "profilestop()", OPCODE_ProfileStop, VPFD_NONE, 0, 0, {});
             vt937->RegisterVMOperatorFunction(
                 "pixbeginevent",
                 "pixbeginevent(#\"name\")",
                 OPCODE_PixBeginEvent,
                 VPFD_HASH_PARAM,
                 0,
-                0
+                0,
+                { VOPT_STRING }
             );
-            vt937->RegisterVMOperatorFunction("pixendevent", "pixendevent()", OPCODE_PixEndEvent, VPFD_NONE, 0, 0);
+            vt937->RegisterVMOperatorFunction("pixendevent", "pixendevent()", OPCODE_PixEndEvent, VPFD_NONE, 0, 0, {});
             vt937->RegisterVMOperatorFunction(
                 "isdefined",
                 "isdefined(object) -> bool",
                 OPCODE_IsDefined,
                 VPFD_RETURN_VALUE,
                 1,
-                1
+                1,
+                { VOPT_ANY }
             );
             vt937->RegisterVMOperatorFunction(
                 "notify",
-                "<caller> notify(event, param*)",
+                "<caller> notify(event, struct?, any*)",
                 OPCODE_Notify,
                 VPFD_SELF_PARAM | VPFD_USE_PRE_SCRIPT_CALL,
-                1
+                1,
+                255,
+                { VOPT_STRING, VOPT_STRUCT }
             );
             vt937->RegisterVMOperatorFunction(
                 "endon",
                 "<caller> endon(event+)",
                 OPCODE_EndOn,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT,
-                1
+                1,
+                255,
+                {},
+                VOPT_STRING
             );
             vt937->RegisterVMOperatorFunction(
                 "endoncallback",
                 "<caller> endoncallback(func, event+)",
                 OPCODE_EndOnCallback,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT,
-                2
+                2,
+                255,
+                { VOPT_FUNCTION },
+                VOPT_STRING
             );
             vt937->RegisterVMOperatorFunction(
                 "endoncallbackparam",
                 "<caller> endoncallback(func, param, event+)",
                 OPCODE_T9_EndOnCallbackParam,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT,
-                3
+                3,
+                255,
+                { VOPT_FUNCTION, VOPT_ANY },
+                VOPT_STRING
             );
             vt937->RegisterVMOperatorFunction(
                 "vectorscale",
@@ -79,45 +100,64 @@ namespace tool::gsc::opcode {
                 OPCODE_VectorScale,
                 VPFD_RETURN_VALUE,
                 2,
-                2
+                2,
+                { VOPT_VECTOR, VOPT_NUMBER }
             );
             vt937->RegisterVMOperatorFunction(
                 "waittill",
                 "<caller> waittill(event) -> struct",
                 OPCODE_WaitTill,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT | VPFD_RETURN_VALUE,
-                1
+                1,
+                255,
+                {},
+                VOPT_STRING
             );
             vt937->RegisterVMOperatorFunction(
                 "waittillmatch",
-                "<caller> waittillmatch(event, match) -> struct",
+                "<caller> waittillmatch(match, event) -> struct",
                 OPCODE_WaitTillMatch,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT | VPFD_RETURN_VALUE,
-                2
+                2,
+                255,
+                { VOPT_STRUCT, VOPT_STRING }
             );
             vt937->RegisterVMOperatorFunction(
                 "waittillmatchtimeout",
-                "<caller> waittillmatchtimeout(event, match, timeout) -> struct",
+                "<caller> waittillmatchtimeout(match, event, timeout) -> struct",
                 OPCODE_WaitTillMatchTimeout,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT | VPFD_RETURN_VALUE,
-                3
+                3,
+                255,
+                { VOPT_STRUCT, VOPT_STRING, VOPT_INTEGER }
             );
             vt937->RegisterVMOperatorFunction(
                 "waittilltimeout",
                 "<caller> waittilltimeout(event, timeout) -> struct",
                 OPCODE_WaittillTimeout,
                 VPFD_SELF_PARAM | VPFD_USE_COUNT | VPFD_RETURN_VALUE,
-                2
+                2,
+                255,
+                { VOPT_STRING, VOPT_INTEGER }
             );
-            vt937->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1);
-            vt937->RegisterVMOperatorFunction("waitframe", "waitframe(frames)", OPCODE_WaitFrame, VPFD_NONE, 1, 1);
+            vt937->RegisterVMOperatorFunction("wait", "wait(time)", OPCODE_Wait, VPFD_NONE, 1, 1, { VOPT_NUMBER });
+            vt937->RegisterVMOperatorFunction(
+                "waitframe",
+                "waitframe(frames)",
+                OPCODE_WaitFrame,
+                VPFD_NONE,
+                1,
+                1,
+                { VOPT_INTEGER }
+            );
             vt937->RegisterVMOperatorFunction(
                 "waittillframeend",
                 "waittillframeend()",
                 OPCODE_WaitTillFrameEnd,
                 VPFD_NONE,
                 0,
-                0
+                0,
+                {}
             );
             vt937->RegisterVMHashOPCode('#', OPCODE_GetHash, 8, [](const char* str, uint64_t start) {
                 return start ? hash::Hash64(str, start) : hash::Hash64(str);

@@ -230,7 +230,8 @@ namespace tool::gsc::opcode {
     void VmInfo::RegisterVmName(uint64_t hash) { g_vmMap[hash] = vmMagic; }
 
     void VmInfo::RegisterVMOperatorFunction(
-        const char* name, const char* usage, OPCode opcode, int flags, int minArgs, int maxArgs
+        const char* name, const char* usage, OPCode opcode, int flags, int minArgs, int maxArgs,
+        std::vector<VmOperatorParamType> paramTypes, VmOperatorParamType variadicType
     ) {
         uint64_t funcHash = HashField(name);
 
@@ -246,6 +247,9 @@ namespace tool::gsc::opcode {
         gv.flags = flags;
         gv.minParam = minArgs;
         gv.maxParam = maxArgs;
+
+        gv.paramTypes = std::move(paramTypes);
+        gv.variadicType = variadicType;
     }
 
     void VmInfo::RegisterVMGlobalVariable(const char* name, OPCode getOpCode, OPCode refOpCode) {
