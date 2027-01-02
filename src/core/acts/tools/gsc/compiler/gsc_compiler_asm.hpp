@@ -352,7 +352,8 @@ namespace tool::gsc::compiler {
             uint32_t dataSize{};
             LoadData(useParams, dataSize);
 
-            if ((inlineCall && useParams) || (useParams && useIWCalls)) {
+            const bool trailingParams{ ctx.vmInfo->vmMagic == VMI_JUP_8B && useParams && dataSize == 4 };
+            if (useParams && (inlineCall || useIWCalls) && !trailingParams) {
                 ctx.Write<byte>(params);
             }
 
@@ -379,6 +380,10 @@ namespace tool::gsc::compiler {
                         ctx.Write<byte>((byte)i);
                     }
                 }
+            }
+
+            if (trailingParams) {
+                ctx.Write<byte>(params);
             }
 
             return true;
